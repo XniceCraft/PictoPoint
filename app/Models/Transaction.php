@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Transaction extends Model
+{
+    protected $fillable = [
+        'order_id',
+        'cashier_id',
+        'method',
+        'amount',
+        'paid_at',
+    ];
+
+    protected $hidden = [
+        'order_id',
+        'cashier_id'
+    ];
+
+    public function order(): BelongsTo {
+        return $this->belongsTo(Order::class, 'order_id');
+    }
+
+    public function cashier(): BelongsTo {
+        return $this->belongsTo(User::class, 'chasier_id');
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'paid_at' => 'timestamp',
+        ];
+    }
+}
