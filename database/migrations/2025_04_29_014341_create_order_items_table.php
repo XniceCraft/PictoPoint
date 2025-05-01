@@ -18,8 +18,8 @@ return new class extends Migration
             $table->foreignIdFor(Order::class, 'order_id')->constrained()->cascadeOnDelete();
             $table->foreignIdFor(Product::class, 'product_id')->constrained()->cascadeOnDelete();
             $table->unsignedInteger('quantity');
-            $table->unsignedBigInteger('price');
-            $table->text('notes');
+            $table->unsignedBigInteger('price')->default(0);
+            $table->text('notes')->nullable()->default(null);
             $table->timestamps();
         });
     }

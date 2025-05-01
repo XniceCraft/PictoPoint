@@ -30,14 +30,17 @@ class OrderResource extends Resource
                 Forms\Components\TextInput::make('customer_name')
                     ->required()
                     ->maxLength(255),
-                Forms\Components\TextInput::make('total_price')
-                    ->required()
-                    ->numeric()
-                    ->default(0),
-                Forms\Components\Select::make('payment_status')
+                Forms\Components\Select::make('order_status')
                     ->required()
                     ->options([
                         'pending' => 'Pending',
+                        'process' => 'Dalam proses',
+                        'completed' => 'Selesai'
+                    ]),
+                Forms\Components\Select::make('payment_status')
+                    ->required()
+                    ->options([
+                        'pending' => 'Menunggu pembayaran',
                         'paid' => 'Telah dibayar',
                         'canceled' => 'Dibatalkan'
                     ]),
@@ -55,9 +58,15 @@ class OrderResource extends Resource
                 Tables\Columns\TextColumn::make('total_price')
                     ->money('IDR')
                     ->sortable(),
-                Tables\Columns\SelectColumn::make('payment_status')
+                Tables\Columns\SelectColumn::make('order_status')
                     ->options([
                         'pending' => 'Pending',
+                        'process' => 'Dalam proses',
+                        'completed' => 'Selesai'
+                    ])->rules(['required']),
+                Tables\Columns\SelectColumn::make('payment_status')
+                    ->options([
+                        'pending' => 'Menunggu pembayaran',
                         'paid' => 'Telah dibayar',
                         'canceled' => 'Dibatalkan'
                     ])->rules(['required']),
@@ -86,7 +95,7 @@ class OrderResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            RelationManagers\ItemsRelationManager::class,
         ];
     }
 

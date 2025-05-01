@@ -13,9 +13,10 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-            $table->string('order_code', 50);
+            $table->string('order_code', 50)->unique();
             $table->string('customer_name');
-            $table->unsignedBigInteger('total_price');
+            $table->unsignedBigInteger('total_price')->default(0);
+            $table->enum('order_status', ['pending', 'process', 'completed']);
             $table->enum('payment_status', ['pending', 'paid', 'canceled']);
             $table->timestamp('compeleted_at')->nullable()->default(null);
             $table->timestamps();
