@@ -13,6 +13,7 @@ class OrderItem extends Model
         'quantity',
         'price',
         'notes',
+        'served_at'
     ];
 
     protected static function booted()

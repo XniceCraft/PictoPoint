@@ -20,6 +20,7 @@ return new class extends Migration
             $table->unsignedInteger('quantity');
             $table->unsignedBigInteger('price')->default(0);
             $table->text('notes')->nullable()->default(null);
+            $table->timestamp('served_at')->nullable()->default(null);
             $table->timestamps();
         });
     }
