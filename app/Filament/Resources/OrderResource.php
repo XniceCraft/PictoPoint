@@ -33,9 +33,11 @@ class OrderResource extends Resource
                 Forms\Components\Select::make('order_status')
                     ->required()
                     ->options([
-                        'pending' => 'Pending',
-                        'process' => 'Dalam proses',
-                        'completed' => 'Selesai'
+                        'waiting' => 'Menunggu',
+                        'preparing' => 'Disiapkan Dapur',
+                        'ready' => 'Pesanan Siap',
+                        'completed' => 'Pesanan Selesai',
+                        'canceled' => 'Dibatalkan'
                     ]),
                 Forms\Components\Select::make('payment_status')
                     ->required()
@@ -60,9 +62,11 @@ class OrderResource extends Resource
                     ->sortable(),
                 Tables\Columns\SelectColumn::make('order_status')
                     ->options([
-                        'pending' => 'Pending',
-                        'process' => 'Dalam proses',
-                        'completed' => 'Selesai'
+                        'waiting' => 'Menunggu',
+                        'preparing' => 'Disiapkan Dapur',
+                        'ready' => 'Pesanan Siap',
+                        'completed' => 'Pesanan Selesai',
+                        'canceled' => 'Dibatalkan'
                     ])->rules(['required']),
                 Tables\Columns\SelectColumn::make('payment_status')
                     ->options([
