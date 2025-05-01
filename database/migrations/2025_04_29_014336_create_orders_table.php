@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('customer_name');
             $table->unsignedBigInteger('total_price');
             $table->enum('payment_status', ['pending', 'paid', 'canceled']);
+            $table->timestamp('compeleted_at')->nullable()->default(null);
             $table->timestamps();
         });
     }

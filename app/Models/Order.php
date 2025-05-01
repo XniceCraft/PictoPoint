@@ -13,6 +13,7 @@ class Order extends Model
         'customer_name',
         'total_price',
         'payment_status',
+        'completed_at'
     ];
 
     public function items(): HasMany {
