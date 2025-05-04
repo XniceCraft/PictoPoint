@@ -13,7 +13,10 @@ Route::prefix('/cashier')->group(function () {
         Route::post('/logout', [Cashier\AuthController::class, 'logout'])->name('cashier.logout');
 
         Route::get('/', [Cashier\CashierController::class, 'index'])->name('cashier.index');
-        Route::get('/order', [Cashier\CashierController::class, 'order'])->name('cashier.order');
+        Route::get('/order', [Cashier\OrderController::class, 'index'])->name('cashier.order.index');
+        Route::get('/order/create', [Cashier\OrderController::class, 'create'])->name('cashier.order.create');
+        Route::get('/order/{order}', [Cashier\OrderController::class, 'show'])->name('cashier.order.show');
+        Route::get('/transaction', [Cashier\CashierController::class, 'transaction'])->name('cashier.transaction');
     });
 });
 

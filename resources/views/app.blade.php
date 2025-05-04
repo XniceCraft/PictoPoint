@@ -10,7 +10,7 @@
     @inertiaHead
 </head>
 
-<body>
+<body class="bg-slate-50">
     @inertia
 </body>
 

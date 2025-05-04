@@ -47,6 +47,11 @@ class Order extends Model
 
     public function transaction(): HasOne
     {
-        return $this->hasOne(Order::class, 'order_id');
+        return $this->hasOne(Transaction::class, 'order_id');
+    }
+
+    public function getRouteKeyName()
+    {
+        return 'order_code';
     }
 }

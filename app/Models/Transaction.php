@@ -25,7 +25,7 @@ class Transaction extends Model
     }
 
     public function cashier(): BelongsTo {
-        return $this->belongsTo(User::class, 'chasier_id');
+        return $this->belongsTo(User::class, 'cashier_id');
     }
 
     protected function casts(): array
