@@ -11,7 +11,8 @@ use Inertia\Inertia;
 
 class CashierController extends Controller
 {
-    public function index() {
+    public function index()
+    {
         $data = [
             'today_transaction' => Order::whereDate('created_at', Carbon::today())->where('payment_status', 'paid')->sum('total_price'),
             'today_transaction_count' => Transaction::whereDate('created_at', Carbon::today())->count(),
@@ -24,10 +25,23 @@ class CashierController extends Controller
         return Inertia::render('Cashier/Home', compact('data'));
     }
 
-    public function transaction() {
-        $transactions = Transaction::latest()->get();
+    public function transaction(Request $request)
+    {
+        $query = Transaction::query();
+        $query->with(['order', 'cashier']);
         $order_doesnt_payed = Order::whereDoesntHave('transaction')->count();
         $today_transaction_count = Transaction::whereDate('created_at', Carbon::today())->count();
+
+        if ($request->input('payment_method') && in_array($request->input('payment_method'), ['cash', 'e-wallet']))
+            $query->where('payment_method', $request->input('payment_method'));
+
+        match ($request->input('sort')) {
+            'newest' => $query->orderBy('paid_at', 'DESC'),
+            'oldest' => $query->orderBy('paid_at', 'ASC'),
+            default => null
+        };
+
+        $transactions = $query->get();
 
         return Inertia::render('Cashier/Transaction', [
             'transactions' => $transactions,

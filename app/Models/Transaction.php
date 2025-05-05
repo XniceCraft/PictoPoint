@@ -31,7 +31,7 @@ class Transaction extends Model
     protected function casts(): array
     {
         return [
-            'paid_at' => 'timestamp',
+            'paid_at' => 'datetime',
         ];
     }
 }

@@ -1,6 +1,7 @@
-import { usePage, Head } from '@inertiajs/react';
-import Sidebar from '../../Components/Cashier/Sidebar/Sidebar';
+import { usePage, Head, router } from '@inertiajs/react';
+import Sidebar from '@/Components/Cashier/Sidebar/Sidebar';
 import { HiOutlineShoppingCart, HiShoppingBag } from "react-icons/hi";
+import dayjs from 'dayjs';
 import {
     Select,
     SelectContent,
@@ -8,10 +9,35 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
+import formatRupiah from '@/Utils/formatRupiah';
+import { useState, useEffect } from 'react';
+import { route } from 'ziggy-js';
 
+const paymentMethod = {
+    'cash': 'Cash',
+    'e-wallet': 'E-Wallet'
+}
 
 export default function Transaction() {
     const { transactions, data } = usePage().props;
+    const [transactionFilter, setTransactionFilter] = useState({
+        time_range: '1',
+        payment_method: 'all',
+        sort: 'newest'
+    });
+
+    const changeFilter = (key, value) => {
+        setTransactionFilter((lastFilter) => ({ ...lastFilter, [key]: value }));
+    }
+
+    useEffect(() => {
+        router.visit(route('cashier.transaction'), {
+            method: 'get',
+            data: transactionFilter,
+            preserveScroll: true,
+            preserveState: true,
+        });
+    }, [transactionFilter]);
 
     return (
         <>
@@ -51,44 +77,78 @@ export default function Transaction() {
                 </section>
 
                 <section className='bg-white rounded-lg p-6 border'>
-                    <h1 className="text-gray-700 font-medium text-xl mb-3">Riwayat</h1>
-                    <section className='flex gap-3'>
-                        <Select>
-                            <SelectTrigger className="w-[180px]">
-                                <SelectValue placeholder="Theme" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="light">Light</SelectItem>
-                                <SelectItem value="dark">Dark</SelectItem>
-                                <SelectItem value="system">System</SelectItem>
-                            </SelectContent>
-                        </Select>
-
-                        <Select>
-                            <SelectTrigger className="w-[180px]">
-                                <SelectValue placeholder="Theme" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="light">Light</SelectItem>
-                                <SelectItem value="dark">Dark</SelectItem>
-                                <SelectItem value="system">System</SelectItem>
-                            </SelectContent>
-                        </Select>
-
-                        <Select>
-                            <SelectTrigger className="w-[180px]">
-                                <SelectValue placeholder="Theme" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="light">Light</SelectItem>
-                                <SelectItem value="dark">Dark</SelectItem>
-                                <SelectItem value="system">System</SelectItem>
-                            </SelectContent>
-                        </Select>
+                    <h1 className="text-gray-700 font-medium text-xl mb-3">Riwayat Transaksi</h1>
+                    <section className='container-fluid p-0 mb-5'>
+                        <div className="g-3 row">
+                            <div className="col-auto">
+                                <p className='text-sm mb-2'>Rentang Waktu:</p>
+                                <Select value={transactionFilter.time_range} onValueChange={(value) => changeFilter('time_range', value)}>
+                                    <SelectTrigger className="w-[180px]">
+                                        <SelectValue placeholder="Rentang Waktu" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="1">Hari Ini</SelectItem>
+                                        <SelectItem value="7">Minggu Ini</SelectItem>
+                                        <SelectItem value="30">Bulan Ini</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="col-auto">
+                                <p className='text-sm mb-2'>Metode Pembayaran</p>
+                                <Select value={transactionFilter.payment_method} onValueChange={(value) => changeFilter('payment_method', value)}>
+                                    <SelectTrigger className="w-[180px]">
+                                        <SelectValue placeholder="Metode Pembayaran" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">Semua</SelectItem>
+                                        <SelectItem value="cash">Cash</SelectItem>
+                                        <SelectItem value="e-wallet">E-Wallet</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="col-auto">
+                                <p className='text-sm mb-2'>Urutkan:</p>
+                                <Select value={transactionFilter.sort} onValueChange={(value) => changeFilter('sort', value)}>
+                                    <SelectTrigger className="w-[180px]">
+                                        <SelectValue placeholder="Urutkan" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="newest">Terbaru</SelectItem>
+                                        <SelectItem value="oldest">Terlama</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
                     </section>
                     <section className='space-y-4'>
-                        {transactions.map((item) => (
-                            <div key={item.id}></div>
+                        {transactions.map((transaction) => (
+                            <div key={transaction.id} className='border rounded-lg'>
+                                <div className='p-6 border-b text-sm text-gray-700 font-medium'>{dayjs(transaction.paid_at).format('YYYY-MM-DD HH:mm:ss')}</div>
+                                <div className='p-6 coontainer-fluid'>
+                                    <div className="g-3 row row-cols-1 md:row-cols-2 lg:row-cols-3 xl:row-cols-4">
+                                        <div className='col'>
+                                            <h3 className="mb-1 font-bold uppercase text-gray-700 text-xs">Kode Order</h3>
+                                            <p>{transaction.order.order_code}</p>
+                                        </div>
+                                        <div className='col'>
+                                            <h3 className="mb-1 font-bold uppercase text-gray-700 text-xs">Pemesan</h3>
+                                            <p>{transaction.order.customer_name}</p>
+                                        </div>
+                                        <div className='col'>
+                                            <h3 className="mb-1 font-bold uppercase text-gray-700 text-xs">Metode</h3>
+                                            <p>{paymentMethod[transaction.payment_method]}</p>
+                                        </div>
+                                        <div className='col'>
+                                            <h3 className="mb-1 font-bold uppercase text-gray-700 text-xs">Besaran</h3>
+                                            <p>{formatRupiah(transaction.amount)}</p>
+                                        </div>
+                                        <div className='col'>
+                                            <h3 className="mb-1 font-bold uppercase text-gray-700 text-xs">Kasir</h3>
+                                            <p>{transaction.cashier ? transaction.cashier.name : 'Tidak ada'}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         ))}
                     </section>
                 </section>
