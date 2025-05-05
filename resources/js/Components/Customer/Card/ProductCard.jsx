@@ -6,7 +6,7 @@ import Swal from "sweetalert2";
 // Wajib set root element jika pakai Modal
 Modal.setAppElement("#app");
 
-const ProductCard = ({ product, addToCart }) => {
+const ProductCard = ({ product, onAddToCart }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [quantity, setQuantity] = useState(1);
     const totalPrice = product.price * quantity;
@@ -15,7 +15,7 @@ const ProductCard = ({ product, addToCart }) => {
     const decreaseQty = () => setQuantity((q) => (q > 1 ? q - 1 : 1));
 
     const handleAddToCart = () => {
-        addToCart(product, quantity);
+        onAddToCart(product, quantity);
         setIsModalOpen(false);
         Swal.fire({
             icon: "success",

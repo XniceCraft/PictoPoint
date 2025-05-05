@@ -12,16 +12,17 @@ const Home = () => {
 
     useEffect(() => {
         axios
-            .get("/api/products")
-            .then((response) => {
-                if (response.data.success) {
-                    setProducts(response.data.data);
-                }
-            })
-            .catch((error) => {
-                console.error("Error fetching products:", error);
-            });
+        .get("/api/products")
+        .then((response) => {
+            if (response.data.success) {
+                setProducts(response.data.data);
+            }
+        })
+        .catch((error) => {
+            console.error("Error fetching products:", error);
+        });
     }, []);
+
 
     const addToCart = (product, quantity) => {
         setCartItems((prev) => {
@@ -46,7 +47,7 @@ const Home = () => {
     return (
         <div className="flex h-screen w-[1080px] mx-auto bg-white">
             <Sidebar />
-            <main className="ml-72 px-8">
+            <main className="ml-72 px-8 overflow-y-auto">
                 <div className="w-full py-4">
                     <h1 className="ms-2 text-3xl font-semibold mb-4">
                         Selamat Datang
@@ -54,14 +55,13 @@ const Home = () => {
                     <SearchBar />
                 </div>
                 <div className="w-flex flex justify-center items-center mt-4">
-                    <div className="w-fit grid grid-cols-2 gap-8 justify-items-center items-center mb-60">
+                    <div className="w-fit grid grid-cols-2 gap-8 justify-items-center items-center pb-40 mb-40">
                         {products.map((product) => (
-                            <ProductCard key={product.id} product={product} addToCart={addToCart}/>
-                        ))}
+                            <ProductCard key={product.id} product={product} onAddToCart={addToCart}/>                       ))}
                     </div>
                 </div>
 
-                <TotalBar totalPrice={totalPrice} cartItems={cartItems} />
+                <TotalBar totalPrice={totalPrice} cartItems={cartItems} setCartItems={setCartItems} />
             </main>
         </div>
     );

@@ -44,7 +44,7 @@ const Payment = () => {
                         </div>
                     </div>
                     <div className="flex items-center justify-center bg-white mt-8">
-                        <a href={route('customer.detail')} className="w-full py-4 shadow-md bg-white border border-gray-600 text-gray-700 hover:bg-gray-300 text-center">
+                        <a href={route('customer.index')} className="w-full py-4 shadow-md bg-white border border-gray-600 text-gray-700 hover:bg-gray-300 text-center">
                             <button className="font-bold text-xl">
                                 Kembali
                             </button>
