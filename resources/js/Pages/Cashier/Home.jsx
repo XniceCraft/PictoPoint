@@ -4,7 +4,7 @@ import Sidebar from '../../Components/Cashier/Sidebar/Sidebar';
 import formatRupiah from "../../Utils/formatRupiah";
 
 export default function Home() {
-    const { data } = usePage().props;
+    const { today, order_count } = usePage().props;
 
     return (
         <>
@@ -26,7 +26,7 @@ export default function Home() {
                                 </div>
                                 <div className="ms-4">
                                     <h1 className="font-medium text-gray-700 text-sm mb-1">Pemasukan Hari Ini</h1>
-                                    <p className="text-xl font-medium">{formatRupiah(data.today_transaction)}</p>
+                                    <p className="text-xl font-medium">{formatRupiah(today.transaction_sum)}</p>
                                 </div>
                             </div>
                         </div>
@@ -38,7 +38,7 @@ export default function Home() {
                                 </div>
                                 <div className="ms-4">
                                     <h1 className="font-medium text-gray-700 text-sm mb-1">Jumlah Pemasukan Hari Ini</h1>
-                                    <p className="text-xl font-medium">{data.today_transaction_count}</p>
+                                    <p className="text-xl font-medium">{today.transaction_count}</p>
                                 </div>
                             </div>
                         </div>
@@ -50,7 +50,7 @@ export default function Home() {
                                 </div>
                                 <div className="ms-4">
                                     <h1 className="font-medium text-gray-700 text-sm mb-1">Jumlah Penjualan Hari Ini</h1>
-                                    <p className="text-xl font-medium">{data.today_order_count}</p>
+                                    <p className="text-xl font-medium">{today.order_count}</p>
                                 </div>
                             </div>
                         </div>
@@ -66,7 +66,7 @@ export default function Home() {
                                 </div>
                                 <div className="ms-4">
                                     <h1 className="font-medium text-gray-700 text-sm mb-1">Order Menunggu</h1>
-                                    <p className="text-xl font-medium">{data.order_waiting_count}</p>
+                                    <p className="text-xl font-medium">{order_count.waiting_confirmation}</p>
                                 </div>
                             </div>
                         </div>
@@ -78,7 +78,7 @@ export default function Home() {
                                 </div>
                                 <div className="ms-4">
                                     <h1 className="font-medium text-gray-700 text-sm mb-1">Order Disiapkan</h1>
-                                    <p className="text-xl font-medium">{data.order_preparing_count}</p>
+                                    <p className="text-xl font-medium">{order_count.preparing}</p>
                                 </div>
                             </div>
                         </div>
@@ -90,7 +90,7 @@ export default function Home() {
                                 </div>
                                 <div className="ms-4">
                                     <h1 className="font-medium text-gray-700 text-sm mb-1">Order Siap</h1>
-                                    <p className="text-xl font-medium">{data.order_ready_count}</p>
+                                    <p className="text-xl font-medium">{order_count.ready}</p>
                                 </div>
                             </div>
                         </div>
@@ -102,7 +102,7 @@ export default function Home() {
                                 </div>
                                 <div className="ms-4">
                                     <h1 className="font-medium text-gray-700 text-sm mb-1">Order Selesai</h1>
-                                    <p className="text-xl font-medium">{data.order_completed_count}</p>
+                                    <p className="text-xl font-medium">{order_count.completed}</p>
                                 </div>
                             </div>
                         </div>
