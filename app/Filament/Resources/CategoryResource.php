@@ -31,12 +31,6 @@ class CategoryResource extends Resource
                     ->label('Nama')
                     ->required()
                     ->maxLength(255),
-                Forms\Components\FileUpload::make('image')
-                    ->label('Gambar')
-                    ->image()
-                    ->imageEditor()
-                    ->directory('categories')
-                    ->required(),
             ]);
     }
 
@@ -48,9 +42,6 @@ class CategoryResource extends Resource
                     ->label('Nama')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('slug'),
-                Tables\Columns\ImageColumn::make('image')
-                    ->label('Gambar')
-                    ->circular()
             ])
             ->filters([
                 //

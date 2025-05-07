@@ -30,7 +30,7 @@ class OrderResource extends Resource
                 Forms\Components\Select::make('order_status')
                     ->required()
                     ->options([
-                        'waiting_payment' => 'Menunggu',
+                        'waiting_payment' => 'Menunggu Pembayaran',
                         'waiting_confirm' => 'Menunggu Konfirmasi',
                         'preparing' => 'Disiapkan Dapur',
                         'ready' => 'Pesanan Siap',
@@ -61,7 +61,7 @@ class OrderResource extends Resource
                 Tables\Columns\SelectColumn::make('order_status')
                     ->options([
                         'waiting_payment' => 'Menunggu Pembayaran',
-                        'waiting_confirm' => 'Menunggu Verifikasi',
+                        'waiting_confirm' => 'Menunggu Konfirmasi',
                         'preparing' => 'Disiapkan Dapur',
                         'ready' => 'Siap Diantar',
                         'completed' => 'Selesai',
