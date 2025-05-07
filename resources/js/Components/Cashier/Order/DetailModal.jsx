@@ -4,10 +4,9 @@ import axios from 'axios';
 import { HiX } from "react-icons/hi";
 import formatRupiah from '../../../Utils/formatRupiah';
 import Select from 'react-select';
-import { router } from '@inertiajs/react';
 
 const orderStatusMessage = [
-    { label: 'Menunggu', value: 'waiting' },
+    { label: 'Menunggu Pembayaran', value: 'waiting_payment' },
     { label: 'Pesanan disiapkan', value: 'preparing' },
     { label: 'Pesanan siap', value: 'ready' },
     { label: 'Pesanan selesai', value: 'completed' },

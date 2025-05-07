@@ -19,7 +19,6 @@ return new class extends Migration
             $table->foreignIdFor(Product::class, 'product_id')->constrained()->cascadeOnDelete();
             $table->unsignedInteger('quantity');
             $table->unsignedBigInteger('price')->default(0);
-            $table->text('notes')->nullable()->default(null);
             $table->timestamp('served_at')->nullable()->default(null);
             $table->timestamps();
         });

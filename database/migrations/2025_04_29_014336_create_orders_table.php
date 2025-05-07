@@ -14,10 +14,11 @@ return new class extends Migration
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->string('order_code', 50)->unique();
-            $table->string('customer_name');
             $table->unsignedBigInteger('total_price')->default(0);
-            $table->enum('order_status', ['waiting', 'preparing', 'ready', 'completed', 'canceled'])->default('waiting');
+            $table->enum('order_status', ['waiting_payment', 'waiting_confirm', 'preparing', 'ready', 'completed', 'canceled'])->default('waiting_payment');
             $table->enum('payment_status', ['pending', 'paid', 'canceled'])->default('pending');
+            $table->string('notes', 255)->nullable()->default(null);
+            $table->timestamp('expired_at')->nullable()->default(null);
             $table->timestamp('completed_at')->nullable()->default(null);
             $table->timestamps();
         });

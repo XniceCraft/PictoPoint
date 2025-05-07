@@ -12,6 +12,8 @@ class Transaction extends Model
         'cashier_id',
         'method',
         'amount',
+        'paid_amount',
+        'change',
         'paid_at',
     ];
 
@@ -31,7 +33,7 @@ class Transaction extends Model
     protected function casts(): array
     {
         return [
-            'paid_at' => 'timestamp',
+            'paid_at' => 'datetime',
         ];
     }
 }

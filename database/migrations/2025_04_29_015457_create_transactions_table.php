@@ -19,6 +19,8 @@ return new class extends Migration
             $table->foreignIdFor(User::class, 'cashier_id')->nullable()->constrained()->nullOnDelete();
             $table->enum('payment_method', ['cash', 'e-wallet']);
             $table->unsignedBigInteger('amount');
+            $table->unsignedBigInteger('paid_amount');
+            $table->unsignedBigInteger('change');
             $table->timestamp('paid_at');
             $table->timestamps();
         });

@@ -21,6 +21,9 @@ Route::prefix('/cashier')->group(function () {
     });
 });
 
+Route::redirect('/login', '/cashier/login')->name('login');
+Route::redirect('/', '/customer');
+
 Route::prefix('/customer')->group(function() {
     Route::get('/', [Customer\CustomerController::class, 'show'])->name('customer.index');
     Route::get('/detail', [Customer\CustomerController::class, 'showDetail'])->name('customer.detail');

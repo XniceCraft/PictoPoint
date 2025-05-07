@@ -11,10 +11,10 @@ class Order extends Model
 {
     protected $fillable = [
         'order_code',
-        'customer_name',
         'total_price',
         'order_status',
         'payment_status',
+        'notes',
         'completed_at'
     ];
 

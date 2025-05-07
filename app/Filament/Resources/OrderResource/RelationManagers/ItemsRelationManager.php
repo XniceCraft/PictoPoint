@@ -26,8 +26,6 @@ class ItemsRelationManager extends RelationManager
                     ->required(true)
                     ->numeric()
                     ->minValue(0),
-                Forms\Components\TextInput::make('notes')
-                    ->columnSpanFull(),
             ]);
     }
 
