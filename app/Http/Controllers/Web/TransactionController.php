@@ -9,10 +9,11 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Inertia\Inertia;
 
 class TransactionController extends Controller
 {
-    public function create_order(Request $request): JsonResponse
+    public function create_order(Request $request)
     {
         $fields = $request->validate([
             'notes' => 'nullable|string|max:1024',
@@ -45,11 +46,11 @@ class TransactionController extends Controller
             return $carry + ($product->price * $item['quantity']);
         }, 0);
 
-        DB::transaction(function () use ($fields, $total, $products) {
+        DB::transaction(function () use ($fields, $total, $products, $items) {
             $order = Order::create([
                 'total_price' => $total,
                 'order_status' => 'waiting_payment',
-                'payment_status' => 'waiting',
+                'payment_status' => 'pending',
                 'completed_at' => null,
                 'notes' => $fields['notes']
             ]);
@@ -61,14 +62,32 @@ class TransactionController extends Controller
                     'quantity' => $item['quantity'],
                     'price' => $product->price,
                 ]);
-                
+
                 $product->update([
                     'stock' => $product->stock -  $item['quantity']
                 ]);
             }
+
+            session(['order_data' => [
+                'order_id' => $order->id,
+                'items' => $items->map(function ($item) use ($products) {
+                    $product = $products[$item['id']];
+                    return [
+                        'id' => $item['id'],
+                        'name' => $product->name,
+                        'quantity' => $item['quantity'],
+                        'price' => $product->price,
+                    ];
+                }),
+                'total_price' => $total,
+                'notes' => $fields['notes'] ?? null,
+            ]]);
+
         });
 
-        return response()->json(['message' => 'Order berhasil dibuat'], 201);
+        return Inertia::render('Customer/Checkout', [
+            'order' => session('order_data')
+        ]);
     }
 
     public function cancel_order(Request $request, Order $order) {}
@@ -87,7 +106,7 @@ class TransactionController extends Controller
             if ($fields['paid_amount'] < $order->amount)
                 return response()->json(['message' => 'Uang yang dibayarkan tidak mencukupi'], 422);
 
-            DB::transaction(function() use ($order, $request, $fields) {
+            DB::transaction(function () use ($order, $request, $fields) {
                 $order->update([
                     'order_status' => 'prepared',
                     'payment_status' => 'paid',
@@ -104,7 +123,20 @@ class TransactionController extends Controller
             return response()->json(['message' => 'Transaksi sukses'], 201);
         }
 
-        # TODO: Handle E-Wallet
+        // TODO: Handle E-Wallet
         return response()->json(['message' => 'Transaksi berhasil dibuat'], 201);
+    }
+
+    public function show_checkout(Request $request)
+    {
+        $orderData = session('order_data');
+
+        if (!$orderData) {
+            return redirect()->route('home')->with('message', 'Tidak ada pesanan yang ditemukan.');
+        }
+
+        return Inertia::render('Checkout', [
+            'order' => $orderData
+        ]);
     }
 }

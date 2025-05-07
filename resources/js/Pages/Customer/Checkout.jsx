@@ -1,7 +1,8 @@
 import React from "react";
+import { Head } from "@inertiajs/react";
 import dayjs from "dayjs";
 
-const Checkout = () => {
+const Checkout = ({ order }) => {
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50 print:bg-white">
             <div className="p-8 max-w-md w-full bg-white text-black font-mono rounded shadow print:shadow-none print:bg-white">
@@ -10,45 +11,28 @@ const Checkout = () => {
                 </h1>
 
                 <div className="text-sm mb-2">
-                    <p>
-                        Nama Pelanggan:{" "}
-                        <span className="font-semibold">Tayo</span>
-                    </p>
                     <p>Tanggal: {dayjs().format("DD/MM/YYYY HH:mm")}</p>
-                    <p>No Pemesanan: #PIU2IDSADS</p>
+                    <p>No Pemesanan: #{order?.order_id}</p>
                 </div>
 
-                <div className="border-t border-b py-2 my-4">
-                    <div>
-                        <h2 className="font-bold mb-2">Makanan:</h2>
-                        <div className="flex justify-between text-sm mb-1">
-                            <span>Thai dishes Ujang Kedu x2</span>
-                            <span>Rp 100.000</span>
+                <div className="border-t border-b py-2 my-4 space-y-3">
+                    <h2 className="font-bold mb-2">Pesanan:</h2>
+                    {order?.items.map((item, i) => (
+                        <div key={i} className="flex justify-between text-sm">
+                            <span>
+                                {item.name} x{item.quantity}
+                            </span>
+                            <span>
+                                Rp{" "}
+                                {(item.price * item.quantity).toLocaleString()}
+                            </span>
                         </div>
-                        <div className="flex justify-between text-sm mb-1">
-                            <span>Thai dishes Ujang Kedu x2</span>
-                            <span>Rp 100.000</span>
-                        </div>
-                    </div>
-                    <div>
-                        <h2 className="font-bold mb-2">Minuman:</h2>
-                        <div className="flex justify-between text-sm mb-1">
-                            <span>Lemon with Ice Cube x2</span>
-                            <span>Rp 20.000</span>
-                        </div>
-                    </div>
-                    <div>
-                        <h2 className="font-bold mb-2">Snack:</h2>
-                        <div className="flex justify-between text-sm mb-1">
-                            <span>Risol Mayo x2</span>
-                            <span>Rp 30.000</span>
-                        </div>
-                    </div>
+                    ))}
                 </div>
 
                 <div className="flex justify-between text-lg font-bold mb-6">
                     <span>Total</span>
-                    <span>Rp 200.000</span>
+                    <span>Rp {order?.total_price.toLocaleString()}</span>
                 </div>
 
                 <div className="text-center print:hidden">

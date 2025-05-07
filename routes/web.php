@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\Cashier;
 use App\Http\Controllers\Web\Customer;
+use App\Http\Controllers\Web\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('/cashier')->group(function () {
@@ -29,4 +30,11 @@ Route::prefix('/customer')->group(function() {
     Route::get('/detail', [Customer\CustomerController::class, 'showDetail'])->name('customer.detail');
     Route::get('/payment', [Customer\CustomerController::class, 'showPayment'])->name('customer.payment');
     Route::get('/checkout', [Customer\CustomerController::class, 'showCheckout'])->name('customer.checkout');
+});
+
+Route::prefix('/order')->group(function() {
+    Route::post('/create', [TransactionController::class, 'create_order'])->name('order.create');
+    Route::post('/pay/{order}', [TransactionController::class, 'pay_order'])->name('order.pay');
+    Route::post('/cancel/{order}', [TransactionController::class, 'cancel_order'])->name('order.cancel');
+    Route::get('/checkout', [TransactionController::class, 'show_checkout'])->name('order.checkout');
 });

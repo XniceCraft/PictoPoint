@@ -65,7 +65,7 @@ const CartDrawer = ({
                 </div>
 
                 <div className="fixed bottom-0 left-0 w-full">
-                    <CartBottomBar totalPrice={totalPrice} />
+                    <CartBottomBar totalPrice={totalPrice} cartItems={cartItems}/>
                 </div>
             </DrawerContent>
         </Drawer>

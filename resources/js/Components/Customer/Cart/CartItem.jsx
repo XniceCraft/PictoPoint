@@ -1,5 +1,5 @@
 import React from "react";
-import { FaPlus, FaMinus } from "react-icons/fa";
+import { FaPlus, FaMinus, FaTrash } from "react-icons/fa";
 import toast from 'react-hot-toast';
 
 const CartItem = ({ id, name, price, quantity, image, onIncrease, onDecrease, onDelete }) => {
@@ -13,9 +13,9 @@ const CartItem = ({ id, name, price, quantity, image, onIncrease, onDecrease, on
             <div className="flex items-center gap-8 me-8">
                 <button
                     onClick={handleDelete}
-                    className="font-medium bg-white border border-gray-500 hover:bg-gray-400 hover:text-white rounded-md py-3 px-8 h-full flex items-center"
+                    className="bg-red-500 hover:bg-red-600 text-white rounded-lg p-3"
                 >
-                    Hapus
+                    <FaTrash size={16} />
                 </button>
                 <img
                     src={`/storage/${image}`}
