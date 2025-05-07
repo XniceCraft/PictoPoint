@@ -32,6 +32,12 @@ class CashierController extends Controller
         $order_doesnt_payed = Order::whereDoesntHave('transaction')->count();
         $today_transaction_count = Transaction::whereDate('created_at', Carbon::today())->count();
 
+        match ($request->input('time_range')) {
+            '7' => $query->where('paid_at', '>=', Carbon::now()->subWeek()),
+            '30' => $query->where('paid_at', '>=', Carbon::now()->subMonth()),
+            default => $query->whereToday('paid_at')
+        };
+
         if ($request->input('payment_method') && in_array($request->input('payment_method'), ['cash', 'e-wallet']))
             $query->where('payment_method', $request->input('payment_method'));
 

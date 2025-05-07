@@ -12,6 +12,8 @@ class Transaction extends Model
         'cashier_id',
         'method',
         'amount',
+        'paid_amount',
+        'change',
         'paid_at',
     ];
 

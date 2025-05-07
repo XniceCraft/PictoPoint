@@ -1,35 +1,64 @@
-import { Head, Link, usePage } from "@inertiajs/react";
-import { HiOutlineSearch, HiArrowRight } from "react-icons/hi";
-import Select from 'react-select'
+import { Head, Link, usePage, router } from "@inertiajs/react";
+import { route } from "ziggy-js";
+import { HiOutlineSearch, HiArrowRight, HiOutlineShoppingCart, HiOutlinePlusSm } from "react-icons/hi";
 import dayjs from 'dayjs';
 import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
 import Sidebar from "../../../Components/Cashier/Sidebar/Sidebar";
 import OrderStatusBadge from "../../../Components/Cashier/Order/OrderStatusBadge";
 import formatRupiah from '../../../Utils/formatRupiah';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import DetailModal from "../../../Components/Cashier/Order/DetailModal";
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from "@/components/ui/accordion";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 
-
-const orderStatusOptions = [
-    { value: 'waiting', label: 'Menunggu' },
-    { value: 'preparing', label: 'Menyiapkan' },
-    { value: 'ready', label: 'Telah siap' },
-    { value: 'completed', label: 'Selesai' },
-    { value: 'canceled', label: 'Dibatalkan' },
-];
 
 export default function Index() {
-    const { props } = usePage();
-    const orders = props.orders;
+    const { orders, order_counts } = usePage().props;
 
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [orderFilter, setOrderFilter] = useState({
+        sort: 'newest',
+        status: 'all',
+        time_range: '1',
+        search: ''
+    });
+    const hasMounted = useRef(false);
 
     const openModal = (orderCode) => {
         setSelectedOrder(orderCode);
         setIsModalOpen(true);
     };
+
+    const changeFilter = (key, value) => {
+        setOrderFilter((lastFilter) => ({ ...lastFilter, [key]: value }));
+    }
+
+    useEffect(() => {
+        if (!hasMounted.current) {
+            hasMounted.current = true;
+            return;
+        }
+
+        router.visit(route('cashier.order.index'), {
+            method: 'get',
+            data: orderFilter,
+            preserveScroll: true,
+            preserveState: true,
+        });
+    }, [orderFilter]);
 
     return (
         <>
@@ -40,26 +69,127 @@ export default function Index() {
             <Sidebar current="cashier.order.index" />
 
             <div className="p-4 sm:ml-64">
-                <div className="bg-white p-6 rounded-lg shadow-sm border mb-5">
-                    <div className="flex items-center justify-between mb-5">
-                        <h1 className="text-2xl font-medium">Daftar Order</h1>
-                        <form className="max-w-md w-full">
-                            <label htmlFor="default-search" className="mb-2 text-sm font-medium text-gray-900 sr-only">Search</label>
-                            <div className="relative">
-                                <div className="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
-                                    <HiOutlineSearch className="w-4 h-4 text-gray-500" />
+                <section className="bg-white px-6 py-2 rounded-lg shadow-sm border mb-5">
+                    <Accordion type="single" collapsible>
+                        <AccordionItem value="rekap-order" className="border-0">
+                            <AccordionTrigger className="uppercase text-gray-700 font-semibold hover:no-underline">Rekap Orderan Hari Ini</AccordionTrigger>
+                            <AccordionContent>
+                                <div className="container-fluid p-0 overflow-hidden">
+                                    <div className="g-3 row row-cols-1 md:row-cols-2 lg:row-cols-4">
+                                        <div className="col">
+                                            <div className="bg-white border rounded-xl p-6 flex items-center h-full">
+                                                <div className="bg-orange-500 text-white p-2 rounded-full">
+                                                    <HiOutlineShoppingCart className="size-6" />
+                                                </div>
+                                                <div className="ms-4">
+                                                    <h1 className="font-medium text-gray-700 text-sm mb-1">Order Menunggu</h1>
+                                                    <p className="text-xl font-medium">{order_counts.waiting}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="col">
+                                            <div className="bg-white border rounded-xl p-6 flex items-center h-full">
+                                                <div className="bg-blue-500 text-white p-2 rounded-full">
+                                                    <HiOutlineShoppingCart className="size-6" />
+                                                </div>
+                                                <div className="ms-4">
+                                                    <h1 className="font-medium text-gray-700 text-sm mb-1">Order Disiapkan</h1>
+                                                    <p className="text-xl font-medium">{order_counts.preparing}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="col">
+                                            <div className="bg-white border rounded-xl p-6 flex items-center h-full">
+                                                <div className="bg-teal-500 text-white p-2 rounded-full">
+                                                    <HiOutlineShoppingCart className="size-6" />
+                                                </div>
+                                                <div className="ms-4">
+                                                    <h1 className="font-medium text-gray-700 text-sm mb-1">Order Siap</h1>
+                                                    <p className="text-xl font-medium">{order_counts.ready}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="col">
+                                            <div className="bg-white border rounded-xl p-6 flex items-center h-full">
+                                                <div className="bg-green-500 text-white p-2 rounded-full">
+                                                    <HiOutlineShoppingCart className="size-6" />
+                                                </div>
+                                                <div className="ms-4">
+                                                    <h1 className="font-medium text-gray-700 text-sm mb-1">Order Selesai</h1>
+                                                    <p className="text-xl font-medium">{order_counts.completed}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <input type="search" id="default-search" className="block w-full px-4 py-3 ps-10 text-sm text-gray-900 border border-gray-300 rounded-full bg-gray-50 focus:ring-blue-500 focus:border-blue-500" placeholder="Cari orderan" required />
-                                <button type="submit" className="text-white absolute end-2 bottom-2 bg-teal-600 hover:bg-teal-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-full text-xs px-4 py-2">Cari</button>
+                            </AccordionContent>
+                        </AccordionItem>
+                    </Accordion>
+                </section>
+
+                <section className="bg-white p-6 rounded-lg shadow-sm border mb-5">
+                    <div className='container-fluid p-0 mb-5'>
+                        <div className="g-3 row row-cols-1 md:row-cols-2 lg:row-cols-4 items-end">
+                            <div className="col">
+                                <p className='text-sm mb-2'>Rentang Waktu:</p>
+                                <Select value={orderFilter.time_range} onValueChange={(value) => changeFilter('time_range', value)}>
+                                    <SelectTrigger className="w-[180px]">
+                                        <SelectValue placeholder="Rentang Waktu" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="1">Hari Ini</SelectItem>
+                                        <SelectItem value="7">Minggu Ini</SelectItem>
+                                        <SelectItem value="30">Bulan Ini</SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
-                        </form>
-                        <Link href={route('cashier.order.create')} className="block text-white bg-teal-600 hover:bg-teal-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 focus:outline-none">Tambah</Link>
+                            <div className="col">
+                                <p className='text-sm mb-2'>Metode Pembayaran</p>
+                                <Select value={orderFilter.status} onValueChange={(value) => changeFilter('status', value)}>
+                                    <SelectTrigger className="w-[180px]">
+                                        <SelectValue placeholder="Metode Pembayaran" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">Semua</SelectItem>
+                                        <SelectItem value="waiting_transaction">Menunggu Pembayaran</SelectItem>
+                                        <SelectItem value="waiting_confirm">Menunggu Konfirmasi</SelectItem>
+                                        <SelectItem value="preparing">Disiapkan dapur</SelectItem>
+                                        <SelectItem value="ready">Siap diantar</SelectItem>
+                                        <SelectItem value="completed">Selesai</SelectItem>
+                                        <SelectItem value="canceled">Dibatalkan</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="col">
+                                <p className='text-sm mb-2'>Urutkan:</p>
+                                <Select value={orderFilter.sort} onValueChange={(value) => changeFilter('sort', value)}>
+                                    <SelectTrigger className="w-[180px]">
+                                        <SelectValue placeholder="Urutkan" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="newest">Terbaru</SelectItem>
+                                        <SelectItem value="oldest">Terlama</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className='col'>
+                                <label htmlFor="default-search" className="mb-2 text-sm font-medium text-gray-900 sr-only">Search</label>
+                                <div className="relative">
+                                    <div className="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
+                                        <HiOutlineSearch className="w-4 h-4 text-gray-500" />
+                                    </div>
+                                    <input type="search" id="default-search" className="block w-full px-4 py-3 ps-10 text-sm text-gray-900 border border-gray-300 rounded-full bg-gray-50 focus:ring-blue-500 focus:border-blue-500" placeholder="Cari orderan" required />
+                                    <button type="submit" className="text-white absolute end-2 bottom-2 bg-teal-600 hover:bg-teal-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-full text-xs px-4 py-2">Cari</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div className="flex items-center justify-between">
-                        <Select options={orderStatusOptions} />
-                    </div>
-                </div>
-                <div className="space-y-4">
+                </section>
+
+                <section className="space-y-4">
                     {orders.map((order) => {
                         const percent = Math.round(order.completed_count / order.items_count * 100);
                         return (
@@ -87,8 +217,10 @@ export default function Index() {
                             </div>
                         )
                     })}
-                </div>
+                </section>
             </div>
+
+            <Link href={route('cashier.order.create')} className="fixed bottom-5 right-5 block text-white bg-teal-600 hover:bg-teal-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-full text-3xl p-2 focus:outline-none"><HiOutlinePlusSm /></Link>
 
             <DetailModal
                 orderCode={selectedOrder}

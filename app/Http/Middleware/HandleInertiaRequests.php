@@ -14,7 +14,12 @@ class HandleInertiaRequests extends Middleware
      *
      * @var string
      */
-    protected $rootView = 'app';
+    public function rootView(Request $request)
+    {
+        if ($request->is('customer/*'))
+            return 'customer';
+        return 'app';
+    }
 
     /**
      * Determines the current asset version.
@@ -36,7 +41,7 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         return array_merge(parent::share($request), [
-            'auth.user' => fn () => $request->user()
+            'auth.user' => fn() => $request->user()
                 ? $request->user()->only('name', 'username')
                 : null,
         ]);

@@ -17,7 +17,8 @@ class Product extends Model
         'price',
         'description',
         'stock',
-        'image'
+        'image',
+        'order_count'
     ];
 
     public function categories(): BelongsToMany

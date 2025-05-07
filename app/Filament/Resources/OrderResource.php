@@ -27,13 +27,11 @@ class OrderResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\TextInput::make('customer_name')
-                    ->required()
-                    ->maxLength(255),
                 Forms\Components\Select::make('order_status')
                     ->required()
                     ->options([
-                        'waiting' => 'Menunggu',
+                        'waiting_payment' => 'Menunggu',
+                        'waiting_confirm' => 'Menunggu Konfirmasi',
                         'preparing' => 'Disiapkan Dapur',
                         'ready' => 'Pesanan Siap',
                         'completed' => 'Pesanan Selesai',
@@ -46,6 +44,8 @@ class OrderResource extends Resource
                         'paid' => 'Telah dibayar',
                         'canceled' => 'Dibatalkan'
                     ]),
+                Forms\Components\TextInput::make('notes')
+                    ->columnSpanFull(),
             ]);
     }
 
@@ -55,17 +55,16 @@ class OrderResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('order_code')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('customer_name')
-                    ->searchable(),
                 Tables\Columns\TextColumn::make('total_price')
                     ->money('IDR')
                     ->sortable(),
                 Tables\Columns\SelectColumn::make('order_status')
                     ->options([
-                        'waiting' => 'Menunggu',
+                        'waiting_payment' => 'Menunggu Pembayaran',
+                        'waiting_confirm' => 'Menunggu Verifikasi',
                         'preparing' => 'Disiapkan Dapur',
-                        'ready' => 'Pesanan Siap',
-                        'completed' => 'Pesanan Selesai',
+                        'ready' => 'Siap Diantar',
+                        'completed' => 'Selesai',
                         'canceled' => 'Dibatalkan'
                     ])->rules(['required']),
                 Tables\Columns\SelectColumn::make('payment_status')

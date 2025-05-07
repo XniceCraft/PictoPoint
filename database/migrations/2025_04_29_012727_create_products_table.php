@@ -19,6 +19,7 @@ return new class extends Migration
             $table->text('description');
             $table->unsignedInteger('stock');
             $table->string('image');
+            $table->unsignedInteger('order_count')->default(0);
             $table->timestamps();
         });
     }

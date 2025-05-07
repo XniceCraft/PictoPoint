@@ -42,7 +42,25 @@ class TransactionResource extends Resource
                         'e-wallet' => 'E-Wallet'
                     ]),
                 Forms\Components\TextInput::make('amount')
-                    ->label('Jumlah')
+                    ->label('Total')
+                    ->prefix('Rp')
+                    ->mask(RawJs::make('$money($input)'))
+                    ->stripCharacters(',')
+                    ->numeric()
+                    ->required()
+                    ->minValue(0)
+                    ->inputMode('decimal'),
+                Forms\Components\TextInput::make('paid_amount')
+                    ->label('Bayar')
+                    ->prefix('Rp')
+                    ->mask(RawJs::make('$money($input)'))
+                    ->stripCharacters(',')
+                    ->numeric()
+                    ->required()
+                    ->minValue(0)
+                    ->inputMode('decimal'),
+                Forms\Components\TextInput::make('change')
+                    ->label('Kembalian')
                     ->prefix('Rp')
                     ->mask(RawJs::make('$money($input)'))
                     ->stripCharacters(',')
@@ -72,6 +90,15 @@ class TransactionResource extends Resource
                     ])
                     ->rules(['required']),
                 Tables\Columns\TextColumn::make('amount')
+                    ->label('Total')
+                    ->money('IDR')
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('paid_amount')
+                    ->label('Bayar')
+                    ->money('IDR')
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('change')
+                    ->label('Kembalian')
                     ->money('IDR')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('paid_at')
