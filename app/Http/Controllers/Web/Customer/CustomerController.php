@@ -19,4 +19,8 @@ class CustomerController extends Controller
     public function showPayment() {
         return Inertia::render('Customer/Payment');
     }
+
+    public function showCheckout() {
+        return Inertia::render('Customer/Checkout');
+    }
 }

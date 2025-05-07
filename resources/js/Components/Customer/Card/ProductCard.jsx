@@ -31,7 +31,7 @@ const ProductCard = ({ product, onAddToCart }) => {
         <>
             <div
                 onClick={() => setIsModalOpen(true)}
-                className="bg-gray-50 shadow-md w-80 h-96 py-2 rounded relative cursor-pointer"
+                className="bg-gray-50 shadow-md w-72 h-96 py-2 rounded relative cursor-pointer"
             >
                 <div className="flex flex-col items-center justify-center h-full text-start">
                     <div className="flex items-center justify-center">
@@ -61,7 +61,7 @@ const ProductCard = ({ product, onAddToCart }) => {
                 onRequestClose={() => setIsModalOpen(false)}
                 contentLabel="Detail Produk"
                 className="bg-white rounded-lg w-full max-w-lg mx-auto p-8 mt-20 outline-none shadow-lg"
-                overlayClassName="fixed inset-0 bg-black/50 flex justify-center items-start z-50"
+                overlayClassName="fixed inset-0 bg-black/50 flex justify-center items-center z-50"
             >
                 <div className="">
                     <div className="flex justify-center items-center mb-4">
@@ -110,7 +110,7 @@ const ProductCard = ({ product, onAddToCart }) => {
                                 </button>
                                 <button
                                     onClick={handleAddToCart}
-                                    className="w-full border mt-2 border-gray-800 bg-teal-400 hover:bg-teal-500 text-white font-semibold py-3 flex items-center justify-center gap-3"
+                                    className="w-full border mt-2 bg-teal-400 hover:bg-teal-500 text-white font-semibold py-3 flex items-center justify-center gap-3"
                                 >
                                     <FaShoppingCart />
                                     Tambah ke Keranjang (Rp {(product.price * quantity).toLocaleString()})

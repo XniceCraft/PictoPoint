@@ -2,7 +2,7 @@ import React from "react";
 import { FaPlus, FaMinus } from "react-icons/fa";
 import toast from 'react-hot-toast';
 
-const DetailCard = ({ id, name, price, quantity, image, onIncrease, onDecrease, onDelete }) => {
+const CartItem = ({ id, name, price, quantity, image, onIncrease, onDecrease, onDelete }) => {
     const handleDelete = () => {
         toast.success('Item berhasil dihapus!');
         onDelete(id);
@@ -12,7 +12,7 @@ const DetailCard = ({ id, name, price, quantity, image, onIncrease, onDecrease, 
         <div className="flex items-center justify-between my-10">
             <div className="flex items-center gap-8 me-8">
                 <button
-                    onClick={() => onDelete(id)}
+                    onClick={handleDelete}
                     className="font-medium bg-white border border-gray-500 hover:bg-gray-400 hover:text-white rounded-md py-3 px-8 h-full flex items-center"
                 >
                     Hapus
@@ -52,4 +52,4 @@ const DetailCard = ({ id, name, price, quantity, image, onIncrease, onDecrease, 
     );
 };
 
-export default DetailCard;
+export default CartItem;

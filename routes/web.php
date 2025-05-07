@@ -25,4 +25,5 @@ Route::prefix('/customer')->group(function() {
     Route::get('/', [Customer\CustomerController::class, 'show'])->name('customer.index');
     Route::get('/detail', [Customer\CustomerController::class, 'showDetail'])->name('customer.detail');
     Route::get('/payment', [Customer\CustomerController::class, 'showPayment'])->name('customer.payment');
+    Route::get('/checkout', [Customer\CustomerController::class, 'showCheckout'])->name('customer.checkout');
 });
