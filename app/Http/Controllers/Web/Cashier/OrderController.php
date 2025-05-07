@@ -21,7 +21,7 @@ class OrderController extends Controller
                 $query->whereNotNull('served_at');
             }
         ])->get();
-        
+
         match ($request->input('time_range')) {
             '7' => $query->where('created_at', '>=', Carbon::now()->subWeek()),
             '30' => $query->where('created_at', '>=', Carbon::now()->subMonth()),
@@ -39,20 +39,20 @@ class OrderController extends Controller
 
         $orders = $query->get();
 
-        return Inertia::render('Cashier/Order/Index', [
-            'order_counts' => [
-                'waiting' => Order::where('order_status', 'waiting')->count(),
-                'preparing' => Order::where('order_status', 'preparing')->count(),
-                'ready' => Order::where('order_status', 'ready')->count(),
-                'completed' => Order::where('order_status', 'completed')->count(),
-            ],
-            'orders' => $orders
-        ]);
+        $order_counts = Order::selectRaw("
+                COUNT(CASE WHEN order_status = 'waiting_confirmation' THEN 1 END) AS waiting_confirmation,
+                COUNT(CASE WHEN order_status = 'preparing' THEN 1 END) AS preparing,
+                COUNT(CASE WHEN order_status = 'ready' THEN 1 END) AS ready,
+                COUNT(CASE WHEN order_status = 'completed' THEN 1 END) AS completed
+            ")
+            ->first();
+
+        return Inertia::render('Cashier/Order/Index', compact('orders', 'order_counts'));
     }
 
     public function create()
     {
-        $products = Product::where('stock', '>', '1')->get();
+        $products = Product::with('categories')->where('stock', '>', '1')->get();
         return Inertia::render('Cashier/Order/Create', compact('products'));
     }
 

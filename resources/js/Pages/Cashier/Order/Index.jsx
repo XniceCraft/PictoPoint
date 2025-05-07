@@ -82,8 +82,8 @@ export default function Index() {
                                                     <HiOutlineShoppingCart className="size-6" />
                                                 </div>
                                                 <div className="ms-4">
-                                                    <h1 className="font-medium text-gray-700 text-sm mb-1">Order Menunggu</h1>
-                                                    <p className="text-xl font-medium">{order_counts.waiting}</p>
+                                                    <h1 className="font-medium text-gray-700 text-sm mb-1">Menunggu Konfirmasi</h1>
+                                                    <p className="text-xl font-medium">{order_counts.waiting_confirmation}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -94,7 +94,7 @@ export default function Index() {
                                                     <HiOutlineShoppingCart className="size-6" />
                                                 </div>
                                                 <div className="ms-4">
-                                                    <h1 className="font-medium text-gray-700 text-sm mb-1">Order Disiapkan</h1>
+                                                    <h1 className="font-medium text-gray-700 text-sm mb-1">Disiapkan Dapur</h1>
                                                     <p className="text-xl font-medium">{order_counts.preparing}</p>
                                                 </div>
                                             </div>
@@ -106,7 +106,7 @@ export default function Index() {
                                                     <HiOutlineShoppingCart className="size-6" />
                                                 </div>
                                                 <div className="ms-4">
-                                                    <h1 className="font-medium text-gray-700 text-sm mb-1">Order Siap</h1>
+                                                    <h1 className="font-medium text-gray-700 text-sm mb-1">Siap Diantar</h1>
                                                     <p className="text-xl font-medium">{order_counts.ready}</p>
                                                 </div>
                                             </div>
@@ -118,7 +118,7 @@ export default function Index() {
                                                     <HiOutlineShoppingCart className="size-6" />
                                                 </div>
                                                 <div className="ms-4">
-                                                    <h1 className="font-medium text-gray-700 text-sm mb-1">Order Selesai</h1>
+                                                    <h1 className="font-medium text-gray-700 text-sm mb-1">Pesanan Selesai</h1>
                                                     <p className="text-xl font-medium">{order_counts.completed}</p>
                                                 </div>
                                             </div>

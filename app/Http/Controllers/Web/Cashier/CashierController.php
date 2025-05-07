@@ -13,16 +13,29 @@ class CashierController extends Controller
 {
     public function index()
     {
-        $data = [
-            'today_transaction' => Order::whereDate('created_at', Carbon::today())->where('payment_status', 'paid')->sum('total_price'),
-            'today_transaction_count' => Transaction::whereDate('created_at', Carbon::today())->count(),
-            'today_order_count' => Order::whereDate('created_at',  Carbon::today())->count(),
-            'order_waiting_count' => Order::where('order_status', 'waiting')->count(),
-            'order_preparing_count' => Order::where('order_status', 'preparing')->count(),
-            'order_ready_count' => Order::where('order_status', 'ready')->count(),
-            'order_completed_count' => Order::where('order_status', 'completed')->count(),
+        $result = Order::selectRaw("
+                COUNT(CASE WHEN order_status = 'waiting_confirmation' THEN 1 END) AS waiting_confirmation,
+                COUNT(CASE WHEN order_status = 'preparing' THEN 1 END) AS preparing,
+                COUNT(CASE WHEN order_status = 'ready' THEN 1 END) AS ready,
+                COUNT(CASE WHEN order_status = 'completed' THEN 1 END) AS completed,
+                SUM(CASE WHEN DATE(created_at) = ? THEN 1 ELSE 0 END) AS order_count_today,
+                SUM(CASE WHEN DATE(created_at) = ? AND payment_status = 'paid' THEN total_price ELSE 0 END) AS transaction_sum_today
+            ", [Carbon::today()->toDateString(), Carbon::today()->toDateString()])
+            ->first();
+        $today = [
+            'transaction_sum' => $result->transaction_sum_today,
+            'transaction_count' => Transaction::whereDate('created_at', Carbon::today())->count(),
+            'order_count' => $result->order_count
         ];
-        return Inertia::render('Cashier/Home', compact('data'));
+        return Inertia::render('Cashier/Home', [
+            'today' => $today,
+            'order_count' => [
+                'waiting_confirmation' => $result->waiting_confirmation,
+                'preparing' => $result->preparing,
+                'ready' => $result->ready,
+                'completed' => $result->completed,
+            ]
+        ]);
     }
 
     public function transaction(Request $request)
