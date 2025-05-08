@@ -82,7 +82,6 @@ class TransactionController extends Controller
                 'total_price' => $total,
                 'notes' => $fields['notes'] ?? null,
             ]]);
-
         });
 
         return Inertia::render('Customer/Checkout', [
@@ -137,6 +136,30 @@ class TransactionController extends Controller
 
         return Inertia::render('Checkout', [
             'order' => $orderData
+        ]);
+    }
+
+    public function show_nota(Order $order)
+    {
+
+        $order->load(['items.product']);  // Mengambil data terkait
+
+        $formattedItems = $order->items->map(function ($item) {
+            return [
+                'id' => $item->product_id,
+                'name' => $item->product->name ?? 'Produk tidak ditemukan',
+                'quantity' => $item->quantity,
+                'price' => $item->price,
+            ];
+        });
+
+        return Inertia::render('Customer/Nota', [
+            'order' => [
+                'order_id' => $order->id,
+                'items' => $formattedItems,
+                'total_price' => $order->total_price,
+                'notes' => $order->notes,
+            ],
         ]);
     }
 }

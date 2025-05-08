@@ -3,7 +3,6 @@ import { route } from 'ziggy-js';
 import axios from 'axios';
 import { HiX } from "react-icons/hi";
 import formatRupiah from '../../../Utils/formatRupiah';
-import Select from 'react-select';
 
 const orderStatusMessage = [
     { label: 'Menunggu Pembayaran', value: 'waiting_payment' },

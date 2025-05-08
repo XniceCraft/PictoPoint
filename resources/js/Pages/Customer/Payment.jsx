@@ -75,7 +75,7 @@ const Payment = () => {
                 <div className="text-center">
                     <h2 className="text-2xl font-bold mb-4">Scan QRIS untuk Pembayaran</h2>
                     <img
-                        src="/images/qr-code.png" // Ganti dengan path gambar QRIS-mu
+                        src="/images/qr-code.png"
                         alt="QRIS Code"
                         className="w-60 h-60 mx-auto mb-4"
                     />

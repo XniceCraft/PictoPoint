@@ -1,49 +1,147 @@
-import React from "react";
+import React, { useState } from "react";
 import { Head } from "@inertiajs/react";
 import dayjs from "dayjs";
+import { BiQrScan } from "react-icons/bi";
+import { MdPointOfSale } from "react-icons/md";
+import Modal from "react-modal";
+
+Modal.setAppElement("#app");
 
 const Checkout = ({ order }) => {
+    const [isQrisModalOpen, setIsQrisModalOpen] = useState(false);
+
+    const subtotal = order.items.reduce(
+        (total, item) => total + item.price * item.quantity,
+        0
+    );
+    const tax = Math.round(subtotal * 0.1);
+    const developerFee = 1000;
+    const total = subtotal + tax + developerFee;
+
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 print:bg-white">
-            <div className="p-8 max-w-md w-full bg-white text-black font-mono rounded shadow print:shadow-none print:bg-white">
-                <h1 className="text-2xl font-bold text-center mb-4">
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
+            <Head title="Checkout" />
+            <div className="p-8 max-w-xl w-full bg-white rounded-2xl shadow-lg">
+                <h1 className="text-3xl font-bold text-center text-teal-600 mb-6">
                     Pictografest 7
                 </h1>
 
-                <div className="text-sm mb-2">
+                <div className="text-sm text-gray-700 mb-4">
                     <p>Tanggal: {dayjs().format("DD/MM/YYYY HH:mm")}</p>
-                    <p>No Pemesanan: #{order?.order_id}</p>
+                    <p>
+                        No Pemesanan:{" "}
+                        <span className="font-semibold">
+                            #{order?.order_id}
+                        </span>
+                    </p>
                 </div>
 
-                <div className="border-t border-b py-2 my-4 space-y-3">
-                    <h2 className="font-bold mb-2">Pesanan:</h2>
-                    {order?.items.map((item, i) => (
-                        <div key={i} className="flex justify-between text-sm">
-                            <span>
-                                {item.name} x{item.quantity}
-                            </span>
-                            <span>
-                                Rp{" "}
-                                {(item.price * item.quantity).toLocaleString()}
-                            </span>
-                        </div>
-                    ))}
+                <div className="border-y py-4 mb-4">
+                    <h2 className="text-lg font-semibold text-gray-800 mb-3">
+                        Detail Pesanan
+                    </h2>
+                    <div className="space-y-2">
+                        {order?.items.map((item, i) => (
+                            <div
+                                key={i}
+                                className="flex justify-between text-sm"
+                            >
+                                <div>
+                                    <div className="font-medium">
+                                        {item.name} x{item.quantity}
+                                    </div>
+                                    {item.notes && (
+                                        <div className="text-gray-500 italic text-xs">
+                                            Catatan: {item.notes}
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="text-right">
+                                    Rp{" "}
+                                    {(
+                                        item.price * item.quantity
+                                    ).toLocaleString()}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
                 </div>
 
-                <div className="flex justify-between text-lg font-bold mb-6">
-                    <span>Total</span>
-                    <span>Rp {order?.total_price.toLocaleString()}</span>
+                <div className="text-sm space-y-1 mb-6">
+                    <div className="flex justify-between">
+                        <span>Subtotal</span>
+                        <span>Rp {subtotal.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span>Pajak (10%)</span>
+                        <span>Rp {tax.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span>Biaya Developer</span>
+                        <span>Rp {developerFee.toLocaleString()}</span>
+                    </div>
+                    <div className="border-t mt-2 pt-2 flex justify-between text-base font-bold text-gray-800">
+                        <span>Total Bayar</span>
+                        <span>Rp {total.toLocaleString()}</span>
+                    </div>
                 </div>
 
-                <div className="text-center print:hidden">
+                <div className="mb-4">
+                    <h3 className="text-center text-gray-700 font-semibold mb-2">
+                        Pilih Metode Pembayaran
+                    </h3>
+                    <div className="flex justify-center gap-4">
+                        <button className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md shadow-md transition">
+                            <MdPointOfSale className="text-xl" />
+                            <span>Bayar Tunai</span>
+                        </button>
+                        <button
+                            onClick={() => setIsQrisModalOpen(true)}
+                            className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md shadow-md transition"
+                        >
+                            <BiQrScan className="text-xl" />
+                            <span>E-Wallet</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <Modal
+                isOpen={isQrisModalOpen}
+                onRequestClose={() => setIsQrisModalOpen(false)}
+                contentLabel="Pembayaran QRIS"
+                className="bg-white rounded-lg w-full max-w-md mx-auto p-6 outline-none shadow-xl"
+                overlayClassName="fixed inset-0 bg-black/60 flex justify-center items-center z-50"
+            >
+                <div className="text-center">
+                    <h2 className="text-2xl font-bold mb-4">
+                        Scan QRIS untuk Pembayaran
+                    </h2>
+                    <img
+                        src="/images/qr-code.png"
+                        alt="QRIS Code"
+                        className="w-60 h-60 mx-auto mb-4"
+                    />
+                    <p className="text-sm text-red-600 font-semibold">
+                        *Harap bayar sesuai dengan total pemesanan Anda: <br />
+                        Rp {total.toLocaleString()}
+                    </p>
                     <button
-                        onClick={() => window.print()}
-                        className="bg-teal-500 hover:bg-teal-600 text-white px-6 py-2 rounded"
+                        onClick={() => {
+                            if (order?.order_id) {
+                                window.open(
+                                    `/order/nota/${order.order_id}`,
+                                    "_blank"
+                                );
+                            } else {
+                                alert("Order ID tidak valid");
+                            }
+                        }}
+                        className="mt-6 bg-teal-500 hover:bg-teal-600 text-white px-6 py-2 rounded"
                     >
                         Cetak Nota
                     </button>
                 </div>
-            </div>
+            </Modal>
         </div>
     );
 };

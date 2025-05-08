@@ -37,4 +37,5 @@ Route::prefix('/order')->group(function() {
     Route::post('/pay/{order}', [TransactionController::class, 'pay_order'])->name('order.pay');
     Route::post('/cancel/{order}', [TransactionController::class, 'cancel_order'])->name('order.cancel');
     Route::get('/checkout', [TransactionController::class, 'show_checkout'])->name('order.checkout');
+    Route::get('/nota/{order}', [TransactionController::class, 'show_nota'])->name('nota');
 });
