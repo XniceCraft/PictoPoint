@@ -2,11 +2,20 @@ import React from "react";
 import { FaPlus, FaMinus, FaTrash } from "react-icons/fa";
 import toast from 'react-hot-toast';
 
-const CartItem = ({ id, name, price, quantity, image, onIncrease, onDecrease, onDelete }) => {
+const CartItem = ({ id, name, price, stock, quantity, image, onIncrease, onDecrease, onDelete }) => {
     const handleDelete = () => {
         toast.success('Item berhasil dihapus!');
         onDelete(id);
     };
+
+    const handleIncrease = () => {
+    if (quantity >= stock) {
+        toast.error('Stok tidak mencukupi!');
+    } else {
+        onIncrease(id);
+    }
+};
+
 
     return (
         <div className="flex items-center justify-between my-10">
@@ -36,7 +45,7 @@ const CartItem = ({ id, name, price, quantity, image, onIncrease, onDecrease, on
                         {quantity}
                     </span>
                     <button
-                        onClick={() => onIncrease(id)}
+                        onClick={handleIncrease}
                         className="border border-black px-4 py-4 rounded-e"
                     >
                         <FaPlus size={12} />

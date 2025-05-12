@@ -4,11 +4,13 @@ import dayjs from "dayjs";
 import { BiQrScan } from "react-icons/bi";
 import { MdPointOfSale } from "react-icons/md";
 import Modal from "react-modal";
+import { router } from "@inertiajs/react";
 
 Modal.setAppElement("#app");
 
 const Checkout = ({ order }) => {
     const [isQrisModalOpen, setIsQrisModalOpen] = useState(false);
+    const [isCashModalOpen, setIsCashModalOpen] = useState(false);
 
     const subtotal = order.items.reduce(
         (total, item) => total + item.price * item.quantity,
@@ -30,7 +32,7 @@ const Checkout = ({ order }) => {
                     <p>Tanggal: {dayjs().format("DD/MM/YYYY HH:mm")}</p>
                     <p>
                         No Pemesanan:{" "}
-                        <span className="font-semibold">
+                        <span className="font-bold">
                             #{order?.order_id}
                         </span>
                     </p>
@@ -50,11 +52,7 @@ const Checkout = ({ order }) => {
                                     <div className="font-medium">
                                         {item.name} x{item.quantity}
                                     </div>
-                                    {item.notes && (
-                                        <div className="text-gray-500 italic text-xs">
-                                            Catatan: {item.notes}
-                                        </div>
-                                    )}
+
                                 </div>
                                 <div className="text-right">
                                     Rp{" "}
@@ -90,8 +88,11 @@ const Checkout = ({ order }) => {
                     <h3 className="text-center text-gray-700 font-semibold mb-2">
                         Pilih Metode Pembayaran
                     </h3>
-                    <div className="flex justify-center gap-4">
-                        <button className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md shadow-md transition">
+                    <div className="flex justify-center gap-6">
+                        <button
+                            onClick={() => setIsCashModalOpen(true)}
+                            className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md shadow-md transition"
+                        >
                             <MdPointOfSale className="text-xl" />
                             <span>Bayar Tunai</span>
                         </button>
@@ -103,8 +104,11 @@ const Checkout = ({ order }) => {
                             <span>E-Wallet</span>
                         </button>
                     </div>
+
                 </div>
             </div>
+
+            {/* Modal QRIS */}
             <Modal
                 isOpen={isQrisModalOpen}
                 onRequestClose={() => setIsQrisModalOpen(false)}
@@ -127,11 +131,8 @@ const Checkout = ({ order }) => {
                     </p>
                     <button
                         onClick={() => {
-                            if (order?.order_id) {
-                                window.open(
-                                    `/order/nota/${order.order_id}`,
-                                    "_blank"
-                                );
+                            if (order?.order_code) {
+                                window.location.href = `/customer/nota/${order.order_code}`;
                             } else {
                                 alert("Order ID tidak valid");
                             }
@@ -139,6 +140,30 @@ const Checkout = ({ order }) => {
                         className="mt-6 bg-teal-500 hover:bg-teal-600 text-white px-6 py-2 rounded"
                     >
                         Cetak Nota
+                    </button>
+                </div>
+            </Modal>
+
+            {/* Modal Tunai */}
+            <Modal
+                isOpen={isCashModalOpen}
+                onRequestClose={() => setIsCashModalOpen(false)}
+                contentLabel="Pembayaran Tunai"
+                className="bg-white rounded-lg w-full max-w-md mx-auto p-6 outline-none shadow-xl"
+                overlayClassName="fixed inset-0 bg-black/60 flex justify-center items-center z-50"
+            >
+                <div className="text-center">
+                    <h2 className="text-xl font-bold text-green-600 mb-4">
+                        Terima kasih telah order!
+                    </h2>
+                    <p className="text-sm text-gray-700 mb-4">
+                        Silakan bawa struk ke kasir lalu bayar pesanan Anda.
+                    </p>
+                    <button
+                        onClick={() => setIsCashModalOpen(false)}
+                        className="mt-4 bg-gray-300 hover:bg-gray-400 text-black px-6 py-2 rounded"
+                    >
+                        Tutup
                     </button>
                 </div>
             </Modal>

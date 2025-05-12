@@ -20,7 +20,7 @@ const Nota = ({ order }) => {
 
                 <div className="text-sm mb-2">
                     <p>Tanggal: {dayjs().format("DD/MM/YYYY HH:mm")}</p>
-                    <p>No Pemesanan: #{order?.order_id}</p>
+                    <p>No Pemesanan: #{order?.order_code}</p>
                 </div>
 
                 <div className="border-t border-b py-2 my-4 space-y-3">
@@ -44,12 +44,7 @@ const Nota = ({ order }) => {
                 </div>
 
                 <div className="text-center print:hidden">
-                    <button
-                        onClick={() => window.print()}
-                        className="bg-teal-500 hover:bg-teal-600 text-white px-6 py-2 rounded"
-                    >
-                        Cetak Nota
-                    </button>
+                    <h1 className="text-xl">Terima Kasih</h1>
                 </div>
             </div>
         </div>

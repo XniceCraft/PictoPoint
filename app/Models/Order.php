@@ -52,6 +52,6 @@ class Order extends Model
 
     public function getRouteKeyName()
     {
-        return 'id';
+        return 'order_code';
     }
 }

@@ -3,18 +3,16 @@ import { router } from "@inertiajs/react";
 
 const CartbottomBar = ({ totalPrice, cartItems }) => {
     const handleCheckout = () => {
-        // Kirim POST request untuk membuat pesanan
-        router.post('/order/create', {
+        router.post('/customer/create', {
             notes: 'Catatan opsional',
             items: cartItems.map(item => ({
                 id: item.id,
                 quantity: item.quantity,
-                notes: item.notes || '-', // sesuaikan field
+                notes: item.notes || '-',
             }))
         }, {
             onSuccess: (response) => {
-                // Setelah berhasil membuat pesanan, redirect ke halaman checkout
-                router.get('/order/checkout'); // Pastikan ini sesuai dengan route checkout di backend
+                router.get('/customer/checkout-order');
             }
         });
     };

@@ -54,6 +54,7 @@ const CartDrawer = ({
                                     name={item.name}
                                     price={item.price}
                                     quantity={item.quantity}
+                                    stock={item.stock}
                                     image={item.image}
                                     onIncrease={handleIncrease}
                                     onDecrease={handleDecrease}

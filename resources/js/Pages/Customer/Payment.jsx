@@ -10,7 +10,6 @@ Modal.setAppElement("#app");
 const Payment = () => {
     const [isQrisModalOpen, setIsQrisModalOpen] = useState(false);
 
-    // Ganti totalHarga sesuai nilai dinamis kalau ada
     const totalHarga = 75000;
 
     return (

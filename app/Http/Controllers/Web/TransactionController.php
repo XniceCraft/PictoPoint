@@ -70,6 +70,7 @@ class TransactionController extends Controller
 
             session(['order_data' => [
                 'order_id' => $order->id,
+                'order_code' => $order->order_code,
                 'items' => $items->map(function ($item) use ($products) {
                     $product = $products[$item['id']];
                     return [
@@ -77,11 +78,13 @@ class TransactionController extends Controller
                         'name' => $product->name,
                         'quantity' => $item['quantity'],
                         'price' => $product->price,
+                        'notes' => $item['notes'],
                     ];
                 }),
                 'total_price' => $total,
                 'notes' => $fields['notes'] ?? null,
             ]]);
+
         });
 
         return Inertia::render('Customer/Checkout', [
@@ -155,7 +158,7 @@ class TransactionController extends Controller
 
         return Inertia::render('Customer/Nota', [
             'order' => [
-                'order_id' => $order->id,
+                'order_code' => $order->order_code,
                 'items' => $formattedItems,
                 'total_price' => $order->total_price,
                 'notes' => $order->notes,
