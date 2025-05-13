@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Cashier;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -18,14 +19,14 @@ class CashierController extends Controller
                 COUNT(CASE WHEN order_status = 'preparing' THEN 1 END) AS preparing,
                 COUNT(CASE WHEN order_status = 'ready' THEN 1 END) AS ready,
                 COUNT(CASE WHEN order_status = 'completed' THEN 1 END) AS completed,
-                SUM(CASE WHEN DATE(created_at) = ? THEN 1 ELSE 0 END) AS order_count_today,
+                COUNT(CASE WHEN DATE(created_at) = ? THEN 1 ELSE 0 END) AS order_count_today,
                 SUM(CASE WHEN DATE(created_at) = ? AND payment_status = 'paid' THEN total_price ELSE 0 END) AS transaction_sum_today
             ", [Carbon::today()->toDateString(), Carbon::today()->toDateString()])
             ->first();
         $today = [
             'transaction_sum' => $result->transaction_sum_today,
             'transaction_count' => Transaction::whereDate('created_at', Carbon::today())->count(),
-            'order_count' => $result->order_count
+            'order_count' => $result->order_count_today
         ];
         return Inertia::render('Cashier/Home', [
             'today' => $today,
@@ -36,6 +37,11 @@ class CashierController extends Controller
                 'completed' => $result->completed,
             ]
         ]);
+    }
+
+    public function product() {
+        $products = Product::with('categories')->get();
+        return Inertia::render('Cashier/Product', compact('products'));
     }
 
     public function transaction(Request $request)

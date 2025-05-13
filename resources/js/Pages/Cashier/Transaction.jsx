@@ -145,12 +145,8 @@ export default function Transaction() {
                                     <div className='p-6 coontainer-fluid'>
                                         <div className="g-3 row row-cols-1 md:row-cols-2 lg:row-cols-3 xl:row-cols-4">
                                             <div className='col'>
-                                                <h3 className="mb-1 font-bold uppercase text-gray-700 text-xs">Kode Order</h3>
-                                                <p>{transaction.order.order_code}</p>
-                                            </div>
-                                            <div className='col'>
-                                                <h3 className="mb-1 font-bold uppercase text-gray-700 text-xs">Pemesan</h3>
-                                                <p>{transaction.order.customer_name}</p>
+                                                <h3 className="mb-1 font-bold uppercase text-gray-700 text-xs">No. Pesanan</h3>
+                                                <p>{transaction.order.id}</p>
                                             </div>
                                             <div className='col'>
                                                 <h3 className="mb-1 font-bold uppercase text-gray-700 text-xs">Metode</h3>

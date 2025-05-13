@@ -44,6 +44,8 @@ class HandleInertiaRequests extends Middleware
             'auth.user' => fn() => $request->user()
                 ? $request->user()->only('name', 'username')
                 : null,
+            'csrf_token' => csrf_token(),
+            'success' => $request->session()->get('success'),
         ]);
     }
 }

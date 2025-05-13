@@ -15,6 +15,8 @@ class OrderItem extends Model
         'served_at'
     ];
 
+    protected $hidden = ['order_id'];
+
     protected static function booted()
     {
         static::creating(function ($item) {

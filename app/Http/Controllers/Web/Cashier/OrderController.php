@@ -2,13 +2,20 @@
 
 namespace App\Http\Controllers\Web\Cashier;
 
+use App\Exceptions\AlreadyPaidException;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreOrderRequest;
 use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
+use App\Exceptions\InsufficientStockException;
+use App\Exceptions\OrderExpiredException;
+use App\Exceptions\ProductNotFoundException;
+use App\Http\Requests\PayOrderRequest;
+use App\Services\OrderService;
 
 class OrderController extends Controller
 {
@@ -28,15 +35,6 @@ class OrderController extends Controller
             default => $query->whereToday('created_at')
         };
 
-        if ($request->input('status') && in_array($request->input('status'), ['waiting_payment', 'waiting_verification', 'preparing', 'ready', 'completed', 'canceled']))
-            $query->where('status', $request->input('status'));
-
-        match ($request->input('sort')) {
-            'newest' => $query->orderBy('created_at', 'DESC'),
-            'oldest' => $query->orderBy('created_at', 'ASC'),
-            default => null
-        };
-
         $orders = $query->get();
 
         $order_counts = Order::selectRaw("
@@ -50,17 +48,59 @@ class OrderController extends Controller
         return Inertia::render('Cashier/Order/Index', compact('orders', 'order_counts'));
     }
 
+    public function store(StoreOrderRequest $request)
+    {
+        try {
+            $order = OrderService::create($request->validated());
+            return to_route('cashier.order.checkout', $order->order_code);
+        } catch (InsufficientStockException | ProductNotFoundException $exc) {
+            return back()->withErrors(['error' => $exc->getMessage()]);
+        }
+    }
+
     public function create()
     {
         $products = Product::with('categories')->where('stock', '>', '1')->get();
         return Inertia::render('Cashier/Order/Create', compact('products'));
     }
 
-    public function show(Order $order): JsonResponse
+    public function edit(Request $request, Order $order)
     {
-        $order->load(['items' => function ($items) {
-            $items->with('product');
+        if (OrderService::is_expired($order))
+            return back()->withErrors(['message' => 'Order telah expired']);
+        $order->load(['items:id,order_id,product_id,quantity']);
+        $products = Product::with('categories')->get();
+        return Inertia::render('Cashier/Order/Edit', compact('products', 'order'));
+    }
+
+    public function update(StoreOrderRequest $request, Order $order)
+    {
+        try {
+            $order = OrderService::edit($order, $request->validated());
+            return to_route('cashier.order.checkout', $order->order_code);
+        } catch (InsufficientStockException | ProductNotFoundException | AlreadyPaidException $exc) {
+            return back()->withErrors(['error' => $exc->getMessage()]);
+        }
+    }
+
+    public function checkout(Request $request, Order $order)
+    {
+        if (OrderService::is_expired($order))
+            return back()->withErrors(['message' => 'Order telah expired']);
+        $order->load(['items' => function ($item) {
+            $item->with('product');
         }]);
-        return response()->json($order);
+        return Inertia::render('Cashier/Order/Checkout', compact('order'));
+    }
+
+    public function pay(PayOrderRequest $request, Order $order)
+    {
+        $fields = $request->validated();
+        try {
+            OrderService::pay($request, $order, $fields);
+            return to_route('cashier.order.index')->with('success', 'Order berhasil dibuat');
+        } catch (OrderExpiredException | AlreadyPaidException $exc) {
+            return back()->withErrors(['message' => $exc->getMessage()]);
+        }
     }
 }

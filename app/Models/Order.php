@@ -15,6 +15,7 @@ class Order extends Model
         'order_status',
         'payment_status',
         'notes',
+        'expired_at',
         'completed_at'
     ];
 
@@ -53,5 +54,12 @@ class Order extends Model
     public function getRouteKeyName()
     {
         return 'order_code';
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'expired_at' => 'datetime',
+        ];
     }
 }

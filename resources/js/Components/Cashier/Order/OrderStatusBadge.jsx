@@ -19,5 +19,5 @@ const statusColors = {
 export default function OrderStatusBadge({ status }) {
     const colorClasses = statusColors[status] || 'bg-gray-100 text-gray-800';
 
-    return <span className={`inline-block text-sm font-medium me-2 px-2.5 py-2 rounded-lg ${colorClasses}`}>{message[status] || ''}</span>;
+    return <span className={`inline-block text-xs font-medium me-2 px-2.5 py-2 rounded-lg ${colorClasses}`}>{message[status] || ''}</span>;
 }
