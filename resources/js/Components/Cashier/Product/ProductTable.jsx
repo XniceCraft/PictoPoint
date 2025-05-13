@@ -1,0 +1,169 @@
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/Components/ui/button";
+import {
+    useReactTable,
+    getCoreRowModel,
+    getFilteredRowModel,
+    getSortedRowModel,
+    getPaginationRowModel,
+    flexRender,
+} from "@tanstack/react-table";
+import ProductStockBadge from "./ProductStockBadge";
+import { LuSearch, LuArrowDown, LuArrowUp } from "react-icons/lu";
+import { useState } from "react";
+import formatRupiah from "@/Utils/formatRupiah";
+
+const columns = [
+    {
+        accessorKey: "name",
+        header: ({ column }) => {
+            return (
+                <Button
+                    variant="ghost"
+                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+                >
+                    Nama
+                    {column.getIsSorted() === "asc" ? <LuArrowUp /> : <LuArrowDown />}
+                </Button>
+            )
+        },
+    },
+    {
+        accessorKey: "price",
+        header: ({ column }) => {
+            return (
+                <Button
+                    variant="ghost"
+                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+                >
+                    Harga
+                    {column.getIsSorted() === "asc" ? <LuArrowUp /> : <LuArrowDown />}
+                </Button>
+            )
+        },
+        cell: ({ getValue }) => <div className="font-medium">{formatRupiah(getValue())}</div>
+    },
+    {
+        accessorKey: "stock",
+        header: ({ column }) => {
+            return (
+                <Button
+                    variant="ghost"
+                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+                >
+                    Stok
+                    {column.getIsSorted() === "asc" ? <LuArrowUp /> : <LuArrowDown />}
+                </Button>
+            )
+        },
+        cell: ({ getValue }) => <ProductStockBadge stock={getValue()} />
+    },
+    {
+        accessorKey: "image",
+        header: "Gambar",
+        cell: ({ getValue }) => <img src={`/storage/${getValue()}`} className="size-8 rounded-lg"></img>
+    }
+];
+
+export default function ProductTable({ data }) {
+    const [sorting, setSorting] = useState([]);
+    const [columnFilters, setColumnFilters] = useState([]);
+
+    const table = useReactTable({
+        data,
+        columns,
+        state: {
+            sorting,
+            columnFilters,
+        },
+        onSortingChange: setSorting,
+        getCoreRowModel: getCoreRowModel(),
+        getFilteredRowModel: getFilteredRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        onColumnFiltersChange: setColumnFilters,
+    });
+
+    return (
+        <div className="rounded-lg border p-6 bg-white">
+            <div className="flex flex-col md:flex-row justify-between gap-3 md:gap-0">
+                <h1 className="font-medium text-lg">Daftar Produk</h1>
+                <div>   
+                    <label htmlFor="order-number-search" className="mb-2 text-sm font-medium text-gray-900 sr-only">Search</label>
+                    <div className="relative mb-5">
+                        <div className="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
+                            <LuSearch className="w-4 h-4 text-gray-500" />
+                        </div>
+                        <input type="text" id="order-number-search" className="block w-full px-4 py-3 ps-10 text-sm text-gray-900 border border-gray-300 rounded-full bg-gray-50 focus:ring-blue-500 focus:border-blue-500" placeholder="Cari Produk" value={table.getColumn("name")?.getFilterValue()}
+                            onChange={(event) =>
+                                table.getColumn("name")?.setFilterValue(event.target.value)
+                            } />
+                    </div>
+                </div>
+            </div>
+            <Table>
+                <TableHeader>
+                    {table.getHeaderGroups().map(headerGroup => (
+                        <TableRow key={headerGroup.id}>
+                            {headerGroup.headers.map(header => (
+                                <TableHead key={header.id}>
+                                    {flexRender(
+                                        header.column.columnDef.header,
+                                        header.getContext()
+                                    )}
+                                </TableHead>
+                            ))}
+                        </TableRow>
+                    ))}
+                </TableHeader>
+                <TableBody>
+                    {table.getRowModel().rows?.length ? (
+                        table.getRowModel().rows.map((row) => (
+                            <TableRow
+                                key={row.id}
+                                data-state={row.getIsSelected() && "selected"}
+                            >
+                                {row.getVisibleCells().map((cell) => (
+                                    <TableCell key={cell.id}>
+                                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                    </TableCell>
+                                ))}
+                            </TableRow>
+                        ))
+                    ) : (
+                        <TableRow>
+                            <TableCell colSpan={columns.length} className="h-24 text-center">
+                                Tidak ada data
+                            </TableCell>
+                        </TableRow>
+                    )}
+                </TableBody>
+            </Table>
+            <div className="flex items-center justify-end space-x-2 py-4">
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => table.previousPage()}
+                    disabled={!table.getCanPreviousPage()}
+                >
+                    Previous
+                </Button>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => table.nextPage()}
+                    disabled={!table.getCanNextPage()}
+                >
+                    Next
+                </Button>
+            </div>
+        </div>
+    );
+}

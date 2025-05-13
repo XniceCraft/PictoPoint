@@ -15,10 +15,18 @@ Route::prefix('/cashier')->group(function () {
         Route::post('/logout', [Cashier\AuthController::class, 'logout'])->name('cashier.logout');
 
         Route::get('/', [Cashier\CashierController::class, 'index'])->name('cashier.index');
-        Route::get('/order', [Cashier\OrderController::class, 'index'])->name('cashier.order.index');
-        Route::get('/order/create', [Cashier\OrderController::class, 'create'])->name('cashier.order.create');
-        Route::get('/order/{order}', [Cashier\OrderController::class, 'show'])->name('cashier.order.show');
+        Route::get('/product', [Cashier\CashierController::class, 'product'])->name('cashier.product');
         Route::get('/transaction', [Cashier\CashierController::class, 'transaction'])->name('cashier.transaction');
+
+        Route::prefix('/order')->group(function () {
+            Route::get('/', [Cashier\OrderController::class, 'index'])->name('cashier.order.index');
+            Route::get('/create', [Cashier\OrderController::class, 'create'])->name('cashier.order.create');
+            Route::post('/', [Cashier\OrderController::class, 'store'])->name('cashier.order.store');
+            Route::get('/{order}/edit', [Cashier\OrderController::class, 'edit'])->name('cashier.order.edit');
+            Route::post('/{order}', [Cashier\OrderController::class, 'update'])->name('cashier.order.update');
+            Route::get('/{order}/checkout', [Cashier\OrderController::class, 'checkout'])->name('cashier.order.checkout');
+            Route::post('/{order}/pay', [Cashier\OrderController::class, 'pay'])->name('cashier.order.pay');
+        });
     });
 });
 
@@ -30,11 +38,4 @@ Route::prefix('/customer')->group(function() {
     Route::get('/detail', [Customer\CustomerController::class, 'showDetail'])->name('customer.detail');
     Route::get('/payment', [Customer\CustomerController::class, 'showPayment'])->name('customer.payment');
     Route::get('/checkout', [Customer\CustomerController::class, 'showCheckout'])->name('customer.checkout');
-});
-
-Route::prefix('/order')->group(function() {
-    Route::post('/create', [TransactionController::class, 'create_order'])->name('order.create');
-    Route::post('/pay/{order}', [TransactionController::class, 'pay_order'])->name('order.pay');
-    Route::post('/cancel/{order}', [TransactionController::class, 'cancel_order'])->name('order.cancel');
-    Route::get('/checkout', [TransactionController::class, 'show_checkout'])->name('order.checkout');
 });

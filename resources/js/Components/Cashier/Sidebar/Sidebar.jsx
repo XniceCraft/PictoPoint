@@ -1,5 +1,5 @@
 import { usePage } from "@inertiajs/react";
-import { HiOutlineUserCircle, HiOutlineViewGrid, HiShoppingCart, HiOutlineLogout, HiOutlineCreditCard } from "react-icons/hi";
+import { HiOutlineUserCircle, HiOutlineViewGrid, HiShoppingCart, HiOutlineLogout, HiOutlineCreditCard, HiOutlineInbox  } from "react-icons/hi";
 import SidebarMenu from "./SidebarMenu";
 
 export default function Sidebar({ current = "" }) {
@@ -20,6 +20,7 @@ export default function Sidebar({ current = "" }) {
                     </li>
                     <SidebarMenu label="Beranda" Icon={HiOutlineViewGrid} itemRoute="cashier.index" currentRoute={current} />
                     <SidebarMenu label="Order" Icon={HiShoppingCart} itemRoute="cashier.order.index" currentRoute={current} />
+                    <SidebarMenu label="Produk" Icon={HiOutlineInbox} itemRoute="cashier.product" currentRoute={current} />
                     <SidebarMenu label="Transaksi" Icon={HiOutlineCreditCard} itemRoute="cashier.transaction" currentRoute={current} />
                     <SidebarMenu label="Keluar" Icon={HiOutlineLogout} itemRoute="cashier.logout" currentRoute={current} method="POST" className="w-full" />
                 </ul>

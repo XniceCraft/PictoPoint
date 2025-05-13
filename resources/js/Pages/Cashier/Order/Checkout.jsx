@@ -1,0 +1,82 @@
+import { Head, useForm, usePage, Link } from "@inertiajs/react";
+import { useMemo } from "react";
+import { route } from 'ziggy-js';
+import toast from "react-hot-toast";
+import Sidebar from "@/Components/Cashier/Sidebar/Sidebar";
+import CurrencyInput from 'react-currency-input-field';
+import formatRupiah from "@/Utils/formatRupiah";
+
+export default function Checkout() {
+    const { order } = usePage().props;
+    const { data, setData, post } = useForm({
+        method: "cash",
+        paid_amount: 0
+    });
+    const change = useMemo(() => {
+        const paid = parseInt(data.paid_amount) || 0;
+        return paid < order.total_price ? 0 : paid - order.total_price;
+    }, [data]);
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        if (data.paid_amount < order.total_price) {
+            toast.error('Uang tidak mencukupi');
+            return;
+        }
+        post(route('cashier.order.pay', order.order_code));
+    }
+
+    return (
+        <>
+            <Head>
+                <title>Checkout - Kasir</title>
+            </Head>
+
+            <Sidebar current="cashier.order.index" />
+
+            <div className="sm:ml-64 sm:mr-4 p-4">
+                <h1 className="mb-5 text-xl font-medium">Checkout</h1>
+                <section className="flex gap-3">
+                    <div className="space-y-4 flex-1">
+                        {order.items.map((item) => (
+                            <div className="p-4 bg-white rounded-lg border" key={item.id}>
+                                <h1 className="font-medium">{item.product.name}</h1>
+                                <div className="flex justify-between text-sm">
+                                    <p>{item.quantity} x {formatRupiah(item.price)}</p>
+                                    <p>{formatRupiah(item.price * item.quantity)}</p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="w-[18rem] bg-white border rounded-lg p-6">
+                        <h1 className="uppercase text-gray-700 font-semibold text-xs">No Pesanan</h1>
+                        <p className="mb-5">{order.id}</p>
+                        <h1 className="uppercase text-gray-700 font-semibold text-xs">Total</h1>
+                        <p className="mb-5">{formatRupiah(order.total_price)}</p>
+                        <h1 className="uppercase text-gray-700 font-semibold text-xs">Kembalian</h1>
+                        <p className="mb-5">{formatRupiah(change)}</p>
+                        <form onSubmit={handleSubmit}>
+                            <div className="mb-5">
+                                <label htmlFor="paid-amount-input" className="block mb-2 uppercase text-gray-700 font-semibold text-xs">Bayar</label>
+                                <CurrencyInput
+                                    id="paid-amount-input"
+                                    name="paid_amount"
+                                    intlConfig={{ locale: 'id-ID', currency: 'IDR' }}
+                                    prefix="Rp "
+                                    required={true}
+                                    allowNegativeValue={false}
+                                    allowDecimals={false}
+                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                                    value={data.paid_amount}
+                                    onValueChange={(value) => setData('paid_amount', parseInt(value || 0))}
+                                />
+                            </div>
+                            <button className="block w-full transition-colors text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 focus:outline-none">Bayar</button>
+                            <Link href={route('cashier.order.edit', order.order_code)} as="button" className="block w-full transition-colors text-gray-900 hover:bg-slate-100 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 focus:outline-none">Edit Pesanan</Link>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </>
+    );
+}

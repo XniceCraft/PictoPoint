@@ -4,9 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
-use App\Models\Product;
 use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -20,77 +18,12 @@ class TransactionController extends Controller
             'items' => 'required|array|min:1',
             'items.*.id' => 'required|integer|exists:products,id',
             'items.*.quantity' => 'required|numeric|min:0',
-            'items.*.notes' => 'required|string|max:255',
-        ]);
-
-        $items = collect($fields['items']);
-        $products = Product::whereIn('id', $items->pluck('id'))->get()->keyBy('id');
-
-        foreach ($items as $item) {
-            $product = $products->get($item['id']);
-
-            if (!$product)
-                return response()->json(['message' => "Product ID {$item['id']} not found."], 404);
-
-            if ($product->stock < $item['quantity']) {
-                return response()->json([
-                    'message' => "Insufficient stock for product ID {$item['id']} ({$product->name}).",
-                    'available_stock' => $product->stock,
-                    'requested_quantity' => $item['quantity']
-                ], 422);
-            }
-        }
-
-        $total = $items->reduce(function ($carry, $item) use ($products) {
-            $product = $products->get($item['id']);
-            return $carry + ($product->price * $item['quantity']);
-        }, 0);
-
-        DB::transaction(function () use ($fields, $total, $products, $items) {
-            $order = Order::create([
-                'total_price' => $total,
-                'order_status' => 'waiting_payment',
-                'payment_status' => 'pending',
-                'completed_at' => null,
-                'notes' => $fields['notes']
-            ]);
-
-            foreach ($fields['items'] as $item) {
-                $product = $products[$item['id']];
-                $order->items()->create([
-                    'product_id' => $item['id'],
-                    'quantity' => $item['quantity'],
-                    'price' => $product->price,
-                ]);
-
-                $product->update([
-                    'stock' => $product->stock -  $item['quantity']
-                ]);
-            }
-
-            session(['order_data' => [
-                'order_id' => $order->id,
-                'items' => $items->map(function ($item) use ($products) {
-                    $product = $products[$item['id']];
-                    return [
-                        'id' => $item['id'],
-                        'name' => $product->name,
-                        'quantity' => $item['quantity'],
-                        'price' => $product->price,
-                    ];
-                }),
-                'total_price' => $total,
-                'notes' => $fields['notes'] ?? null,
-            ]]);
-
-        });
-
-        return Inertia::render('Customer/Checkout', [
-            'order' => session('order_data')
         ]);
     }
 
-    public function cancel_order(Request $request, Order $order) {}
+    public function cancel_order(Request $request, Order $order) {
+
+    }
 
     public function pay_order(Request $request, Order $order)
     {
