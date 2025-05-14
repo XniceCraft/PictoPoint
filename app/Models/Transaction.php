@@ -10,7 +10,7 @@ class Transaction extends Model
     protected $fillable = [
         'order_id',
         'cashier_id',
-        'method',
+        'payment_method',
         'amount',
         'paid_amount',
         'change',

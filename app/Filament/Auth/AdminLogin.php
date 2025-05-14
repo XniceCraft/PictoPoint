@@ -5,6 +5,7 @@ namespace App\Filament\Auth;
 use Filament\Forms\Components\Component;
 use Filament\Forms\Components\TextInput;
 use Filament\Pages\Auth\Login;
+use Illuminate\Validation\ValidationException;
 
 class AdminLogin extends Login
 {
@@ -21,6 +22,13 @@ class AdminLogin extends Login
                     ->statePath('data'),
             ),
         ];
+    }
+
+    protected function throwFailureValidationException(): never
+    {
+        throw ValidationException::withMessages([
+            'data.username' => __('filament-panels::pages/auth/login.messages.failed'),
+        ]);
     }
 
     protected function getUsernameFormComponent(): Component

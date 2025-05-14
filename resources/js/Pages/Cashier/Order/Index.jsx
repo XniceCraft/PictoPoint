@@ -1,7 +1,6 @@
 import { HiOutlineShoppingCart, HiOutlinePlusSm } from "react-icons/hi";
 import DetailModal from "@/Components/Cashier/Order/DetailModal";
 import OrderTable from "@/Components/Cashier/Order/OrderTable";
-import Sidebar from "@/Components/Cashier/Sidebar/Sidebar";
 import {
     Accordion,
     AccordionContent,
@@ -12,6 +11,7 @@ import { Head, Link, usePage } from "@inertiajs/react";
 import { useState } from 'react';
 import { route } from "ziggy-js";
 import Swal from "sweetalert2";
+import Layout from "@/Components/Cashier/Layout";
 
 
 export default function Index() {
@@ -33,12 +33,10 @@ export default function Index() {
         });
 
     return (
-        <>
+        <Layout>
             <Head>
                 <title>Order - Kasir</title>
             </Head>
-
-            <Sidebar current="cashier.order.index" />
 
             <div className="p-4 sm:ml-64">
                 <section className="bg-white px-6 py-2 rounded-lg shadow-sm border mb-5">
@@ -112,6 +110,6 @@ export default function Index() {
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
             />
-        </>
+        </Layout>
     );
 }

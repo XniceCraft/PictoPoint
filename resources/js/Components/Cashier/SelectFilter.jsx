@@ -6,10 +6,10 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 
-export default function SelectFilter({ value, onValueChange, placeholder, items }) {
+export default function SelectFilter({ value, onValueChange, placeholder, items, className = '' }) {
     return (
         <Select value={value} onValueChange={onValueChange}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className={`w-[180px] ${className}`}>
                 <SelectValue placeholder={placeholder} />
             </SelectTrigger>
             <SelectContent>

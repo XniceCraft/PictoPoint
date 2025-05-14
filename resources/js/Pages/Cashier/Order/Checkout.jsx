@@ -1,4 +1,4 @@
-import { Head, useForm, usePage, Link } from "@inertiajs/react";
+import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
 import { useMemo } from "react";
 import { route } from 'ziggy-js';
 import toast from "react-hot-toast";
@@ -24,6 +24,10 @@ export default function Checkout() {
             return;
         }
         post(route('cashier.order.pay', order.order_code));
+    }
+
+    const deleteData = () => {
+        router.delete(route('cashier.order.destroy', order.order_code));
     }
 
     return (
@@ -71,8 +75,9 @@ export default function Checkout() {
                                     onValueChange={(value) => setData('paid_amount', parseInt(value || 0))}
                                 />
                             </div>
-                            <button className="block w-full transition-colors text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 focus:outline-none">Bayar</button>
-                            <Link href={route('cashier.order.edit', order.order_code)} as="button" className="block w-full transition-colors text-gray-900 hover:bg-slate-100 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 focus:outline-none">Edit Pesanan</Link>
+                            <button className="block w-full transition-colors text-white bg-teal-600 hover:bg-teal-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 focus:outline-none">Bayar</button>
+                            <Link href={route('cashier.order.edit', order.order_code)} as="button" className="block w-full transition-colors text-gray-900 bg-slate-50 hover:bg-teal-700 hover:text-white focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 focus:outline-none">Edit Pesanan</Link>
+                            <button type="button" className="block w-full transition-colors text-gray-900 bg-slate-50 hover:bg-red-600 hover:text-white focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 focus:outline-none" onClick={deleteData}>Batalkan Pesanan</button>
                         </form>
                     </div>
                 </section>

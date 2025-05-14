@@ -16,6 +16,7 @@ use App\Exceptions\OrderExpiredException;
 use App\Exceptions\ProductNotFoundException;
 use App\Http\Requests\PayOrderRequest;
 use App\Services\OrderService;
+use App\Services\PrinterService;
 
 class OrderController extends Controller
 {
@@ -93,11 +94,23 @@ class OrderController extends Controller
         return Inertia::render('Cashier/Order/Checkout', compact('order'));
     }
 
+    public function destroy(Order $order)
+    {
+        try {
+            $order->delete();
+
+            return to_route('cashier.order.index')->with('success', 'Order berhasil dihapus');
+        } catch (AlreadyPaidException $exc) {
+            return back()->withErrors(['message' => $exc->getMessage()]);
+        }
+    }
+
     public function pay(PayOrderRequest $request, Order $order)
     {
         $fields = $request->validated();
         try {
             OrderService::pay($request, $order, $fields);
+            PrinterService::receipt($order);
             return to_route('cashier.order.index')->with('success', 'Order berhasil dibuat');
         } catch (OrderExpiredException | AlreadyPaidException $exc) {
             return back()->withErrors(['message' => $exc->getMessage()]);

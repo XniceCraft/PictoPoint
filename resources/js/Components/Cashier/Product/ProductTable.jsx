@@ -93,7 +93,7 @@ export default function ProductTable({ data }) {
 
     return (
         <div className="rounded-lg border p-6 bg-white">
-            <div className="flex flex-col md:flex-row justify-between gap-3 md:gap-0">
+            <div className="flex flex-col md:flex-row justify-between gap-3 md:gap-0  mb-5">
                 <h1 className="font-medium text-lg">Daftar Produk</h1>
                 <div>   
                     <label htmlFor="order-number-search" className="mb-2 text-sm font-medium text-gray-900 sr-only">Search</label>
