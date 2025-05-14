@@ -103,7 +103,7 @@ class OrderService
         $total = $items->reduce(fn($carry, $item) =>
         $carry + ($products[$item['id']]->price * $item['quantity']), 0);
 
-        return DB::transaction(function () use ($order, $fields,$products, $total) {
+        return DB::transaction(function () use ($order, $fields, $products, $total) {
             foreach ($order->items as $item) {
                 $item->product->update([
                     'stock' => $item->product->stock + $item->quantity
@@ -132,33 +132,41 @@ class OrderService
         });
     }
 
-    public static function pay(Request $request, Order $order, array $fields): Transaction | array
+    public static function payCash(Request $request, Order $order, array $fields): Transaction
     {
         if (OrderService::is_expired($order))
             throw new OrderExpiredException("Pesanan telah expired.");
-        
+
         if ($order->payment_status === 'paid')
             throw new AlreadyPaidException('Pesanan telah dibayar');
 
-        if ($fields['method'] === 'cash') {
-            if ($fields['paid_amount'] < $order->amount)
-                throw new InsufficientPaidAmountException($order->total_price, $fields['paid_amount']);
+        if ($fields['paid_amount'] < $order->amount)
+            throw new InsufficientPaidAmountException($order->total_price, $fields['paid_amount']);
 
-            return DB::transaction(function () use ($order, $request, $fields) {
-                $order->update([
-                    'order_status' => 'preparing',
-                    'payment_status' => 'paid',
-                ]);
-                return $order->transaction()->create([
-                    'cashier_id' => $request->user()->id,
-                    'payment_method' => 'cash',
-                    'amount' => $order->total_price,
-                    'paid_amount' => $fields['paid_amount'],
-                    'change' => $fields['paid_amount'] -  $order->amount,
-                    'paid_at' => now()
-                ]);
-            });
-        }
+        return DB::transaction(function () use ($order, $request, $fields) {
+            $order->update([
+                'order_status' => 'preparing',
+                'payment_status' => 'paid',
+                'expired_at' => null
+            ]);
+            return $order->transaction()->create([
+                'cashier_id' => $request->user()->id,
+                'payment_method' => 'cash',
+                'amount' => $order->total_price,
+                'paid_amount' => $fields['paid_amount'],
+                'change' => $fields['paid_amount'] -  $order->amount,
+                'paid_at' => now()
+            ]);
+        });
+    }
+
+    public static function payEwallet(Request $request, Order $order, array $fields): array
+    {
+        if (OrderService::is_expired($order))
+            throw new OrderExpiredException("Pesanan telah expired.");
+
+        if ($order->payment_status === 'paid')
+            throw new AlreadyPaidException('Pesanan telah dibayar');
 
         # Implement Midtrans
         return [

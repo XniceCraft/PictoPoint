@@ -1,10 +1,10 @@
 import React, { useState } from "react";
-import { Head } from "@inertiajs/react";
+import { Head, router } from "@inertiajs/react";
 import dayjs from "dayjs";
 import { BiQrScan } from "react-icons/bi";
 import { MdPointOfSale } from "react-icons/md";
 import Modal from "react-modal";
-import { router } from "@inertiajs/react";
+import { route } from "ziggy-js";
 
 Modal.setAppElement("#app");
 
@@ -19,6 +19,13 @@ const Checkout = ({ order }) => {
     const tax = Math.round(subtotal * 0.1);
     const developerFee = 1000;
     const total = subtotal + tax + developerFee;
+
+    const payCash = () => {
+        setIsCashModalOpen(true);
+        setTimeout(() => {
+            router.post(route('customer.order.pay_cash', order.order_code));
+        }, 3000);
+    }
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
@@ -90,7 +97,7 @@ const Checkout = ({ order }) => {
                     </h3>
                     <div className="flex justify-center gap-6">
                         <button
-                            onClick={() => setIsCashModalOpen(true)}
+                            onClick={payCash}
                             className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md shadow-md transition"
                         >
                             <MdPointOfSale className="text-xl" />

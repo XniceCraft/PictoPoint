@@ -10,10 +10,6 @@ const CartbottomBar = ({ totalPrice, cartItems }) => {
                 quantity: item.quantity,
                 notes: item.notes || '-',
             }))
-        }, {
-            onSuccess: (response) => {
-                router.get('/customer/checkout-order');
-            }
         });
     };
 
