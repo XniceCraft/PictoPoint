@@ -12,18 +12,18 @@ const ProductCard = ({ product, onAddToCart }) => {
     const totalPrice = product.price * quantity;
 
     const increaseQty = () => {
-    if (quantity >= product.stock) {
-        Swal.fire({
-            icon: "warning",
-            title: "Stok tidak mencukupi",
-            text: `Stok maksimum untuk produk ini adalah ${product.stock}`,
-            timer: 2000,
-            showConfirmButton: false,
-        });
-    } else {
-        setQuantity((q) => q + 1);
-    }
-};
+        if (quantity >= product.stock) {
+            Swal.fire({
+                icon: "warning",
+                title: "Stok tidak mencukupi",
+                text: `Stok maksimum untuk produk ini adalah ${product.stock}`,
+                timer: 2000,
+                showConfirmButton: false,
+            });
+        } else {
+            setQuantity((q) => q + 1);
+        }
+    };
 
     const decreaseQty = () => setQuantity((q) => (q > 1 ? q - 1 : 1));
 

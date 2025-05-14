@@ -1,20 +1,17 @@
 import { Head, usePage } from "@inertiajs/react";
 import { HiOutlineCurrencyDollar, HiOutlineShoppingCart, HiShoppingBag } from "react-icons/hi";
-import Sidebar from '../../Components/Cashier/Sidebar/Sidebar';
 import formatRupiah from "../../Utils/formatRupiah";
+import Layout from "@/Components/Cashier/Layout";
 
 export default function Home() {
     const { today, order_count } = usePage().props;
 
     return (
-        <>
+        <Layout currentRoute="cashier.index">
             <Head>
                 <title>Beranda - Kasir</title>
             </Head>
 
-            <Sidebar current="cashier.index" />
-
-            <div className="p-4 sm:ml-64">
                 <h1 className="mb-5 text-2xl font-medium">Beranda</h1>
                 <section className="container-fluid p-0 overflow-hidden mb-5">
                     <h1 className="uppercase text-gray-700 font-semibold text-sm mb-3">Rekap Transaksi Hari Ini</h1>
@@ -108,7 +105,6 @@ export default function Home() {
                         </div>
                     </div>
                 </section>
-            </div>
-        </>
+        </Layout>
     )
 }

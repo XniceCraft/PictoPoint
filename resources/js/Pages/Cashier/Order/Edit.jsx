@@ -1,5 +1,5 @@
+import Layout from '@/Components/Cashier/Layout';
 import OrderContentWrapper from '@/Components/Cashier/Order/OrderContentWrapper';
-import Sidebar from '@/Components/Cashier/Sidebar/Sidebar';
 import { usePage, Head } from '@inertiajs/react'
 import { useMemo } from 'react';
 
@@ -15,16 +15,12 @@ export default function Edit() {
     }, {}), [order]);
 
     return (
-        <>
+        <Layout currentRoute="cashier.order.index">
             <Head>
                 <title>Edit Order - Kasir</title>
             </Head>
 
-            <Sidebar current="cashier.order.index" />
-
-            <div className="sm:ml-64 sm:mr-4 p-4">
-                <OrderContentWrapper products={products} initialCart={cart} action='edit' order={order} />
-            </div>
-        </>
+            <OrderContentWrapper products={products} initialCart={cart} action='edit' order={order} />
+        </Layout>
     );
 }

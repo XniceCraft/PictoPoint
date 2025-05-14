@@ -3,17 +3,16 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
+use App\Exceptions\PrinterServiceException;
 use App\Models\Order;
 
-class PrinterService
+class CashierPrinterService
 {
-    const HOST = "http://127.0.0.1:9000";
-
     public static function receipt(Order $order)
     {
-        $order->load('items.product');
+        $order->load(['items.product', 'transaction']);
 
-        $host = self::HOST;
+        $host = env('CASHIER_PRINTER_HOST', "http://127.0.0.1:9000");
         $items = $order->items->map(function ($item) {
             return [
                 'name' => $item->product->name,
@@ -24,9 +23,11 @@ class PrinterService
 
         $response = Http::asJson()->post("{$host}/print_receipt", [
             'order_id' => $order->id,
+            'transaction' => $order->transaction,
             'items' => $items,
         ]);
 
-        return $response;
+        if ($response->status() !== 201)
+            throw new PrinterServiceException("Terjadi kesalahan dengan server printer. Harap hubungi petugas.");
     }
 }

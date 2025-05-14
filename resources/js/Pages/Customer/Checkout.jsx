@@ -24,7 +24,7 @@ const Checkout = ({ order }) => {
         setIsCashModalOpen(true);
         setTimeout(() => {
             router.post(route('customer.order.pay_cash', order.order_code));
-        }, 3000);
+        }, 2000);
     }
 
     return (
@@ -164,14 +164,8 @@ const Checkout = ({ order }) => {
                         Terima kasih telah order!
                     </h2>
                     <p className="text-sm text-gray-700 mb-4">
-                        Silakan bawa struk ke kasir lalu bayar pesanan Anda.
+                        Silakan bawa struk ke kasir lalu bayar pesanan Anda. Halaman ini akan tertutup otomatis
                     </p>
-                    <button
-                        onClick={() => setIsCashModalOpen(false)}
-                        className="mt-4 bg-gray-300 hover:bg-gray-400 text-black px-6 py-2 rounded"
-                    >
-                        Tutup
-                    </button>
                 </div>
             </Modal>
         </div>

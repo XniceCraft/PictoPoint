@@ -1,59 +1,66 @@
-import { Calendar, Home, Inbox, Search, Settings } from "lucide-react"
-
+import { Calendar, Home, Inbox, Search, ChevronUp, User2 } from "lucide-react";
 import {
     Sidebar,
     SidebarContent,
     SidebarGroup,
     SidebarGroupContent,
-    SidebarGroupLabel,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-} from "@/components/ui/sidebar"
+    SidebarFooter,
+    SidebarHeader
+} from "@/components/ui/sidebar";
+import {
+    DropdownMenu,
+    DropdownMenuTrigger,
+    DropdownMenuContent,
+    DropdownMenuItem
+} from "@/Components/ui/dropdown-menu";
+import { Link, usePage } from "@inertiajs/react";
+import { route } from "ziggy-js";
 
 const items = [
     {
-        title: "Home",
-        url: "#",
+        title: "Beranda",
+        route: 'cashier.index',
         icon: Home,
     },
     {
-        title: "Inbox",
-        url: "#",
+        title: "Order",
+        route: 'cashier.order.index',
         icon: Inbox,
     },
     {
-        title: "Calendar",
-        url: "#",
+        title: "Produk",
+        route: 'cashier.product',
         icon: Calendar,
     },
     {
-        title: "Search",
-        url: "#",
+        title: "Transaksi",
+        route: 'cashier.transaction',
         icon: Search,
-    },
-    {
-        title: "Settings",
-        url: "#",
-        icon: Settings,
     },
 ]
 
-export default function AppSidebar({ current = "" }) {
+export default function AppSidebar({ currentRoute = "" }) {
+    const { auth } = usePage().props;
     return (
-        <Sidebar>
+        <Sidebar className="p-4 bg-white border shadow-sm font-medium text-gray-900">
+            <SidebarHeader className="flex-row gap-3 items-center border-b pb-4">
+                <img className="size-8 rounded-full" src="/assets/img/Picto7.jpg"></img>
+                <h1>PictoPoint</h1>
+            </SidebarHeader>
             <SidebarContent>
                 <SidebarGroup>
-                    <SidebarGroupLabel>Application</SidebarGroupLabel>
                     <SidebarGroupContent>
                         <SidebarMenu>
                             {items.map((item) => (
                                 <SidebarMenuItem key={item.title}>
                                     <SidebarMenuButton asChild>
-                                        <a href={item.url}>
-                                            <item.icon />
+                                        <Link href={route(item.route)} className={`h-auto ${item.route === currentRoute ? 'bg-teal-500 hover:bg-teal-600 text-white hover:text-white active:text-white' : 'hover:bg-teal-600 active:bg-teal-600 text-gray-900 active:text-white hover:text-white'} px-4 py-3 group/link`}>
+                                            <item.icon className={`transition-colors size-5 ${item.route === currentRoute ? 'text-white' : 'text-gray-400 group-hover/link:text-white'}`} />
                                             <span>{item.title}</span>
-                                        </a>
+                                        </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             ))}
@@ -61,6 +68,28 @@ export default function AppSidebar({ current = "" }) {
                     </SidebarGroupContent>
                 </SidebarGroup>
             </SidebarContent>
+            <SidebarFooter>
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <SidebarMenuButton>
+                                    <User2 /> {auth.user.name}
+                                    <ChevronUp className="ml-auto" />
+                                </SidebarMenuButton>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                                side="top"
+                                className="w-[--radix-popper-anchor-width]"
+                            >
+                                <DropdownMenuItem asChild>
+                                    <Link href={route('cashier.logout')} method="POST">Keluar</Link>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+            </SidebarFooter>
         </Sidebar>
     );
 }

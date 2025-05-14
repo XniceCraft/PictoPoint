@@ -8,19 +8,7 @@ use Inertia\Inertia;
 
 class CustomerController extends Controller
 {
-    public function show() {
+    public function index() {
         return Inertia::render('Customer/Home');
-    }
-
-    public function showDetail() {
-        return Inertia::render('Customer/DetailPesanan');
-    }
-
-    public function showPayment() {
-        return Inertia::render('Customer/Payment');
-    }
-
-    public function showCheckout() {
-        return Inertia::render('Customer/Checkout');
     }
 }

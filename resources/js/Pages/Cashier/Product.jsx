@@ -1,20 +1,16 @@
+import Layout from "@/Components/Cashier/Layout";
 import ProductTable from "@/Components/Cashier/Product/ProductTable"
-import Sidebar from "@/Components/Cashier/Sidebar/Sidebar"
 import { usePage, Head } from "@inertiajs/react"
 
 export default function Product() {
     const { products } = usePage().props;
     return (
-        <>
+        <Layout currentRoute="cashier.product">
             <Head>
                 <title>Beranda - Kasir</title>
             </Head>
 
-            <Sidebar current="cashier.product" />
-
-            <div className="p-4 sm:ml-64">
-                <ProductTable data={products} />
-            </div>
-        </>
+            <ProductTable data={products} />
+        </Layout>
     )
 }

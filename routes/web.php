@@ -35,13 +35,11 @@ Route::redirect('/login', '/cashier/login')->name('login');
 Route::redirect('/', '/customer');
 
 Route::prefix('/customer')->group(function () {
-    Route::get('/', [CustomerController::class, 'show'])->name('customer.index');
-    Route::get('/detail', [CustomerController::class, 'showDetail'])->name('customer.detail');
-    Route::get('/payment', [CustomerController::class, 'showPayment'])->name('customer.payment');
+    Route::get('/', [CustomerController::class, 'index'])->name('customer.index');
 
-    Route::post('/create', [OrderController::class, 'create'])->name('customer.create');
+    Route::post('/create', [OrderController::class, 'create'])->name('customer.order.create');
     Route::post('{order}/pay_cash', [OrderController::class, 'pay_cash'])->name('customer.order.pay_cash');
-    Route::post('/{order}/cancel', [OrderController::class, 'cancel'])->name('customer.cancel');
+    Route::post('/{order}/cancel', [OrderController::class, 'cancel'])->name('customer.order.cancel');
     Route::get('/{order}/checkout', [OrderController::class, 'checkout'])->name('customer.order.checkout');
     Route::get('/{order}/receipt', [OrderController::class, 'showNota'])->name('customer.nota');
 });

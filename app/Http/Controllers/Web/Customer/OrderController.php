@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Requests\StoreOrderRequest;
 use App\Models\Order;
 use App\Services\OrderService;
-use App\Services\PrinterService;
+use App\Services\KioskPrinterService;
 use Exception;
 use Inertia\Inertia;
 
@@ -34,8 +34,8 @@ class OrderController extends Controller
                     'expired_at' => null
                 ]);
             });
-            PrinterService::receipt($order);
-            return redirect()->route('customer.nota', $order->order_code)
+            KioskPrinterService::number($order);
+            return redirect()->route('customer.index')
                 ->with('message', 'Pembayaran berhasil');
         } catch (Exception $exc) {
             return back()->withErrors(['message' => $exc->getMessage()]);
