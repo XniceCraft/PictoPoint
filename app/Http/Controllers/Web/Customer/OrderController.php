@@ -11,6 +11,7 @@ use App\Http\Requests\PayOrderRequest;
 use App\Http\Requests\StoreOrderRequest;
 use App\Models\Order;
 use App\Services\OrderService;
+use Illuminate\Support\Facades\Session;
 use Inertia\Inertia;
 
 class OrderController extends Controller
@@ -19,34 +20,56 @@ class OrderController extends Controller
     {
         try {
             $order = OrderService::create($request->validated());
-            return Inertia::render('Customer/Checkout', [
-                'order' => $order
-            ]);
-        } catch (InsufficientStockException | ProductNotFoundException $exc) {
-            return back()->withErrors(['error' => $exc->getMessage()]);
+
+            // Simpan hanya ID untuk keamanan dan efisiensi
+            Session::put('latest_order_id', $order->id);
+
+            return to_route('customer.checkout');
+        } catch (InsufficientStockException | ProductNotFoundException $e) {
+            return back()->withErrors(['message' => $e->getMessage()]);
         }
     }
 
     public function pay(PayOrderRequest $request, Order $order)
     {
-        $fields = $request->validated();
         try {
-            OrderService::pay($request, $order, $fields);
-            # TODO: Implement pay function
-        } catch (OrderExpiredException | AlreadyPaidException $exc) {
-            return back()->withErrors(['message' => $exc->getMessage()]);
+            OrderService::pay($request, $order, $request->validated());
+            return redirect()->route('customer.nota', $order->order_code)
+                             ->with('message', 'Pembayaran berhasil');
+        } catch (OrderExpiredException | AlreadyPaidException $e) {
+            return back()->withErrors(['message' => $e->getMessage()]);
         }
     }
 
     public function showCheckout()
     {
-        $orderData = session('order_data');
-        if (!$orderData) {
+        $orderId = Session::get('latest_order_id');
+
+        if (!$orderId) {
             return redirect()->route('customer.index')->with('message', 'Pesanan tidak ditemukan.');
         }
 
+        $order = Order::with('items.product')->find($orderId);
+
+        if (!$order) {
+            return redirect()->route('customer.index')->with('message', 'Data pesanan tidak valid.');
+        }
+
+        $formattedItems = $order->items->map(fn($item) => [
+            'id' => $item->product_id,
+            'name' => $item->product->name ?? 'Produk tidak ditemukan',
+            'quantity' => $item->quantity,
+            'price' => $item->price,
+        ]);
+
         return Inertia::render('Customer/Checkout', [
-            'order' => $orderData
+            'order' => [
+                'order_id' => $order->id,
+                'order_code' => $order->order_code,
+                'items' => $formattedItems,
+                'total_price' => $order->total_price,
+                'notes' => $order->notes,
+            ],
         ]);
     }
 

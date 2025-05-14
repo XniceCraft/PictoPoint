@@ -12,7 +12,7 @@ const Checkout = ({ order }) => {
     const [isQrisModalOpen, setIsQrisModalOpen] = useState(false);
     const [isCashModalOpen, setIsCashModalOpen] = useState(false);
 
-    const subtotal = order.items.reduce(
+    const subtotal = order?.items?.reduce(
         (total, item) => total + item.price * item.quantity,
         0
     );
@@ -68,19 +68,19 @@ const Checkout = ({ order }) => {
                 <div className="text-sm space-y-1 mb-6">
                     <div className="flex justify-between">
                         <span>Subtotal</span>
-                        <span>Rp {subtotal.toLocaleString()}</span>
+                        <span>Rp {Number(subtotal || 0).toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between">
                         <span>Pajak (10%)</span>
-                        <span>Rp {tax.toLocaleString()}</span>
+                        <span>Rp {Number(tax || 0).toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between">
                         <span>Biaya Developer</span>
-                        <span>Rp {developerFee.toLocaleString()}</span>
+                        <span>Rp {Number(developerFee || 0).toLocaleString()}</span>
                     </div>
                     <div className="border-t mt-2 pt-2 flex justify-between text-base font-bold text-gray-800">
                         <span>Total Bayar</span>
-                        <span>Rp {total.toLocaleString()}</span>
+                        <span>Rp {Number(total || 0).toLocaleString()}</span>
                     </div>
                 </div>
 
