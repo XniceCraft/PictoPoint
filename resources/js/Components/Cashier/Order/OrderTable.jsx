@@ -83,6 +83,7 @@ const columns = [
                     { value: "completed", label: "Selesai" },
                     { value: "canceled", label: "Dibatalkan" },
                 ]}
+                className="w-[180px] border-none shadow-none focus:ring-0 focus:outline-none bg-transparent"
             />
         ),
     },
@@ -164,15 +165,13 @@ export default function OrderTable({ data }) {
 
     return (
         <div className="rounded-lg border p-6 bg-white">
-            <div className="g-3 row row-cols-1 md:row-cols-2 lg:row-cols-4 items-end mb-5">
-                <div className="col">
-                    <SelectFilter value={timeRange} onValueChange={(value) => setTimeRange(value)} placeholder="Rentang Waktu" items={[
-                        { value: 1, label: 'Hari Ini' },
-                        { value: 7, label: 'Minggu Ini' },
-                        { value: 30, label: 'Bulan Ini' },
-                    ]} />
-                </div>
-                <div className='col'>
+            <div className="flex flex-col md:flex-row justify-between gap-3 md:gap-0 mb-5">
+                <SelectFilter value={timeRange} onValueChange={(value) => setTimeRange(value)} placeholder="Rentang Waktu" items={[
+                    { value: 1, label: 'Hari Ini' },
+                    { value: 7, label: 'Minggu Ini' },
+                    { value: 30, label: 'Bulan Ini' },
+                ]} />
+                <div>
                     <label htmlFor="order-number-search" className="mb-2 text-sm font-medium text-gray-900 sr-only">Search</label>
                     <div className="relative">
                         <div className="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">

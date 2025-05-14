@@ -10,5 +10,5 @@ export default function ProductStockBadge({stock}) {
     else if (stock <= 5)
         style = "danger";
 
-    return <span className={`px-4 py-2 rounded ${style ? colors[style] : ""}`}>{stock}</span>;
+    return <span className={`px-5 py-2 rounded text-xs ${style ? colors[style] : ""}`}>{stock}</span>;
 }

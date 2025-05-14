@@ -103,7 +103,7 @@ class OrderService
         $total = $items->reduce(fn($carry, $item) =>
         $carry + ($products[$item['id']]->price * $item['quantity']), 0);
 
-        return DB::transaction(function () use ($order, $fields, $items, $products, $total) {
+        return DB::transaction(function () use ($order, $fields,$products, $total) {
             foreach ($order->items as $item) {
                 $item->product->update([
                     'stock' => $item->product->stock + $item->quantity

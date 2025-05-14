@@ -57,15 +57,6 @@ class CashierController extends Controller
             default => $query->whereToday('paid_at')
         };
 
-        if ($request->input('payment_method') && in_array($request->input('payment_method'), ['cash', 'e-wallet']))
-            $query->where('payment_method', $request->input('payment_method'));
-
-        match ($request->input('sort')) {
-            'newest' => $query->orderBy('paid_at', 'DESC'),
-            'oldest' => $query->orderBy('paid_at', 'ASC'),
-            default => null
-        };
-
         $transactions = $query->get();
 
         return Inertia::render('Cashier/Transaction', [
