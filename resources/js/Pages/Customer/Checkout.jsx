@@ -5,6 +5,8 @@ import { BiQrScan } from "react-icons/bi";
 import { MdPointOfSale } from "react-icons/md";
 import Modal from "react-modal";
 import { route } from "ziggy-js";
+import Swal from 'sweetalert2';
+
 
 Modal.setAppElement("#app");
 
@@ -26,6 +28,33 @@ const Checkout = ({ order }) => {
             router.post(route('customer.order.pay_cash', order.order_code));
         }, 2000);
     }
+
+    const cancelOrder = () => {
+        Swal.fire({
+            title: 'Batalkan Pesanan?',
+            text: "Pesanan akan dibatalkan dan stok produk dikembalikan.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#aaa',
+            confirmButtonText: 'Ya, batalkan!',
+            cancelButtonText: 'Tidak'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                router.post(route('customer.order.cancel', order.order_code), {}, {
+                    onSuccess: () => {
+                        Swal.fire({
+                            title: 'Dibatalkan!',
+                            text: 'Pesanan berhasil dibatalkan.',
+                            icon: 'success',
+                            timer: 1500,
+                            showConfirmButton: false,
+                        });
+                    }
+                });
+            }
+        });
+    };
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
@@ -59,13 +88,10 @@ const Checkout = ({ order }) => {
                                     <div className="font-medium">
                                         {item.name} x{item.quantity}
                                     </div>
-
                                 </div>
                                 <div className="text-right">
                                     Rp{" "}
-                                    {(
-                                        item.price * item.quantity
-                                    ).toLocaleString()}
+                                    {(item.price * item.quantity).toLocaleString()}
                                 </div>
                             </div>
                         ))}
@@ -111,7 +137,14 @@ const Checkout = ({ order }) => {
                             <span>E-Wallet</span>
                         </button>
                     </div>
-
+                    <div className="flex items-center justify-center mt-4">
+                        <button
+                            onClick={cancelOrder}
+                            className="px-20 py-2 bg-gray-200 hover:bg-gray-300 rounded-md shadow-md border font-semibold"
+                        >
+                            Batalkan Pesanan
+                        </button>
+                    </div>
                 </div>
             </div>
 

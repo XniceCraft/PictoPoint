@@ -9,6 +9,8 @@ Modal.setAppElement("#app");
 const ProductCard = ({ product, onAddToCart }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [quantity, setQuantity] = useState(1);
+    const [localStock, setLocalStock] = useState(product.stock);
+
     const totalPrice = product.price * quantity;
 
     const increaseQty = () => {
@@ -25,11 +27,16 @@ const ProductCard = ({ product, onAddToCart }) => {
         }
     };
 
-    const decreaseQty = () => setQuantity((q) => (q > 1 ? q - 1 : 1));
+    const decreaseQty = () => {
+        setQuantity((q) => (q > 1 ? q - 1 : 1));
+    };
 
     const handleAddToCart = () => {
         onAddToCart(product, quantity);
+        setLocalStock((prev) => prev - quantity);
+        setQuantity(1);
         setIsModalOpen(false);
+
         Swal.fire({
             icon: "success",
             title: "Berhasil!",
@@ -39,9 +46,9 @@ const ProductCard = ({ product, onAddToCart }) => {
         });
     };
 
-
     return (
         <>
+            {/* Product Card */}
             <div
                 onClick={() => setIsModalOpen(true)}
                 className="bg-gray-50 shadow-md w-72 h-96 py-2 rounded relative cursor-pointer"
@@ -69,6 +76,7 @@ const ProductCard = ({ product, onAddToCart }) => {
                 </div>
             </div>
 
+            {/* Modal */}
             <Modal
                 isOpen={isModalOpen}
                 onRequestClose={() => setIsModalOpen(false)}
@@ -76,9 +84,9 @@ const ProductCard = ({ product, onAddToCart }) => {
                 className="bg-white rounded-lg w-full max-w-lg mx-auto p-8 mt-20 outline-none shadow-lg"
                 overlayClassName="fixed inset-0 bg-black/50 flex justify-center items-center z-50"
             >
-                <div className="">
+                <div>
                     <div className="flex justify-center items-center mb-4">
-                        <div className="">
+                        <div>
                             <div className="flex items-center justify-center">
                                 <img
                                     src={`/storage/${product.image}`}
@@ -91,9 +99,15 @@ const ProductCard = ({ product, onAddToCart }) => {
                                 <p className="mt-4 text-sm text-gray-600">
                                     {product.description || "Tidak ada deskripsi produk."}
                                 </p>
-                                <p className="text-lg font-bold text-white bg-teal-600 py-2 px-4 w-fit mt-3 rounded-sm">
-                                    Rp {(product.price * quantity).toLocaleString()}
-                                </p>
+
+                                <div className="flex justify-between items-center mt-3">
+                                    <p className="text-lg font-bold text-white bg-teal-600 py-2 px-4 w-fit rounded-sm">
+                                        Rp {totalPrice.toLocaleString()}
+                                    </p>
+                                    <p className={`font-medium text-lg ${localStock === 0 ? 'text-red-600' : 'text-black'}`}>
+                                        {localStock === 0 ? "Stok Habis" : `Stock Tersedia: ${localStock}`}
+                                    </p>
+                                </div>
                             </div>
 
                             <div className="flex w-full items-center justify-between mt-6">
@@ -121,12 +135,20 @@ const ProductCard = ({ product, onAddToCart }) => {
                                 >
                                     Batal
                                 </button>
+
                                 <button
                                     onClick={handleAddToCart}
-                                    className="w-full border mt-2 bg-teal-400 hover:bg-teal-500 text-white font-semibold py-3 flex items-center justify-center gap-3"
+                                    disabled={localStock === 0}
+                                    className={`w-full border mt-2 ${
+                                        localStock === 0
+                                            ? "bg-gray-300 cursor-not-allowed"
+                                            : "bg-teal-400 hover:bg-teal-500"
+                                    } text-white font-semibold py-3 flex items-center justify-center gap-3`}
                                 >
                                     <FaShoppingCart />
-                                    Tambah ke Keranjang (Rp {(product.price * quantity).toLocaleString()})
+                                    {localStock === 0
+                                        ? "Stok Habis"
+                                        : `Tambah ke Keranjang (Rp ${totalPrice.toLocaleString()})`}
                                 </button>
                             </div>
                         </div>

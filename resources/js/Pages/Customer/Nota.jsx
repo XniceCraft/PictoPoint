@@ -4,7 +4,7 @@ import dayjs from "dayjs";
 
 const Nota = ({ order }) => {
     if (!order) {
-        return <div>Loading...</div>;  // Menampilkan loading jika data order belum ada
+        return <div>Loading...</div>;
     }
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50 print:bg-white">

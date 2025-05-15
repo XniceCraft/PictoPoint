@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Services\OrderService;
 use App\Services\KioskPrinterService;
 use Exception;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 
 class OrderController extends Controller
@@ -66,8 +67,14 @@ class OrderController extends Controller
     {
         $order->load('items.product');
 
-        return Inertia::render('Customer/Nota', [
+        return Inertia::render('Customer/CashReceipt', [
             'order' => $order
         ]);
+    }
+
+    public function cancel(Order $order): RedirectResponse
+    {
+        OrderService::cancel($order);
+        return redirect()->route('customer.index')->with('success', 'Pesanan berhasil dibatalkan.');
     }
 }
