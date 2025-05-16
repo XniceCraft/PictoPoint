@@ -3,7 +3,6 @@ import Modal from "react-modal";
 import { FaTimes, FaPlus, FaMinus, FaShoppingCart } from "react-icons/fa";
 import Swal from "sweetalert2";
 
-// Wajib set root element jika pakai Modal
 Modal.setAppElement("#app");
 
 const ProductCard = ({ product, onAddToCart }) => {
@@ -51,22 +50,23 @@ const ProductCard = ({ product, onAddToCart }) => {
             {/* Product Card */}
             <div
                 onClick={() => setIsModalOpen(true)}
-                className="bg-gray-50 shadow-md w-72 h-96 py-2 rounded relative cursor-pointer"
+                className="bg-gray-50 shadow-md rounded max-w-72 border relative cursor-pointer"
             >
-                <div className="flex flex-col items-center justify-center h-full text-start">
-                    <div className="flex items-center justify-center">
-                        <img
-                            src={`/storage/${product.image}`}
-                            alt={product.name}
-                            className="max-w-52 h-40 object-cover rounded"
-                        />
-                    </div>
+                <img
+                    src={`/storage/${product.image}`}
+                    alt={product.name}
+                    className="size-72 border object-contain rounded"
+                />
+                <div className="flex flex-wrap items-start justify-center text-start h-40">
+
                     <div className="w-full px-6">
                         <div className="mt-8 w-fit">
                             <h1 className="font-bold text-xl">{product.name}</h1>
                             <p className="text-lg font-normal text-gray-600">
                                 Rp {product.price.toLocaleString()}
                             </p>
+                            {/* <p className='font-normal text-lg text-gray-600 mb-4'>Stok: {product.stock}</p> */}
+
                         </div>
                     </div>
                 </div>
@@ -139,11 +139,10 @@ const ProductCard = ({ product, onAddToCart }) => {
                                 <button
                                     onClick={handleAddToCart}
                                     disabled={localStock === 0}
-                                    className={`w-full border mt-2 ${
-                                        localStock === 0
-                                            ? "bg-gray-300 cursor-not-allowed"
-                                            : "bg-teal-400 hover:bg-teal-500"
-                                    } text-white font-semibold py-3 flex items-center justify-center gap-3`}
+                                    className={`w-full border mt-2 ${localStock === 0
+                                        ? "bg-gray-300 cursor-not-allowed"
+                                        : "bg-teal-400 hover:bg-teal-500"
+                                        } text-white font-semibold py-3 flex items-center justify-center gap-3`}
                                 >
                                     <FaShoppingCart />
                                     {localStock === 0
