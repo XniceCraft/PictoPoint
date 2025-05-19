@@ -27,7 +27,7 @@ class KioskPrinterService
             $response = Http::timeout(5)
                 ->retry(3, 300)
                 ->asJson()
-                ->post("{$host}/print_receipt", [
+                ->post("{$host}/print_receipt?printer_id=1", [
                     'order_id' => $order->id,
                     'transaction' => [
                         'cashier' => $transaction->cashier->name,
@@ -51,7 +51,7 @@ class KioskPrinterService
     {
         $host = env('KIOSK_PRINTER_HOST', "http://127.0.0.1:9000");
         try {
-            $response = Http::asJson()->post("{$host}/print_number", [
+            $response = Http::asJson()->post("{$host}/print_number?printer_id=1", [
                 'order_id' => $order->id,
             ]);
         } catch (ConnectException) {

@@ -1,43 +1,9 @@
-import React, { useEffect, useState } from "react";
 import { FaShoppingCart } from "react-icons/fa";
-import CartItem from "../Cart/CartItem";
 import CartDrawer from "../Cart/CartDrawer";
 
-const HomeBottomBar = ({ cartItems = [], setCartItems }) => {
-    const [totalPrice, setTotalPrice] = useState(0);
-
+const HomeBottomBar = ({ productMap, increaseQty, decreaseQty, deleteFromCart, totalPrice, cartItems, setCartItems }) => {
     const handleResetCart = () => {
-        setCartItems([]);
-    };
-
-    useEffect(() => {
-        const total = cartItems.reduce(
-            (acc, item) => acc + item.price * item.quantity,
-            0
-        );
-        setTotalPrice(total);
-    }, [cartItems]);
-
-    const handleIncrease = (id) => {
-        setCartItems((prev) =>
-            prev.map((item) =>
-                item.id === id ? { ...item, quantity: item.quantity + 1 } : item
-            )
-        );
-    };
-
-    const handleDecrease = (id) => {
-        setCartItems((prev) =>
-            prev.map((item) =>
-                item.id === id && item.quantity > 1
-                    ? { ...item, quantity: item.quantity - 1 }
-                    : item
-            )
-        );
-    };
-
-    const handleDelete = (id) => {
-        setCartItems((prev) => prev.filter((item) => item.id !== id));
+        setCartItems({});
     };
 
     return (
@@ -53,10 +19,11 @@ const HomeBottomBar = ({ cartItems = [], setCartItems }) => {
                         </h1>
                     </div>
                     <CartDrawer
+                        productMap={productMap}
                         cartItems={cartItems}
-                        handleIncrease={handleIncrease}
-                        handleDecrease={handleDecrease}
-                        handleDelete={handleDelete}
+                        increaseQty={increaseQty}
+                        decreaseQty={decreaseQty}
+                        deleteFromCart={deleteFromCart}
                         totalPrice={totalPrice}
                     />
                 </div>

@@ -1,15 +1,11 @@
-import React from "react";
 import { router } from "@inertiajs/react";
 import { route } from "ziggy-js";
 
 const CartbottomBar = ({ totalPrice, cartItems }) => {
     const handleCheckout = () => {
         router.post(route('customer.order.create'), {
-            notes: 'Catatan opsional',
-            items: cartItems.map(item => ({
-                id: item.id,
-                quantity: item.quantity,
-            }))
+            notes: '',
+            items: Object.values(cartItems)
         });
     };
 

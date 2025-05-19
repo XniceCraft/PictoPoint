@@ -1,39 +1,18 @@
-import React, { useState } from "react";
+import { FaPlus, FaMinus, FaShoppingCart } from "react-icons/fa";
+import { useState, useMemo } from "react";
 import Modal from "react-modal";
-import { FaTimes, FaPlus, FaMinus, FaShoppingCart } from "react-icons/fa";
 import Swal from "sweetalert2";
 
 Modal.setAppElement("#app");
 
-const ProductCard = ({ product, onAddToCart }) => {
+const ProductCard = ({ product, cartItems, increaseQty, decreaseQty, deleteFromCart }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [quantity, setQuantity] = useState(1);
-    const [localStock, setLocalStock] = useState(product.stock);
-
-    const totalPrice = product.price * quantity;
-
-    const increaseQty = () => {
-        if (quantity >= product.stock) {
-            Swal.fire({
-                icon: "warning",
-                title: "Stok tidak mencukupi",
-                text: `Stok maksimum untuk produk ini adalah ${product.stock}`,
-                timer: 2000,
-                showConfirmButton: false,
-            });
-        } else {
-            setQuantity((q) => q + 1);
-        }
-    };
-
-    const decreaseQty = () => {
-        setQuantity((q) => (q > 1 ? q - 1 : 1));
-    };
+    const quantity = cartItems[product.id]?.quantity || 0;
+    const totalPrice = useMemo(() => {
+        return product.price * quantity
+    }, [quantity]);
 
     const handleAddToCart = () => {
-        onAddToCart(product, quantity);
-        setLocalStock((prev) => prev - quantity);
-        setQuantity(1);
         setIsModalOpen(false);
 
         Swal.fire({
@@ -43,6 +22,11 @@ const ProductCard = ({ product, onAddToCart }) => {
             timer: 2000,
             showConfirmButton: false,
         });
+    };
+
+    const cancelAddToCart = () => {
+        setIsModalOpen(false);
+        deleteFromCart(product.id);
     };
 
     return (
@@ -65,8 +49,6 @@ const ProductCard = ({ product, onAddToCart }) => {
                             <p className="text-lg font-normal text-gray-600">
                                 Rp {product.price.toLocaleString()}
                             </p>
-                            {/* <p className='font-normal text-lg text-gray-600 mb-4'>Stok: {product.stock}</p> */}
-
                         </div>
                     </div>
                 </div>
@@ -104,8 +86,8 @@ const ProductCard = ({ product, onAddToCart }) => {
                                     <p className="text-lg font-bold text-white bg-teal-600 py-2 px-4 w-fit rounded-sm">
                                         Rp {totalPrice.toLocaleString()}
                                     </p>
-                                    <p className={`font-medium text-lg ${localStock === 0 ? 'text-red-600' : 'text-black'}`}>
-                                        {localStock === 0 ? "Stok Habis" : `Stock Tersedia: ${localStock}`}
+                                    <p className={`font-medium text-lg ${quantity >= product.stock ? 'text-red-600' : 'text-black'}`}>
+                                        {quantity >= product.stock === 0 ? "Stok Habis" : `Stock Tersedia: ${product.stock - quantity}`}
                                     </p>
                                 </div>
                             </div>
@@ -113,7 +95,7 @@ const ProductCard = ({ product, onAddToCart }) => {
                             <div className="flex w-full items-center justify-between mt-6">
                                 <button
                                     className="border border-black px-10 py-4"
-                                    onClick={decreaseQty}
+                                    onClick={() => decreaseQty(product)}
                                 >
                                     <FaMinus />
                                 </button>
@@ -122,7 +104,7 @@ const ProductCard = ({ product, onAddToCart }) => {
                                 </span>
                                 <button
                                     className="border border-black px-10 py-4"
-                                    onClick={increaseQty}
+                                    onClick={() => increaseQty(product)}
                                 >
                                     <FaPlus />
                                 </button>
@@ -130,24 +112,23 @@ const ProductCard = ({ product, onAddToCart }) => {
 
                             <div>
                                 <button
-                                    onClick={() => setIsModalOpen(false)}
-                                    className="w-full border border-gray-800 hover:bg-gray-300 text-black font-semibold py-3 mt-8"
-                                >
-                                    Batal
-                                </button>
-
-                                <button
                                     onClick={handleAddToCart}
-                                    disabled={localStock === 0}
-                                    className={`w-full border mt-2 ${localStock === 0
+                                    disabled={quantity >= product.stock}
+                                    className={`w-full border mt-2 ${quantity >= product.stock
                                         ? "bg-gray-300 cursor-not-allowed"
                                         : "bg-teal-400 hover:bg-teal-500"
                                         } text-white font-semibold py-3 flex items-center justify-center gap-3`}
                                 >
                                     <FaShoppingCart />
-                                    {localStock === 0
+                                    {quantity >= product.stock 
                                         ? "Stok Habis"
                                         : `Tambah ke Keranjang (Rp ${totalPrice.toLocaleString()})`}
+                                </button>
+                                <button
+                                    onClick={cancelAddToCart}
+                                    className="w-full border border-gray-800 hover:bg-gray-300 text-black font-semibold py-3 mt-8"
+                                >
+                                    Batal
                                 </button>
                             </div>
                         </div>

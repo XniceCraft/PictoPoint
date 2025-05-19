@@ -11,10 +11,11 @@ import CartItem from "./CartItem";
 import CartBottomBar from "../Bar/CartBottomBar";
 
 const CartDrawer = ({
+    productMap,
     cartItems,
-    handleIncrease,
-    handleDecrease,
-    handleDelete,
+    increaseQty,
+    decreaseQty,
+    deleteFromCart,
     totalPrice,
 }) => {
     return (
@@ -47,26 +48,23 @@ const CartDrawer = ({
                         <p className="text-gray-500">Belum ada pesanan.</p>
                     ) : (
                         <div className="space-y-8">
-                            {cartItems.map((item) => (
-                                <CartItem
-                                    key={item.id}
-                                    id={item.id}
-                                    name={item.name}
-                                    price={item.price}
+                            {Object.values(cartItems).map((item) => {
+                                const product = productMap[item.id];
+                                return <CartItem
+                                    key={product.id}
+                                    product={product}
                                     quantity={item.quantity}
-                                    stock={item.stock}
-                                    image={item.image}
-                                    onIncrease={handleIncrease}
-                                    onDecrease={handleDecrease}
-                                    onDelete={handleDelete}
+                                    increaseQty={increaseQty}
+                                    decreaseQty={decreaseQty}
+                                    deleteFromCart={deleteFromCart}
                                 />
-                            ))}
+                            })}
                         </div>
                     )}
                 </div>
 
                 <div className="fixed bottom-0 left-0 w-full">
-                    <CartBottomBar totalPrice={totalPrice} cartItems={cartItems}/>
+                    <CartBottomBar totalPrice={totalPrice} cartItems={cartItems} />
                 </div>
             </DrawerContent>
         </Drawer>

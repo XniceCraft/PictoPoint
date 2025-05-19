@@ -52,7 +52,7 @@ class MidtransService
             'unit' => 'minute'
         ];
 
-        // try {
+        try {
             $response = CoreApi::charge([
                 'payment_type' => 'qris',
                 'transaction_details' => $transaction_details,
@@ -63,8 +63,8 @@ class MidtransService
                 ]
             ]);
             return $this->getQrFromResponse($response);
-        // } catch (Exception) {
-        //     throw new Exception('Terjadi kesalahan dengan sistem pembayaran. Segera melapor!');
-        // }
+        } catch (Exception) {
+            throw new Exception('Terjadi kesalahan dengan sistem pembayaran. Segera melapor!');
+        }
     }
 }

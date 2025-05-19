@@ -4,14 +4,16 @@ namespace App\Http\Controllers\Web\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class CustomerController extends Controller
 {
     public function index() {
-        $categories = Category::with('products')->get();
+        $products = Product::with('categories')->get();
+        $categories = Category::all();
 
-        return Inertia::render('Customer/Home', compact('categories'));
+        return Inertia::render('Customer/Home', compact('products', 'categories'));
     }
 }

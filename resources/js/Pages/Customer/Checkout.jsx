@@ -1,16 +1,22 @@
-import React, { useEffect, useState } from "react";
-import { Head, router } from "@inertiajs/react";
-import dayjs from "dayjs";
 import { BiQrScan } from "react-icons/bi";
 import { MdPointOfSale } from "react-icons/md";
-import Modal from "react-modal";
+import { Skeleton } from "@/Components/ui/skeleton";
+import { useState } from "react";
+import { Head, router, usePage } from "@inertiajs/react";
 import { route } from "ziggy-js";
+import toast from "react-hot-toast";
+import dayjs from "dayjs";
+import Modal from "react-modal";
 import Swal from 'sweetalert2';
 import axios from "axios";
 
 Modal.setAppElement("#app");
 
 const Checkout = ({ order }) => {
+    const { errors } = usePage().props;
+    if (Object.keys(errors).length !== 0)
+        toast.error(Object.values(errors)[0]);
+
     const [isQrisModalOpen, setIsQrisModalOpen] = useState(false);
     const [isCashModalOpen, setIsCashModalOpen] = useState(false);
     const [qrisURL, setQrisURL] = useState(null);
@@ -33,7 +39,6 @@ const Checkout = ({ order }) => {
     const cancelOrder = () => {
         Swal.fire({
             title: 'Batalkan Pesanan?',
-            text: "Pesanan akan dibatalkan dan stok produk dikembalikan.",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',
@@ -59,11 +64,13 @@ const Checkout = ({ order }) => {
 
     const payEwallet = async () => {
         setIsQrisModalOpen(true);
+        if (qrisURL)
+            return;
         try {
             const resp = await axios.post(route('payment.qris', order.order_code));
             setQrisURL(resp.data.qr_url);
         } catch (err) {
-            console.log(err);
+            toast.error(err.response.data.error);
         }
     }
 
@@ -76,9 +83,9 @@ const Checkout = ({ order }) => {
                 </h1>
 
                 <div className="text-sm text-gray-700 mb-4">
-                    <p>Tanggal: {dayjs().format("DD/MM/YYYY HH:mm")}</p>
+                    <p>Waktu: {dayjs().format("DD/MM/YYYY HH:mm")}</p>
                     <p>
-                        No Pemesanan:{" "}
+                        No. Pesanan: 
                         <span className="font-bold">
                             #{order?.order_id}
                         </span>
@@ -101,7 +108,7 @@ const Checkout = ({ order }) => {
                                     </div>
                                 </div>
                                 <div className="text-right">
-                                    Rp{" "}
+                                    Rp 
                                     {(item.price * item.quantity).toLocaleString()}
                                 </div>
                             </div>
@@ -135,14 +142,14 @@ const Checkout = ({ order }) => {
                     <div className="flex justify-center gap-6">
                         <button
                             onClick={payCash}
-                            className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md shadow-md transition"
+                            className="flex items-center gap-2 px-4 py-3 bg-teal-500 hover:bg-teal-600 text-white text-sm rounded-lg transition-colors"
                         >
                             <MdPointOfSale className="text-xl" />
                             <span>Bayar Tunai</span>
                         </button>
                         <button
                             onClick={payEwallet}
-                            className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md shadow-md transition"
+                            className="flex items-center gap-2 px-4 py-3 bg-blue-500 hover:bg-blue-600 text-white text-sm rounded-lg transition-colors"
                         >
                             <BiQrScan className="text-xl" />
                             <span>E-Wallet</span>
@@ -151,7 +158,7 @@ const Checkout = ({ order }) => {
                     <div className="flex items-center justify-center mt-4">
                         <button
                             onClick={cancelOrder}
-                            className="px-20 py-2 bg-gray-200 hover:bg-gray-300 rounded-md shadow-md border font-semibold"
+                            className="transition-colors px-4 py-3 bg-gray-50 hover:bg-red-600 hover:text-white rounded-lg border font-medium text-sm"
                         >
                             Batalkan Pesanan
                         </button>
@@ -164,21 +171,28 @@ const Checkout = ({ order }) => {
                 isOpen={isQrisModalOpen}
                 onRequestClose={() => setIsQrisModalOpen(false)}
                 contentLabel="Pembayaran QRIS"
-                className="bg-white rounded-lg w-full max-w-md mx-auto p-6 outline-none shadow-xl"
+                className="bg-white rounded-xl w-auto mx-auto p-8 outline-none shadow-xl"
                 overlayClassName="fixed inset-0 bg-black/60 flex justify-center items-center z-50"
             >
                 <div className="text-center">
-                    <h2 className="text-2xl font-bold mb-4">
-                        Scan QRIS untuk Pembayaran
+                    <h2 className="text-2xl mb-4">
+                        Scan QRIS untuk membayar
                     </h2>
-                    <img
-                        src={qrisURL}
-                        alt="QRIS Code"
-                        className="w-60 h-60 mx-auto mb-4"
-                    />
-                    <p className="text-sm text-red-600 font-semibold">
-                        *Harap bayar sesuai dengan total pemesanan Anda: <br />
-                        Rp {total.toLocaleString()}
+                    {
+                        qrisURL ?
+                            (<img
+                                src={qrisURL}
+                                alt="QRIS Code"
+                                className="size-80 mx-auto"
+                            />)
+                            :
+                            (<Skeleton className="w-full h-24 py-6" />)
+                    }
+                    <p className="text-sm text-red-600 font-semibold mt-4">
+                        *Harap jangan tinggalkan layar sebelum membayar
+                    </p>
+                    <p className="text-sm text-gray-800 font-medium mt-2">
+                        *Menu akan tertutup otomatis jika pembayaran sukses
                     </p>
                 </div>
             </Modal>

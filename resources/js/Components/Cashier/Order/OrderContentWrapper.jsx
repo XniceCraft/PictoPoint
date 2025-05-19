@@ -39,7 +39,7 @@ export default function OrderContentWrapper({products, initialCart, action = "cr
         });
         return map;
     }, [products]);
-    console.log(productMap)
+
     const totalPrice = useMemo(() => {
         return Object.values(cart).reduce((acc, item) => acc + productMap[item.id].price * item.quantity, 0);
     }, [cart]);

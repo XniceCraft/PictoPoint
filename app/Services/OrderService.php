@@ -33,7 +33,7 @@ class OrderService
      */
     public static function is_expired(Order $order): bool
     {
-        return now()->greaterThan($order->expired_at);
+        return $order->expired_at ? now()->greaterThan($order->expired_at) : false;
     }
 
     /**

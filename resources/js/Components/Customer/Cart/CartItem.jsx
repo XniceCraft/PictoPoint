@@ -2,20 +2,11 @@ import React from "react";
 import { FaPlus, FaMinus, FaTrash } from "react-icons/fa";
 import toast from 'react-hot-toast';
 
-const CartItem = ({ id, name, price, stock, quantity, image, onIncrease, onDecrease, onDelete }) => {
+export default function CartItem({ product, quantity, increaseQty, decreaseQty, deleteFromCart }) {
     const handleDelete = () => {
         toast.success('Item berhasil dihapus!');
-        onDelete(id);
+        deleteFromCart(product.id);
     };
-
-    const handleIncrease = () => {
-    if (quantity >= stock) {
-        toast.error('Stok tidak mencukupi!');
-    } else {
-        onIncrease(id);
-    }
-};
-
 
     return (
         <div className="flex items-center justify-between my-10">
@@ -27,16 +18,16 @@ const CartItem = ({ id, name, price, stock, quantity, image, onIncrease, onDecre
                     <FaTrash size={16} />
                 </button>
                 <img
-                    src={`/storage/${image}`}
-                    alt={name}
+                    src={`/storage/${product.image}`}
+                    alt={product.name}
                     className="w-40 h-40 object-cover"
                 />
-                <h1 className="font-bold text-xl">{name}</h1>
+                <h1 className="font-bold text-xl">{product.name}</h1>
             </div>
             <div className="flex items-center gap-x-8">
                 <div className="flex items-center justify-center">
                     <button
-                        onClick={() => onDecrease(id)}
+                        onClick={() => decreaseQty(product)}
                         className="border border-black px-4 py-4 rounded-s"
                     >
                         <FaMinus size={12} />
@@ -45,7 +36,7 @@ const CartItem = ({ id, name, price, stock, quantity, image, onIncrease, onDecre
                         {quantity}
                     </span>
                     <button
-                        onClick={handleIncrease}
+                        onClick={() => increaseQty(product)}
                         className="border border-black px-4 py-4 rounded-e"
                     >
                         <FaPlus size={12} />
@@ -53,12 +44,10 @@ const CartItem = ({ id, name, price, stock, quantity, image, onIncrease, onDecre
                 </div>
                 <div>
                     <h1 className="text-xl font-bold">
-                        Rp {(price * quantity).toLocaleString()}
+                        Rp {(product.price * quantity).toLocaleString()}
                     </h1>
                 </div>
             </div>
         </div>
     );
 };
-
-export default CartItem;

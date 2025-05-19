@@ -1,54 +1,86 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { usePage } from '@inertiajs/react';
-import Sidebar from "../../Components/Customer/Sidebar/Sidebar";
-import ProductCard from "../../Components/Customer/Card/ProductCard";
-import SearchBar from "../../Components/Customer/Bar/SearchBar";
+import toast from "react-hot-toast";
+import Sidebar from "@/Components/Customer/Sidebar/Sidebar";
+import ProductCard from "@/Components/Customer/Card/ProductCard";
+import SearchBar from "@/Components/Customer/Bar/SearchBar";
 import HomeBottomBar from "@/Components/Customer/Bar/HomeBottomBar";
 
 const Home = () => {
-    const { categories } = usePage().props;
-    const [selectedCategory, setSelectedCategory] = useState(
-        categories.length > 0 ? categories[0].name : ''
-    );
-    const [products, setProducts] = useState([]);
-    const [cartItems, setCartItems] = useState([]);
+    const { products, categories } = usePage().props;
+    const productMap = useMemo(() => {
+        const map = {};
+        products.forEach(product => {
+            map[product.id] = product;
+        });
+        return map;
+    }, [products]);
+
+    const [selectedCategory, setSelectedCategory] = useState(categories[0].name);
+    const [currentProduct, setCurrentProducts] = useState([]);
+    const [cartItems, setCartItems] = useState({});
+    const totalPrice = useMemo(() => {
+        return Object.values(cartItems).reduce((acc, item) => acc + productMap[item.id].price * item.quantity, 0);
+    }, [cartItems]);
 
     useEffect(() => {
-        if (categories.length > 0 && selectedCategory) {
-            const selected = categories.find((category) => category.name === selectedCategory);
-            setProducts(selected ? selected.products : []);
-        }
-    }, [selectedCategory, categories]);
+        setCurrentProducts(() => products.filter((product) => product.categories.some(category => category.name.toLowerCase() === selectedCategory.toLowerCase())));
+    }, [selectedCategory]);
 
-    const addToCart = (product, quantity) => {
-        setCartItems((prev) => {
-            const existing = prev.find((item) => item.id === product.id);
-            if (existing) {
-                return prev.map((item) =>
-                    item.id === product.id
-                        ? { ...item, quantity: item.quantity + quantity }
-                        : item
-                );
-            } else {
-                return [...prev, { ...product, quantity }];
+    const changeCategory = (category) => {
+        setSelectedCategory(category);
+    }
+
+    const increaseQty = (product) => {
+        setCartItems(prevCart => {
+            const newCart = { ...prevCart };
+            if (!newCart[product.id]) {
+                newCart[product.id] = {
+                    id: product.id,
+                    quantity: 1
+                };
+                return newCart;
             }
+            if (newCart[product.id].quantity + 1 > product.stock) {
+                toast.error("Pesanan melebihi stock")
+                return newCart;
+            }
+            newCart[product.id].quantity += 1;
+            return newCart;
         });
     };
 
-    const totalPrice = cartItems.reduce(
-        (sum, item) => sum + item.price * item.quantity,
-        0
-    );
+    const decreaseQty = (product) => {
+        setCartItems(prevCart => {
+            const newCart = { ...prevCart };
+            if (!newCart[product.id])
+                return newCart;
+
+            if (newCart[product.id].quantity > 1) {
+                newCart[product.id].quantity -= 1;
+                return newCart;
+            }
+
+            delete newCart[product.id];
+            return newCart;
+        });
+    };
+
+    const deleteFromCart = (id) => {
+        setCartItems(prevCart => {
+            const newCart = { ...prevCart };
+            if (newCart[id])
+                delete newCart[id];
+            return newCart;
+        });
+    }
 
     return (
         <div className="flex h-screen w-[1080px] mx-auto bg-white">
             <Sidebar
-                onSelectCategory={(category) => {
-                    setSelectedCategory(category);
-                }
-                }
-                categories={categories}
+                onSelectCategory={changeCategory}
                 selectedCategory={selectedCategory}
+                categories={categories}
             />
             <main className="ml-20 px-8 overflow-y-auto">
                 <div className="w-full flex justify-between pt-6">
@@ -70,17 +102,24 @@ const Home = () => {
 
                 <div className="w-flex flex justify-center items-center mt-4">
                     <div className="w-fit grid grid-cols-3 gap-8 justify-items-center items-center pb-40 mb-40">
-                        {products?.map((product) => (
+                        {currentProduct?.map((product) => (
                             <ProductCard
                                 key={product.id}
                                 product={product}
-                                onAddToCart={addToCart}
+                                cartItems={cartItems}
+                                increaseQty={increaseQty}
+                                decreaseQty={decreaseQty}
+                                deleteFromCart={deleteFromCart}
                             />
                         ))}
                     </div>
                 </div>
 
                 <HomeBottomBar
+                    productMap={productMap}
+                    increaseQty={increaseQty}
+                    decreaseQty={decreaseQty}
+                    deleteFromCart={deleteFromCart}
                     totalPrice={totalPrice}
                     cartItems={cartItems}
                     setCartItems={setCartItems}
