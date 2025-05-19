@@ -12,6 +12,7 @@ use Inertia\Inertia;
 use Illuminate\Support\Carbon;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\OrderExpiredException;
+use App\Exceptions\PrinterServiceException;
 use App\Exceptions\ProductNotFoundException;
 use App\Http\Requests\PayOrderRequest;
 use App\Services\CashierPrinterService;
@@ -60,7 +61,7 @@ class OrderController extends Controller
 
     public function create()
     {
-        $products = Product::with('categories')->where('stock', '>', '1')->get();
+        $products = Product::with('categories')->where('stock', '>', '0')->get();
         return Inertia::render('Cashier/Order/Create', compact('products'));
     }
 
@@ -111,8 +112,8 @@ class OrderController extends Controller
             OrderService::payCash($request, $order, $fields);
             CashierPrinterService::receipt($order);
             return to_route('cashier.order.index')->with('success', 'Order berhasil dibuat');
-        } catch (OrderExpiredException | AlreadyPaidException $exc) {
-            return back()->withErrors(['message' => $exc->getMessage()]);
+        } catch (OrderExpiredException | AlreadyPaidException | PrinterServiceException | InsufficientStockException | InsufficientStockException $exc) {
+            return back()->withErrors(['printer' => $exc->getMessage()]);
         }
     }
 }

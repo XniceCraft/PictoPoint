@@ -13,20 +13,53 @@ use App\Models\Order;
 use App\Models\Transaction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use App\Services\MidtransService;
 
+/**
+ * Service class for handling order-related operations such as creation, editing, payment, and cancellation.
+ */
 class OrderService
 {
+    /**
+     * The number of minutes before an order expires.
+     */
     const EXPIRED_IN_MINUTES = 5;
 
+    /**
+     * Check if the given order is expired. If expired, cancels the order.
+     *
+     * @param Order $order
+     * @return bool True if expired, false otherwise
+     */
     public static function is_expired(Order $order): bool
     {
-        if (now()->diffInMinutes($order->expired_at) < OrderService::EXPIRED_IN_MINUTES)
-            return false;
-
-        OrderService::cancel($order);
-        return true;
+        return now()->greaterThan($order->expired_at);
     }
 
+    /**
+     * Validate the order for expiration and payment status.
+     *
+     * @param Order $order
+     * @throws OrderExpiredException
+     * @throws AlreadyPaidException
+     */
+    public static function validate(Order $order)
+    {
+        if (OrderService::is_expired($order))
+            throw new OrderExpiredException("Pesanan telah expired.");
+
+        if ($order->payment_status === 'paid')
+            throw new AlreadyPaidException('Pesanan telah dibayar');
+    }
+
+    /**
+     * Create a new order with the given fields and update product stock.
+     *
+     * @param array $fields
+     * @return Order
+     * @throws ProductNotFoundException
+     * @throws InsufficientStockException
+     */
     public static function create(array $fields): Order
     {
         $items = collect($fields['items']);
@@ -49,7 +82,7 @@ class OrderService
                 'total_price' => $total,
                 'order_status' => 'waiting_payment',
                 'payment_status' => 'pending',
-                'notes' => $fields['notes'],
+                'notes' => $fields['notes'] ?? "",
                 'expired_at' => Carbon::now()->addMinutes(OrderService::EXPIRED_IN_MINUTES),
                 'completed_at' => null,
             ]);
@@ -69,10 +102,15 @@ class OrderService
         });
     }
 
+    /**
+     * Cancel the given order and restore product stock.
+     *
+     * @param Order $order
+     * @throws AlreadyPaidException
+     */
     public static function cancel(Order $order)
     {
-        if ($order->payment_status === 'paid')
-            throw new AlreadyPaidException('Pesanan tidak dapat dibatalkan karena sudah dibayar');
+        OrderService::validate($order);
 
         DB::transaction(function () use ($order) {
             foreach ($order->items as $item) {
@@ -83,10 +121,19 @@ class OrderService
         });
     }
 
+    /**
+     * Edit an existing order and update product stock accordingly.
+     *
+     * @param Order $order
+     * @param array $fields
+     * @return Order
+     * @throws AlreadyPaidException
+     * @throws ProductNotFoundException
+     * @throws InsufficientStockException
+     */
     public static function edit(Order $order, array $fields): Order
     {
-        if ($order->payment_status === 'paid')
-            throw new AlreadyPaidException('Pesanan tidak dapat diubah karena sudah dibayar atau sedang disiapkan.');
+        OrderService::validate($order);
 
         $items = collect($fields['items']);
         $products = Product::whereIn('id', $items->pluck('id'))->get()->keyBy('id');
@@ -124,7 +171,7 @@ class OrderService
 
             $order->update([
                 'total_price' => $total,
-                'notes' => $fields['notes'],
+                'notes' => $fields['notes'] ?? "",
                 'expired_at' => now()->addMinutes(OrderService::EXPIRED_IN_MINUTES),
             ]);
 
@@ -132,15 +179,22 @@ class OrderService
         });
     }
 
+    /**
+     * Pay for an order using cash and create a transaction record.
+     *
+     * @param Request $request
+     * @param Order $order
+     * @param array $fields
+     * @return Transaction
+     * @throws OrderExpiredException
+     * @throws AlreadyPaidException
+     * @throws InsufficientPaidAmountException
+     */
     public static function payCash(Request $request, Order $order, array $fields): Transaction
     {
-        if (OrderService::is_expired($order))
-            throw new OrderExpiredException("Pesanan telah expired.");
+        OrderService::validate($order);
 
-        if ($order->payment_status === 'paid')
-            throw new AlreadyPaidException('Pesanan telah dibayar');
-
-        if ($fields['paid_amount'] < $order->amount)
+        if ($fields['paid_amount'] < $order->total_price)
             throw new InsufficientPaidAmountException($order->total_price, $fields['paid_amount']);
 
         return DB::transaction(function () use ($order, $request, $fields) {
@@ -154,23 +208,29 @@ class OrderService
                 'payment_method' => 'cash',
                 'amount' => $order->total_price,
                 'paid_amount' => $fields['paid_amount'],
-                'change' => $fields['paid_amount'] -  $order->amount,
+                'change' => $fields['paid_amount'] - $order->total_price,
                 'paid_at' => now()
             ]);
         });
     }
 
-    public static function payEwallet(Request $request, Order $order, array $fields): array
+    /**
+     * Initiate payment for an order using e-wallet (Midtrans integration placeholder).
+     *
+     * @param Request $request
+     * @param Order $order
+     * @param array $fields
+     * @return array
+     */
+    public static function payEwallet(Order $order): array
     {
-        if (OrderService::is_expired($order))
-            throw new OrderExpiredException("Pesanan telah expired.");
+        OrderService::validate($order);
 
-        if ($order->payment_status === 'paid')
-            throw new AlreadyPaidException('Pesanan telah dibayar');
+        $midtrans = new MidtransService();
+        $qr_url = $midtrans->charge_qris($order);
 
-        # Implement Midtrans
         return [
-            "qr_code" => asset('images/qr-code.png')
+            "qr_url" => $qr_url
         ];
     }
 }

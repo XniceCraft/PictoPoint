@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import dayjs from "dayjs";
 import { BiQrScan } from "react-icons/bi";
@@ -6,13 +6,14 @@ import { MdPointOfSale } from "react-icons/md";
 import Modal from "react-modal";
 import { route } from "ziggy-js";
 import Swal from 'sweetalert2';
-
+import axios from "axios";
 
 Modal.setAppElement("#app");
 
 const Checkout = ({ order }) => {
     const [isQrisModalOpen, setIsQrisModalOpen] = useState(false);
     const [isCashModalOpen, setIsCashModalOpen] = useState(false);
+    const [qrisURL, setQrisURL] = useState(null);
 
     const subtotal = order?.items?.reduce(
         (total, item) => total + item.price * item.quantity,
@@ -55,6 +56,16 @@ const Checkout = ({ order }) => {
             }
         });
     };
+
+    const payEwallet = async () => {
+        setIsQrisModalOpen(true);
+        try {
+            const resp = await axios.post(route('payment.qris', order.order_code));
+            setQrisURL(resp.data.qr_url);
+        } catch (err) {
+            console.log(err);
+        }
+    }
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
@@ -130,7 +141,7 @@ const Checkout = ({ order }) => {
                             <span>Bayar Tunai</span>
                         </button>
                         <button
-                            onClick={() => setIsQrisModalOpen(true)}
+                            onClick={payEwallet}
                             className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md shadow-md transition"
                         >
                             <BiQrScan className="text-xl" />
@@ -161,7 +172,7 @@ const Checkout = ({ order }) => {
                         Scan QRIS untuk Pembayaran
                     </h2>
                     <img
-                        src="/images/qr-code.png"
+                        src={qrisURL}
                         alt="QRIS Code"
                         className="w-60 h-60 mx-auto mb-4"
                     />
@@ -169,18 +180,6 @@ const Checkout = ({ order }) => {
                         *Harap bayar sesuai dengan total pemesanan Anda: <br />
                         Rp {total.toLocaleString()}
                     </p>
-                    <button
-                        onClick={() => {
-                            if (order?.order_code) {
-                                window.location.href = `/customer/nota/${order.order_code}`;
-                            } else {
-                                alert("Order ID tidak valid");
-                            }
-                        }}
-                        className="mt-6 bg-teal-500 hover:bg-teal-600 text-white px-6 py-2 rounded"
-                    >
-                        Cetak Nota
-                    </button>
                 </div>
             </Modal>
 

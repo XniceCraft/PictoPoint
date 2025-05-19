@@ -19,16 +19,6 @@ class OrderItem extends Model
 
     protected static function booted()
     {
-        static::creating(function ($item) {
-            $product = Product::find($item->product_id);
-            $item->price = $item->quantity * $product->price;
-        });
-
-        static::updating(function ($item) {
-            $product = Product::find($item->product_id);
-            $item->price = $item->quantity * $product->price;
-        });
-
         static::saved(function ($item) {
             $item->order->updateTotalPrice();
         });
