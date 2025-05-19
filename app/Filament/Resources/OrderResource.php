@@ -3,10 +3,12 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\OrderResource\Pages;
-use App\Filament\Resources\OrderResource\RelationManagers;
+use App\Filament\Resources\OrderResource\RelationManagers\ItemsRelationManager;
 use App\Models\Order;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Infolists\Infolist;
+use Filament\Infolists;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -17,35 +19,67 @@ class OrderResource extends Resource
 {
     protected static ?string $model = Order::class;
 
-    protected static ?string $navigationIcon = 'heroicon-c-receipt-percent';
+    protected static ?string $navigationIcon = 'heroicon-c-shopping-bag';
 
-    protected static ?string $navigationLabel = 'Order';
+    protected static ?string $navigationLabel = 'Pesanan';
 
     protected static ?string $navigationGroup = 'Transaksi';
 
     public static function form(Form $form): Form
     {
         return $form
+            ->schema([]);
+    }
+
+    public static function infolist(Infolist $infolist): Infolist
+    {
+        return $infolist
             ->schema([
-                Forms\Components\Select::make('order_status')
-                    ->required()
-                    ->options([
-                        'waiting_payment' => 'Menunggu Pembayaran',
-                        'waiting_confirm' => 'Menunggu Konfirmasi',
-                        'preparing' => 'Disiapkan Dapur',
-                        'ready' => 'Pesanan Siap',
-                        'completed' => 'Pesanan Selesai',
-                        'canceled' => 'Dibatalkan'
-                    ]),
-                Forms\Components\Select::make('payment_status')
-                    ->required()
-                    ->options([
-                        'pending' => 'Menunggu pembayaran',
-                        'paid' => 'Telah dibayar',
-                        'canceled' => 'Dibatalkan'
-                    ]),
-                Forms\Components\TextInput::make('notes')
-                    ->columnSpanFull(),
+                Infolists\Components\TextEntry::make('id')
+                    ->label('No. Pesanan'),
+                Infolists\Components\TextEntry::make('order_code')
+                    ->label("Kode Pesanan"),
+                Infolists\Components\TextEntry::make('order_status')
+                    ->label("Status Pesanan")
+                    ->badge(true)
+                    ->color(fn(string $state): string => match ($state) {
+                        'waiting_payment' => 'warning',
+                        'waiting_confirm' => 'warning',
+                        'preparing' => 'info',
+                        'ready' => 'success',
+                        'completed' => 'success',
+                        'canceled' => 'danger',
+                    })->formatStateUsing(function (string $state) {
+                        return match ($state) {
+                            'waiting_payment' => 'Menunggu Pembayaran',
+                            'waiting_confirm' => 'Menunggu Konfirmasi',
+                            'preparing' => 'Sedang Disiapkan',
+                            'ready' => 'Siap Diambil',
+                            'completed' => 'Selesai',
+                            'canceled' => 'Dibatalkan',
+                            default => $state
+                        };
+                    }),
+                Infolists\Components\TextEntry::make('payment_status')
+                    ->label("Status Pembayaran")
+                    ->badge(true)
+                    ->color(fn(string $state): string => match ($state) {
+                        'pending' => 'warning',
+                        'paid' => 'success',
+                        'canceled' => 'danger',
+                    })->formatStateUsing(function (string $state) {
+                        return match ($state) {
+                            'pending' => 'Menunggu Pembayaran',
+                            'paid' => 'Selesai',
+                            'canceled' => 'Dibatalkan',
+                            default => $state
+                        };
+                    }),
+                Infolists\Components\TextEntry::make('total_price')
+                    ->label("Total Harga")
+                    ->money('IDR'),
+                Infolists\Components\TextEntry::make('created_at')
+                    ->label("Waktu Pembuatan"),
             ]);
     }
 
@@ -53,26 +87,53 @@ class OrderResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('order_code')
+                Tables\Columns\TextColumn::make('id')
+                    ->label("No. Pesanan")
+                    ->numeric()
+                    ->sortable()
                     ->searchable(),
+                Tables\Columns\TextColumn::make('order_code')
+                    ->label("Kode Pesanan"),
+                Tables\Columns\TextColumn::make('order_status')
+                    ->label("Status Pesanan")
+                    ->badge(true)
+                    ->color(fn(string $state): string => match ($state) {
+                        'waiting_payment' => 'warning',
+                        'waiting_confirm' => 'warning',
+                        'preparing' => 'info',
+                        'ready' => 'success',
+                        'completed' => 'success',
+                        'canceled' => 'danger',
+                    })->formatStateUsing(function (string $state) {
+                        return match ($state) {
+                            'waiting_payment' => 'Menunggu Pembayaran',
+                            'waiting_confirm' => 'Menunggu Konfirmasi',
+                            'preparing' => 'Sedang Disiapkan',
+                            'ready' => 'Siap Diambil',
+                            'completed' => 'Selesai',
+                            'canceled' => 'Dibatalkan',
+                            default => $state
+                        };
+                    }),
+                Tables\Columns\TextColumn::make('payment_status')
+                    ->label("Status Pembayaran")
+                    ->badge(true)
+                    ->color(fn(string $state): string => match ($state) {
+                        'pending' => 'warning',
+                        'paid' => 'success',
+                        'canceled' => 'danger',
+                    })->formatStateUsing(function (string $state) {
+                        return match ($state) {
+                            'pending' => 'Menunggu Pembayaran',
+                            'paid' => 'Selesai',
+                            'canceled' => 'Dibatalkan',
+                            default => $state
+                        };
+                    }),
                 Tables\Columns\TextColumn::make('total_price')
+                    ->label("Total Harga")
                     ->money('IDR')
                     ->sortable(),
-                Tables\Columns\SelectColumn::make('order_status')
-                    ->options([
-                        'waiting_payment' => 'Menunggu Pembayaran',
-                        'waiting_confirm' => 'Menunggu Konfirmasi',
-                        'preparing' => 'Disiapkan Dapur',
-                        'ready' => 'Siap Diantar',
-                        'completed' => 'Selesai',
-                        'canceled' => 'Dibatalkan'
-                    ])->rules(['required']),
-                Tables\Columns\SelectColumn::make('payment_status')
-                    ->options([
-                        'pending' => 'Menunggu pembayaran',
-                        'paid' => 'Telah dibayar',
-                        'canceled' => 'Dibatalkan'
-                    ])->rules(['required']),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -86,19 +147,15 @@ class OrderResource extends Resource
                 //
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\ViewAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->bulkActions([]);
     }
 
     public static function getRelations(): array
     {
         return [
-            RelationManagers\ItemsRelationManager::class,
+            ItemsRelationManager::class
         ];
     }
 
@@ -106,8 +163,7 @@ class OrderResource extends Resource
     {
         return [
             'index' => Pages\ListOrders::route('/'),
-            'create' => Pages\CreateOrder::route('/create'),
-            'edit' => Pages\EditOrder::route('/{record}/edit'),
+            'view' => Pages\ViewOrder::route('/{record}'),
         ];
     }
 }

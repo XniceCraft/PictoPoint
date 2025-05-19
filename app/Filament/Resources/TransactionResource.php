@@ -3,12 +3,9 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\TransactionResource\Pages;
-use App\Filament\Resources\TransactionResource\RelationManagers;
 use App\Models\Transaction;
-use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Support\RawJs;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,51 +24,7 @@ class TransactionResource extends Resource
     public static function form(Form $form): Form
     {
         return $form
-            ->schema([
-                Forms\Components\Select::make('order_id')
-                    ->relationship('order', 'id')
-                    ->required(),
-                Forms\Components\Select::make('cashier_id')
-                    ->label('Kasir')
-                    ->relationship('cashier', 'name'),
-                Forms\Components\Select::make('payment_method')
-                    ->label('Metode Pembayaran')
-                    ->required()
-                    ->options([
-                        'cash' => 'Cash',
-                        'e-wallet' => 'E-Wallet'
-                    ]),
-                Forms\Components\TextInput::make('amount')
-                    ->label('Total')
-                    ->prefix('Rp')
-                    ->mask(RawJs::make('$money($input)'))
-                    ->stripCharacters(',')
-                    ->numeric()
-                    ->required()
-                    ->minValue(0)
-                    ->inputMode('decimal'),
-                Forms\Components\TextInput::make('paid_amount')
-                    ->label('Bayar')
-                    ->prefix('Rp')
-                    ->mask(RawJs::make('$money($input)'))
-                    ->stripCharacters(',')
-                    ->numeric()
-                    ->required()
-                    ->minValue(0)
-                    ->inputMode('decimal'),
-                Forms\Components\TextInput::make('change')
-                    ->label('Kembalian')
-                    ->prefix('Rp')
-                    ->mask(RawJs::make('$money($input)'))
-                    ->stripCharacters(',')
-                    ->numeric()
-                    ->required()
-                    ->minValue(0)
-                    ->inputMode('decimal'),
-                Forms\Components\DateTimePicker::make('paid_at')
-                    ->required()
-                    ->default(now()),
-            ]);
+            ->schema([]);
     }
 
     public static function table(Table $table): Table
@@ -80,15 +33,23 @@ class TransactionResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('order.id')
                     ->numeric()
-                    ->sortable(),
+                    ->sortable()
+                    ->searchable(),
                 Tables\Columns\TextColumn::make('cashier.name')
                     ->numeric(),
-                Tables\Columns\SelectColumn::make('payment_method')
-                    ->options([
-                        'cash' => 'Cash',
-                        'e-wallet' => 'E-Wallet'
-                    ])
-                    ->rules(['required']),
+                Tables\Columns\TextColumn::make('payment_method')
+                    ->label("Metode Pembayaran")
+                    ->badge(true)
+                    ->color(fn(string $state): string => match ($state) {
+                        'cash' => 'warning',
+                        'e-wallet' => 'success',
+                    })->formatStateUsing(function(string $state) {
+                        return match ($state) {
+                            'cash' => 'Cash',
+                            'e-wallet' => 'E-Wallet',
+                            default => $state
+                        };
+                    }),
                 Tables\Columns\TextColumn::make('amount')
                     ->label('Total')
                     ->money('IDR')
@@ -116,14 +77,8 @@ class TransactionResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->actions([])
+            ->bulkActions([]);
     }
 
     public static function getRelations(): array
@@ -137,8 +92,6 @@ class TransactionResource extends Resource
     {
         return [
             'index' => Pages\ListTransactions::route('/'),
-            'create' => Pages\CreateTransaction::route('/create'),
-            'edit' => Pages\EditTransaction::route('/{record}/edit'),
         ];
     }
 }

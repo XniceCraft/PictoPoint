@@ -19,7 +19,7 @@ class CashierController extends Controller
                 COUNT(CASE WHEN order_status = 'preparing' THEN 1 END) AS preparing,
                 COUNT(CASE WHEN order_status = 'ready' THEN 1 END) AS ready,
                 COUNT(CASE WHEN order_status = 'completed' THEN 1 END) AS completed,
-                COUNT(CASE WHEN DATE(created_at) = ? THEN 1 ELSE 0 END) AS order_count_today,
+                COUNT(CASE WHEN DATE(created_at) = ? THEN 1 END) AS order_count_today,
                 SUM(CASE WHEN DATE(created_at) = ? AND payment_status = 'paid' THEN total_price ELSE 0 END) AS transaction_sum_today
             ", [Carbon::today()->toDateString(), Carbon::today()->toDateString()])
             ->first();

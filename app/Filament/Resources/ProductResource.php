@@ -72,7 +72,8 @@ class ProductResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('name')
                     ->label('Nama')
-                    ->searchable(),
+                    ->searchable()
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('price')
                     ->label('Harga')
                     ->money('IDR')
@@ -87,7 +88,8 @@ class ProductResource extends Resource
                             return 'warning';
                         return 'success';
                     })
-                    ->formatStateUsing(fn($state) => $state == 0 ? 'Habis' : $state),
+                    ->formatStateUsing(fn($state) => $state == 0 ? 'Habis' : $state)
+                    ->sortable(),
                 Tables\Columns\ImageColumn::make('image')
                     ->label('Gambar')
                     ->circular(),

@@ -37,7 +37,10 @@ class Order extends Model
 
     public function updateTotalPrice()
     {
-        $total = $this->items()->sum('price');
+        $total = $this->items()->get()->sum(function ($item) {
+            return $item->price * $item->quantity;
+        });
+
         $this->update(['total_price' => $total]);
     }
 

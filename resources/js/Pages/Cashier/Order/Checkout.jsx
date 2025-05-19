@@ -7,7 +7,7 @@ import formatRupiah from "@/Utils/formatRupiah";
 import Layout from "@/Components/Cashier/Layout";
 
 export default function Checkout() {
-    const { order } = usePage().props;
+    const { order, errors } = usePage().props;
     const { data, setData, post } = useForm({
         method: "cash",
         paid_amount: 0
@@ -29,6 +29,9 @@ export default function Checkout() {
     const deleteData = () => {
         router.delete(route('cashier.order.destroy', order.order_code));
     }
+
+    if (errors?.printer)
+        toast.error(errors.printer);
 
     return (
         <Layout currentRoute="cashier.order.index">
