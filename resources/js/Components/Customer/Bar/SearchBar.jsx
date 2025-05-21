@@ -12,7 +12,7 @@ const SearchBar = ({ value, onChange, handleSearch, onClearSearch }) => {
         value={value}
         onChange={onChange}
       />
-
+{/* 
       {value && (
         <IoMdClose
           className="text-xl text-slate-400 cursor-pointer hover:text-black mr-3"
@@ -22,7 +22,7 @@ const SearchBar = ({ value, onChange, handleSearch, onClearSearch }) => {
       <FaMagnifyingGlass
         className="text-slate-400 cursor-pointer hover:text-black"
         onClick={handleSearch}
-      />
+      /> */}
     </div>
   );
 };

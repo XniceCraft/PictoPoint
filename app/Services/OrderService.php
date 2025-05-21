@@ -8,6 +8,7 @@ use App\Exceptions\ProductNotFoundException;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\InsufficientPaidAmountException;
 use App\Exceptions\OrderExpiredException;
+use App\Exceptions\PrinterServiceException;
 use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 use App\Models\Order;
@@ -254,6 +255,9 @@ class OrderService
         });
 
         OrderPaid::dispatch($order);
-        KioskPrinterService::number($order);
+        try {
+            KioskPrinterService::number($order);
+        } catch (PrinterServiceException) {
+        }
     }
 }

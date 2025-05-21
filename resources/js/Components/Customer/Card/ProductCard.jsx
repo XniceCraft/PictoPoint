@@ -1,19 +1,27 @@
 import { FaPlus, FaMinus, FaShoppingCart } from "react-icons/fa";
-import { useState, useMemo } from "react";
+import { useState, useEffect } from "react";
 import Modal from "react-modal";
 import Swal from "sweetalert2";
 
 Modal.setAppElement("#app");
 
-const ProductCard = ({ product, cartItems, increaseQty, decreaseQty, deleteFromCart }) => {
+const ProductCard = ({ product, addQty }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const quantity = cartItems[product.id]?.quantity || 0;
-    const totalPrice = useMemo(() => {
-        return product.price * quantity
+    const [quantity, setQuantity] = useState(0);
+    const [remainStock, setRemainStock] = useState(product.stock);
+    const [totalPrice, setTotalPrice] = useState(0);
+
+    useEffect(() => {
+        setRemainStock(product.stock - quantity);
+        setTotalPrice(product.price * quantity);
     }, [quantity]);
 
     const handleAddToCart = () => {
+        if (quantity === 0 || quantity > product.stock) return;
+
         setIsModalOpen(false);
+        addQty(product, quantity);
+        setQuantity(0);
 
         Swal.fire({
             icon: "success",
@@ -26,20 +34,33 @@ const ProductCard = ({ product, cartItems, increaseQty, decreaseQty, deleteFromC
 
     const cancelAddToCart = () => {
         setIsModalOpen(false);
-        deleteFromCart(product.id);
+        setQuantity(0);
     };
+
+    const incrementLocal = () => {
+        if (quantity < product.stock) {
+            setQuantity((lastQty) => lastQty + 1);
+        }
+    };
+
+    const decrementLocal = () => {
+        if (quantity <= 0)
+            return;
+
+        setQuantity((lastQty) => lastQty - 1);
+    }
 
     return (
         <>
             {/* Product Card */}
             <div
                 onClick={() => setIsModalOpen(true)}
-                className="bg-gray-50 shadow-md rounded max-w-72 border relative cursor-pointer"
+                className="bg-gray-50 shadow-md rounded-xl max-w-72 relative cursor-pointer"
             >
                 <img
                     src={`/storage/${product.image}`}
                     alt={product.name}
-                    className="size-72 border object-contain rounded"
+                    className="size-72 border object-cover rounded"
                 />
                 <div className="flex flex-wrap items-start justify-center text-start h-40">
 
@@ -86,8 +107,8 @@ const ProductCard = ({ product, cartItems, increaseQty, decreaseQty, deleteFromC
                                     <p className="text-lg font-bold text-white bg-teal-600 py-2 px-4 w-fit rounded-sm">
                                         Rp {totalPrice.toLocaleString()}
                                     </p>
-                                    <p className={`font-medium text-lg ${quantity >= product.stock ? 'text-red-600' : 'text-black'}`}>
-                                        {quantity >= product.stock === 0 ? "Stok Habis" : `Stock Tersedia: ${product.stock - quantity}`}
+                                    <p className={`font-medium text-lg ${remainStock === 0 ? 'text-red-600' : 'text-black'}`}>
+                                        {remainStock === 0 ? "Stok Habis" : `Stok Tersisa: ${remainStock}`}
                                     </p>
                                 </div>
                             </div>
@@ -95,7 +116,7 @@ const ProductCard = ({ product, cartItems, increaseQty, decreaseQty, deleteFromC
                             <div className="flex w-full items-center justify-between mt-6">
                                 <button
                                     className="border border-black px-10 py-4"
-                                    onClick={() => decreaseQty(product)}
+                                    onClick={() => decrementLocal()}
                                 >
                                     <FaMinus />
                                 </button>
@@ -104,7 +125,7 @@ const ProductCard = ({ product, cartItems, increaseQty, decreaseQty, deleteFromC
                                 </span>
                                 <button
                                     className="border border-black px-10 py-4"
-                                    onClick={() => increaseQty(product)}
+                                    onClick={() => incrementLocal()}
                                 >
                                     <FaPlus />
                                 </button>
@@ -113,20 +134,20 @@ const ProductCard = ({ product, cartItems, increaseQty, decreaseQty, deleteFromC
                             <div>
                                 <button
                                     onClick={handleAddToCart}
-                                    disabled={quantity >= product.stock}
-                                    className={`w-full border mt-2 ${quantity >= product.stock
+                                    disabled={product.stock === 0 || (quantity === 0 && remainStock === 0)}
+                                    className={`w-full border mt-8 ${product.stock === 0 || (quantity === 0 && remainStock === 0)
                                         ? "bg-gray-300 cursor-not-allowed"
                                         : "bg-teal-400 hover:bg-teal-500"
                                         } text-white font-semibold py-3 flex items-center justify-center gap-3`}
                                 >
                                     <FaShoppingCart />
-                                    {quantity >= product.stock 
+                                    {product.stock === 0 || (quantity === 0 && remainStock === 0)
                                         ? "Stok Habis"
                                         : `Tambah ke Keranjang (Rp ${totalPrice.toLocaleString()})`}
                                 </button>
                                 <button
                                     onClick={cancelAddToCart}
-                                    className="w-full border border-gray-800 hover:bg-gray-300 text-black font-semibold py-3 mt-8"
+                                    className="w-full border border-gray-800 hover:bg-gray-300 text-black font-semibold py-3 mt-4"
                                 >
                                     Batal
                                 </button>

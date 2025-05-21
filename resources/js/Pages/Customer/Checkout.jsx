@@ -1,7 +1,7 @@
 import { BiQrScan } from "react-icons/bi";
 import { MdPointOfSale } from "react-icons/md";
 import { Skeleton } from "@/Components/ui/skeleton";
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Head, router, usePage } from "@inertiajs/react";
 import { route } from "ziggy-js";
 import toast from "react-hot-toast";
@@ -14,13 +14,16 @@ Modal.setAppElement("#app");
 
 const Checkout = () => {
     const { order, errors } = usePage().props;
-    if (Object.keys(errors).length !== 0)
-        toast.error(Object.values(errors)[0]);
+
+    useEffect(() => {
+        if (Object.keys(errors).length !== 0) {
+            toast.error(Object.values(errors)[0]);
+        }
+    }, [errors]);
 
     const [isQrisModalOpen, setIsQrisModalOpen] = useState(false);
     const [isCashModalOpen, setIsCashModalOpen] = useState(false);
     const [qrisURL, setQrisURL] = useState(null);
-    const hasSubscribed = useRef(false);
 
     const subtotal = order?.items?.reduce(
         (total, item) => total + item.price * item.quantity,
@@ -71,23 +74,6 @@ const Checkout = () => {
         try {
             const resp = await axios.post(route('payment.qris', order.order_code));
             setQrisURL(resp.data.qr_url);
-
-            if (!hasSubscribed.current) {
-                window.Echo.channel(`order.${order.id}`)
-                    .listen('.order.paid', (e) => {
-                        console.log("Order paid!", e);
-                        Swal.fire({
-                            icon: "success",
-                            title: "Berhasil!",
-                            text: "Berhasil dibayar",
-                            timer: 2000,
-                            showConfirmButton: false,
-                        });
-                        setIsQrisModalOpen(false);
-                    });
-
-                hasSubscribed.current = true;
-            }
         } catch (err) {
             console.log(err);
             toast.error(err.response?.data?.error || 'Gagal memproses pembayaran.');
@@ -95,12 +81,27 @@ const Checkout = () => {
     };
 
     useEffect(() => {
-        return () => {
-            if (order?.id) {
-                window.Echo.leave(`order.${order.id}`);
-            }
-        };
-    }, []);
+        console.log(`order.${order.order_id}`)
+        window.Echo.channel(`order.${order.order_id}`)
+            .listen('.order.paid', (e) => {
+                console.log("Order paid!", e);
+                Swal.fire({
+                    icon: "success",
+                    title: "Berhasil!",
+                    text: "Berhasil dibayar",
+                    timer: 2000,
+                    showConfirmButton: false,
+                });
+                setIsQrisModalOpen(false);
+                setTimeout(() => {
+                    router.get(route('customer.index'));
+                }, 2000);
+            });
+
+        // return () => {
+        //     window.Echo.leave(`order.${order.order_id}`);
+        // };
+    }, [qrisURL]);
 
     return (
         <>
