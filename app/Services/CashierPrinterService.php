@@ -9,7 +9,7 @@ use Illuminate\Http\Client\ConnectionException;
 
 class CashierPrinterService
 {
-    public static function receipt(Order $order)
+    public static function receipt(Order $order, int $printer_id)
     {
         $order->load(['items.product', 'transaction.cashier']);
 
@@ -27,6 +27,7 @@ class CashierPrinterService
             $response = Http::timeout(5)
                 ->retry(3, 300)
                 ->asJson()
+                ->withQueryParameters(['printer_id' => $printer_id])
                 ->post("{$host}/print_receipt", [
                     'order_id' => $order->id,
                     'transaction' => [

@@ -15,6 +15,7 @@ use App\Exceptions\OrderExpiredException;
 use App\Exceptions\PrinterServiceException;
 use App\Exceptions\ProductNotFoundException;
 use App\Http\Requests\PayOrderRequest;
+use App\Models\CashierPrinter;
 use App\Services\CashierPrinterService;
 use App\Services\OrderService;
 
@@ -23,12 +24,7 @@ class OrderController extends Controller
     public function index(Request $request)
     {
         $query = Order::query();
-        $query->withCount([
-            'items',
-            'items as completed_count' => function ($query) {
-                $query->whereNotNull('served_at');
-            }
-        ])->get();
+        $query->with('items.product');
 
         match ($request->input('time_range')) {
             '7' => $query->where('created_at', '>=', Carbon::now()->subWeek()),
@@ -69,6 +65,7 @@ class OrderController extends Controller
     {
         if (OrderService::is_expired($order))
             return back()->withErrors(['message' => 'Order telah expired']);
+
         $order->load(['items:id,order_id,product_id,quantity']);
         $products = Product::with('categories')->get();
         return Inertia::render('Cashier/Order/Edit', compact('products', 'order'));
@@ -109,11 +106,28 @@ class OrderController extends Controller
     {
         $fields = $request->validated();
         try {
+            $printer_id = CashierPrinter::where('user_id', $request->user()->id)->first();
+            if (!$printer_id)
+                return back()->withErrors(['printer' => 'Printer untuk kasir tidak ditemukan']);
+
+            CashierPrinterService::receipt($order, $printer_id);
             OrderService::payCash($request, $order, $fields);
-            CashierPrinterService::receipt($order);
             return to_route('cashier.order.index')->with('success', 'Order berhasil dibuat');
         } catch (OrderExpiredException | AlreadyPaidException | PrinterServiceException | InsufficientStockException | InsufficientStockException $exc) {
             return back()->withErrors(['printer' => $exc->getMessage()]);
         }
+    }
+
+    public function next_step(Request $request, Order $order)
+    {
+        if (is_null($order->transaction->cashier))
+            $order->transaction->update(['cashier_id' => $request->user()->id]);
+
+        match ($order->order_status) {
+            'waiting_confirm' => $order->update(['order_status' => 'preparing']),
+            'preparing' => $order->update(['order_status' => 'ready']),
+            'ready' => $order->update(['order_status' => 'completed', 'completed_at' => now()]),
+        };
+        return back();
     }
 }

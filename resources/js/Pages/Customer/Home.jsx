@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
-import { usePage } from '@inertiajs/react';
+import { usePage, Head } from '@inertiajs/react';
 import toast from "react-hot-toast";
 import Sidebar from "@/Components/Customer/Sidebar/Sidebar";
 import ProductCard from "@/Components/Customer/Card/ProductCard";
@@ -76,56 +76,61 @@ const Home = () => {
     }
 
     return (
-        <div className="flex h-screen w-[1080px] mx-auto bg-white">
-            <Sidebar
-                onSelectCategory={changeCategory}
-                selectedCategory={selectedCategory}
-                categories={categories}
-            />
-            <main className="ml-20 px-8 overflow-y-auto">
-                <div className="w-full flex justify-between pt-6">
-                    <div>
-                        <h1 className="ms-2 text-3xl font-semibold">
-                            Selamat Datang
-                        </h1>
-                        <p className="text-sm mb-4 ms-2 font-medium text-gray-500">
-                            Silahakan pilih{" "}
-                            {selectedCategory
-                                ? selectedCategory
-                                : "Kategori"}
-                        </p>
-                    </div>
-                    <div className="flex items-start justify-center">
-                        <SearchBar />
-                    </div>
-                </div>
-
-                <div className="w-flex flex justify-center items-center mt-4">
-                    <div className="w-fit grid grid-cols-3 gap-8 justify-items-center items-center pb-40 mb-40">
-                        {currentProduct?.map((product) => (
-                            <ProductCard
-                                key={product.id}
-                                product={product}
-                                cartItems={cartItems}
-                                increaseQty={increaseQty}
-                                decreaseQty={decreaseQty}
-                                deleteFromCart={deleteFromCart}
-                            />
-                        ))}
-                    </div>
-                </div>
-
-                <HomeBottomBar
-                    productMap={productMap}
-                    increaseQty={increaseQty}
-                    decreaseQty={decreaseQty}
-                    deleteFromCart={deleteFromCart}
-                    totalPrice={totalPrice}
-                    cartItems={cartItems}
-                    setCartItems={setCartItems}
+        <>
+            <Head>
+                <title>Pesan - PictoPoint</title>
+            </Head>
+            <div className="flex h-screen w-[1080px] mx-auto bg-white">
+                <Sidebar
+                    onSelectCategory={changeCategory}
+                    selectedCategory={selectedCategory}
+                    categories={categories}
                 />
-            </main>
-        </div>
+                <main className="ml-20 px-8 overflow-y-auto">
+                    <div className="w-full flex justify-between pt-6">
+                        <div>
+                            <h1 className="ms-2 text-3xl font-semibold">
+                                Selamat Datang
+                            </h1>
+                            <p className="text-sm mb-4 ms-2 font-medium text-gray-500">
+                                Silahakan pilih{" "}
+                                {selectedCategory
+                                    ? selectedCategory
+                                    : "Kategori"}
+                            </p>
+                        </div>
+                        <div className="flex items-start justify-center">
+                            <SearchBar />
+                        </div>
+                    </div>
+
+                    <div className="w-flex flex justify-center items-center mt-4">
+                        <div className="w-fit grid grid-cols-3 gap-8 justify-items-center items-center pb-40 mb-40">
+                            {currentProduct?.map((product) => (
+                                <ProductCard
+                                    key={product.id}
+                                    product={product}
+                                    cartItems={cartItems}
+                                    increaseQty={increaseQty}
+                                    decreaseQty={decreaseQty}
+                                    deleteFromCart={deleteFromCart}
+                                />
+                            ))}
+                        </div>
+                    </div>
+
+                    <HomeBottomBar
+                        productMap={productMap}
+                        increaseQty={increaseQty}
+                        decreaseQty={decreaseQty}
+                        deleteFromCart={deleteFromCart}
+                        totalPrice={totalPrice}
+                        cartItems={cartItems}
+                        setCartItems={setCartItems}
+                    />
+                </main>
+            </div>
+        </>
     );
 };
 

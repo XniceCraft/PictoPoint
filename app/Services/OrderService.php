@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\OrderPaid;
 use App\Exceptions\AlreadyPaidException;
 use App\Exceptions\ProductNotFoundException;
 use App\Exceptions\InsufficientStockException;
@@ -232,5 +233,27 @@ class OrderService
         return [
             "qr_url" => $qr_url
         ];
+    }
+
+    public static function settlementCallback(Order $order, string $paid_at)
+    {
+        DB::transaction(function () use ($order, $paid_at) {
+            $order->update([
+                'order_status' => 'preparing',
+                'payment_status' => 'paid',
+                'expired_at' => null
+            ]);
+
+            $order->transaction()->create([
+                'payment_method' => 'e-wallet',
+                'amount' => $order->total_price,
+                'paid_amount' => $order->total_price,
+                'change' => 0,
+                'paid_at' => $paid_at
+            ]);
+        });
+
+        OrderPaid::dispatch($order);
+        KioskPrinterService::number($order);
     }
 }

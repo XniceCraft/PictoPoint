@@ -1,4 +1,4 @@
-import { Calendar, Home, Inbox, Search, ChevronUp, User2 } from "lucide-react";
+import { Package, Home, Inbox, ReceiptText, ChevronUp, User2 } from "lucide-react";
 import {
     Sidebar,
     SidebarContent,
@@ -33,12 +33,12 @@ const items = [
     {
         title: "Produk",
         route: 'cashier.product',
-        icon: Calendar,
+        icon: Package,
     },
     {
         title: "Transaksi",
         route: 'cashier.transaction',
-        icon: Search,
+        icon: ReceiptText,
     },
 ]
 
@@ -83,7 +83,7 @@ export default function AppSidebar({ currentRoute = "" }) {
                                 className="w-[--radix-popper-anchor-width]"
                             >
                                 <DropdownMenuItem asChild>
-                                    <Link href={route('cashier.logout')} method="POST">Keluar</Link>
+                                    <Link href={route('cashier.logout')} method="POST" className="w-full">Keluar</Link>
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>

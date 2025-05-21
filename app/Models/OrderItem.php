@@ -12,7 +12,6 @@ class OrderItem extends Model
         'product_id',
         'quantity',
         'price',
-        'served_at'
     ];
 
     protected $hidden = ['order_id'];

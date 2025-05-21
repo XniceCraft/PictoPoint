@@ -7,6 +7,7 @@ use Midtrans\Config;
 use Midtrans\CoreApi;
 use Midtrans\Transaction;
 use Exception;
+use Illuminate\Support\Facades\Log;
 use stdClass;
 
 class MidtransService
@@ -48,7 +49,7 @@ class MidtransService
             ];
         })->toArray();
         $custom_expiry = [
-            'expiry_duration' => 1,
+            'expiry_duration' => OrderService::EXPIRED_IN_MINUTES,
             'unit' => 'minute'
         ];
 
@@ -63,7 +64,8 @@ class MidtransService
                 ]
             ]);
             return $this->getQrFromResponse($response);
-        } catch (Exception) {
+        } catch (Exception $exc) {
+            Log::error('Payment Error: ' . $exc->getMessage());
             throw new Exception('Terjadi kesalahan dengan sistem pembayaran. Segera melapor!');
         }
     }

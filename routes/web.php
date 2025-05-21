@@ -27,6 +27,7 @@ Route::prefix('/cashier')->group(function () {
             Route::get('/{order}/checkout', [Cashier\OrderController::class, 'checkout'])->name('cashier.order.checkout');
             Route::delete('/{order}', [Cashier\OrderController::class, 'destroy'])->name('cashier.order.destroy');
             Route::post('/{order}/pay', [Cashier\OrderController::class, 'pay'])->name('cashier.order.pay');
+            Route::post('/{order}/next_step', [Cashier\OrderController::class, 'next_step'])->name('cashier.order.next_step');
         });
     });
 });

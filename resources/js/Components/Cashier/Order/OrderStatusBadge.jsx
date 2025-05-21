@@ -1,10 +1,10 @@
 const message = {
     waiting_payment: 'Menunggu Pembayaran',
     waiting_confirm: 'Menunggu Konfirmasi',
-    preparing: 'Pesanan disiapkan',
-    ready: 'Pesanan siap',
-    completed: 'Pesanan selesai',
-    canceled: 'Pesanan dibatalkan'
+    preparing: 'Sedang Disiapkan',
+    ready: 'Siap Diantar',
+    completed: 'Selesai',
+    canceled: 'Dibatalkan'
 };
 
 const statusColors = {

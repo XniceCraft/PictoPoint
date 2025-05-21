@@ -1,6 +1,4 @@
 import { HiOutlineShoppingCart, HiOutlinePlusSm } from "react-icons/hi";
-import DetailModal from "@/Components/Cashier/Order/DetailModal";
-import OrderTable from "@/Components/Cashier/Order/OrderTable";
 import {
     Accordion,
     AccordionContent,
@@ -8,22 +6,19 @@ import {
     AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Head, Link, usePage } from "@inertiajs/react";
-import { useState } from 'react';
 import { route } from "ziggy-js";
+import { useState } from "react";
 import Swal from "sweetalert2";
 import Layout from "@/Components/Cashier/Layout";
+import OrderTable from "@/Components/Cashier/Order/OrderTable";
+import OrderDetail from "@/Components/Cashier/Order/OrderDetail";
+import toast from "react-hot-toast";
 
 
 export default function Index() {
-    const { orders, order_counts, success } = usePage().props;
-
-    const [selectedOrder, setSelectedOrder] = useState(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
-
-    const openModal = (orderCode) => {
-        setSelectedOrder(orderCode);
-        setIsModalOpen(true);
-    };
+    const { orders, order_counts, success, errors } = usePage().props;
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [currentProduct, setCurrentProduct] = useState({});
 
     if (success)
         Swal.fire({
@@ -31,6 +26,9 @@ export default function Index() {
             text: success,
             icon: "success"
         });
+
+    if (Object.values(errors).length !== 0)
+        toast.error(Object.values(errors)[0])
 
     return (
         <Layout currentRoute="cashier.order.index">
@@ -99,15 +97,11 @@ export default function Index() {
                 </Accordion>
             </section>
 
-            <OrderTable data={orders} />
+            <OrderTable data={orders} setCurrentProduct={setCurrentProduct} setDialogOpen={setDialogOpen} />
 
             <Link href={route('cashier.order.create')} className="fixed bottom-5 right-5 block text-white bg-teal-600 hover:bg-teal-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-full text-3xl p-2 focus:outline-none"><HiOutlinePlusSm /></Link>
-
-            <DetailModal
-                orderCode={selectedOrder}
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-            />
+            
+            <OrderDetail order={currentProduct} dialogOpen={dialogOpen} setDialogOpen={setDialogOpen} />
         </Layout>
     );
 }
