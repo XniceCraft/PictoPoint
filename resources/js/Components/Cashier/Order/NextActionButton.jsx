@@ -16,21 +16,21 @@ export default function NextActionButton({ order, className = '' }) {
         case "waiting_confirm":
             button = (
                 <Link href={route('cashier.order.next_step', order_code)} method="POST" className={className}>
-                    Tandai Disiapkan
+                    Disiapkan
                 </Link>
             );
             break;
         case "preparing":
             button = (
                 <Link href={route('cashier.order.next_step', order_code)} method="POST" className={className}>
-                    Tandai Siap Diambil
+                    Siap Diambil
                 </Link>
             );
             break;
         case "ready":
             button = (
                 <Link href={route('cashier.order.next_step', order_code)} method="POST" className={className}>
-                    Tandai Selesai
+                    Selesai
                 </Link>
             );
             break;

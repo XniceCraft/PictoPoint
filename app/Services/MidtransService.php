@@ -6,12 +6,16 @@ use App\Models\Order;
 use Midtrans\Config;
 use Midtrans\CoreApi;
 use Midtrans\Transaction;
-use Exception;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Cache;
+use Exception;
+use Illuminate\Support\Carbon;
 use stdClass;
 
 class MidtransService
 {
+    public static $cacheKey = "qris_order_";
+
     public function __construct()
     {
         Config::$serverKey = config('midtrans.server_key');
@@ -33,12 +37,36 @@ class MidtransService
         return $qrCodeUrl;
     }
 
-    public function charge_qris(Order $order): string | null
+    public function cancel(Order $order)
     {
+        $cache = Cache::get("qris_order_{$order->id}");
+        if (!$cache)
+            throw new Exception('Transaksi dengan e-wallet tidak ada');
+
+        Cache::delete("qris_order_{$order->id}");
+
+        try {
+            Transaction::cancel($order->id);
+        } catch (Exception $exc) {
+            Log::error('Payment Cancel Error: ' . $exc->getMessage());
+            throw new Exception('Terjadi kesalahan dengan sistem pembayaran. Segera melapor!');
+        }
+    }
+
+    public function chargeQris(Order $order): array
+    {
+        $cache = Cache::get(self::$cacheKey . $order->id);
+        if ($cache && now()->lessThan($cache->expired_at)) {
+            return [
+                'qr_url' => $cache->qr_url,
+                'expiry_time' => $cache->expired_at
+            ];
+        }
+
         $order->load(['items.product', 'transaction.cashier']);
         $transaction_details = [
             'order_id' => $order->id,
-            'gross_amount' => $order->total_price
+            'gross_amount' => $order->total
         ];
         $item_details = $order->items->map(function ($item) {
             return [
@@ -48,6 +76,12 @@ class MidtransService
                 'name' => $item->product->name,
             ];
         })->toArray();
+        array_push($item_details, [
+            'id' => 'tax',
+            'price' => $order->total - $order->subtotal,
+            'quantity' => 1,
+            'name' => "Biaya Penanganan",
+        ]);
         $custom_expiry = [
             'expiry_duration' => OrderService::EXPIRED_IN_MINUTES,
             'unit' => 'minute'
@@ -63,7 +97,22 @@ class MidtransService
                     "acquirer" => "gopay"
                 ]
             ]);
-            return $this->getQrFromResponse($response);
+
+            $result = [
+                'qr_url' => $this->getQrFromResponse($response),
+                'expiry_time' => $response->expiry_time
+            ];
+
+            Cache::put(
+                self::$cacheKey . $order->id,
+                [
+                    'qr_url' => $result['qr_url'],
+                    'expired_at' => $result['expiry_time']
+                ],
+                Carbon::parse($result['expiry_time'])
+            );
+
+            return $result;
         } catch (Exception $exc) {
             Log::error('Payment Error: ' . $exc->getMessage());
             throw new Exception('Terjadi kesalahan dengan sistem pembayaran. Segera melapor!');

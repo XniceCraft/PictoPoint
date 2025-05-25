@@ -2,13 +2,12 @@
 
 namespace App\Services;
 
-use App\Events\OrderPaid;
+use App\Events\OrderExpiredUpdate;
 use App\Exceptions\AlreadyPaidException;
 use App\Exceptions\ProductNotFoundException;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\InsufficientPaidAmountException;
 use App\Exceptions\OrderExpiredException;
-use App\Exceptions\PrinterServiceException;
 use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 use App\Models\Order;
@@ -35,7 +34,7 @@ class OrderService
      */
     public static function is_expired(Order $order): bool
     {
-        return $order->expired_at ? now()->greaterThan($order->expired_at) : false;
+        return $order?->expired_at ? now()->greaterThan($order->expired_at) : false;
     }
 
     /**
@@ -81,7 +80,8 @@ class OrderService
 
         return DB::transaction(function () use ($fields, $total, $products) {
             $order = Order::create([
-                'total_price' => $total,
+                'subtotal' => $total,
+                'total' => TaxService::calculateTotal($total),
                 'order_status' => 'waiting_payment',
                 'payment_status' => 'pending',
                 'notes' => $fields['notes'] ?? "",
@@ -172,7 +172,8 @@ class OrderService
             }
 
             $order->update([
-                'total_price' => $total,
+                'subtotal' => $total,
+                'total' => TaxService::calculateTotal($total),
                 'notes' => $fields['notes'] ?? "",
                 'expired_at' => now()->addMinutes(OrderService::EXPIRED_IN_MINUTES),
             ]);
@@ -196,8 +197,8 @@ class OrderService
     {
         OrderService::validate($order);
 
-        if ($fields['paid_amount'] < $order->total_price)
-            throw new InsufficientPaidAmountException($order->total_price, $fields['paid_amount']);
+        if ($fields['paid_amount'] < $order->total)
+            throw new InsufficientPaidAmountException($order->total, $fields['paid_amount']);
 
         return DB::transaction(function () use ($order, $request, $fields) {
             $order->update([
@@ -208,9 +209,9 @@ class OrderService
             return $order->transaction()->create([
                 'cashier_id' => $request->user()->id,
                 'payment_method' => 'cash',
-                'amount' => $order->total_price,
+                'amount' => $order->total,
                 'paid_amount' => $fields['paid_amount'],
-                'change' => $fields['paid_amount'] - $order->total_price,
+                'change' => $fields['paid_amount'] - $order->total,
                 'paid_at' => now()
             ]);
         });
@@ -228,36 +229,18 @@ class OrderService
     {
         OrderService::validate($order);
 
-        $midtrans = new MidtransService();
-        $qr_url = $midtrans->charge_qris($order);
-
-        return [
-            "qr_url" => $qr_url
-        ];
-    }
-
-    public static function settlementCallback(Order $order, string $paid_at)
-    {
-        DB::transaction(function () use ($order, $paid_at) {
+        DB::transaction(function () use ($order) {
             $order->update([
-                'order_status' => 'preparing',
-                'payment_status' => 'paid',
-                'expired_at' => null
-            ]);
-
-            $order->transaction()->create([
-                'payment_method' => 'e-wallet',
-                'amount' => $order->total_price,
-                'paid_amount' => $order->total_price,
-                'change' => 0,
-                'paid_at' => $paid_at
+                'expired_at' => now()->addMinutes(OrderService::EXPIRED_IN_MINUTES + 1),
+                'total' => TaxService::calculateTotal($order->subtotal, "e-wallet"),
             ]);
         });
 
-        OrderPaid::dispatch($order);
-        try {
-            KioskPrinterService::number($order);
-        } catch (PrinterServiceException) {
-        }
+        OrderExpiredUpdate::dispatch($order);
+
+        $midtrans = new MidtransService();
+        $result = $midtrans->chargeQris($order);
+
+        return $result;
     }
 }

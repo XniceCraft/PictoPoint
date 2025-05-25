@@ -15,21 +15,14 @@ import {
     getPaginationRowModel,
     flexRender,
 } from "@tanstack/react-table";
-import {
-    DropdownMenu,
-    DropdownMenuTrigger,
-    DropdownMenuContent,
-    DropdownMenuItem,
-} from "@/components/ui/dropdown-menu";
-
-import OrderStatusBadge from "@/Components/Cashier/Order/OrderStatusBadge";
-import SelectFilter from '@/Components/Cashier/SelectFilter';
-import NextActionButton from '@/Components/Cashier/Order/NextActionButton';
-import { LuEllipsis, LuArrowDown, LuArrowUp, LuSearch } from "react-icons/lu";
+import { LuArrowDown, LuArrowUp, LuSearch, LuEye } from "react-icons/lu";
 import { useState, useRef, useEffect } from "react";
 import { router } from "@inertiajs/react";
 import { route } from "ziggy-js";
 import dayjs from 'dayjs';
+import OrderStatusBadge from "@/Components/Cashier/Order/OrderStatusBadge";
+import SelectFilter from '@/Components/Cashier/SelectFilter';
+import NextActionButton from '@/Components/Cashier/Order/NextActionButton';
 import formatRupiah from '@/Utils/formatRupiah';
 
 export default function OrderTable({ data, setCurrentProduct, setDialogOpen }) {
@@ -101,14 +94,14 @@ export default function OrderTable({ data, setCurrentProduct, setDialogOpen }) {
             ),
         },
         {
-            accessorKey: "total_price",
+            accessorKey: "subtotal",
             header: ({ column }) => {
                 return (
                     <Button
                         variant="ghost"
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
                     >
-                        Total Harga
+                        Subtotal
                         {column.getIsSorted() === "asc" ? <LuArrowUp /> : <LuArrowDown />}
                     </Button>
                 )
@@ -120,26 +113,38 @@ export default function OrderTable({ data, setCurrentProduct, setDialogOpen }) {
             },
         },
         {
-            id: "actions",
-            header: "Aksi",
+            accessorKey: "total",
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+                    >
+                        Total
+                        {column.getIsSorted() === "asc" ? <LuArrowUp /> : <LuArrowDown />}
+                    </Button>
+                )
+            },
+            cell: ({ getValue }) => {
+                const amount = parseInt(getValue())
+
+                return <div className="text-right font-medium">{formatRupiah(amount)}</div>
+            },
+        },
+        {
+            id: "next_action",
+            header: "Aksi Selanjutnya",
             cell: ({ row }) =>
             (
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                            <span className="sr-only">Open menu</span>
-                            <LuEllipsis />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        {['waiting_payment', 'waiting_confirm', 'preparing', 'ready'].includes(row.original.order_status) ? (
-                            <DropdownMenuItem>
-                                <NextActionButton order={row.original} className="w-full text-left" />
-                            </DropdownMenuItem>
-                        ) : <></>}
-                        <DropdownMenuItem onClick={() => showModal(row.original)}>Lihat Detail</DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                <NextActionButton order={row.original} className="text-xs px-4 py-3 rounded-lg border bg-slate-50 hover:bg-slate-100 transition-colors" />
+            ),
+        },
+        {
+            id: "details",
+            header: "Detail",
+            cell: ({ row }) =>
+            (
+                <Button variant="ghost" onClick={() => showModal(row.original)}><LuEye/></Button>
             ),
         },
     ];
@@ -172,6 +177,7 @@ export default function OrderTable({ data, setCurrentProduct, setDialogOpen }) {
             },
             preserveScroll: true,
             preserveState: true,
+            only: ['orders']
         });
     }, [timeRange]);
 

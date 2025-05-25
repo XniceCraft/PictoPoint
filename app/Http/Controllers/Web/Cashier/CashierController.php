@@ -14,23 +14,26 @@ class CashierController extends Controller
 {
     public function index()
     {
-        $result = Order::selectRaw("
+        $result = Order::whereToday('created_at')
+            ->selectRaw("
+                COUNT(CASE WHEN order_status = 'waiting_payment' THEN 1 END) AS waiting_payment,
                 COUNT(CASE WHEN order_status = 'waiting_confirmation' THEN 1 END) AS waiting_confirmation,
                 COUNT(CASE WHEN order_status = 'preparing' THEN 1 END) AS preparing,
                 COUNT(CASE WHEN order_status = 'ready' THEN 1 END) AS ready,
                 COUNT(CASE WHEN order_status = 'completed' THEN 1 END) AS completed,
-                COUNT(CASE WHEN DATE(created_at) = ? THEN 1 END) AS order_count_today,
-                SUM(CASE WHEN DATE(created_at) = ? AND payment_status = 'paid' THEN total_price ELSE 0 END) AS transaction_sum_today
-            ", [Carbon::today()->toDateString(), Carbon::today()->toDateString()])
+                COUNT(*) AS order_count_today,
+                SUM(CASE WHEN payment_status = 'paid' THEN total ELSE 0 END) AS transaction_sum_today
+            ")
             ->first();
         $today = [
             'transaction_sum' => $result->transaction_sum_today,
-            'transaction_count' => Transaction::whereDate('created_at', Carbon::today())->count(),
+            'transaction_count' => Transaction::whereToday('created_at')->count(),
             'order_count' => $result->order_count_today
         ];
         return Inertia::render('Cashier/Home', [
             'today' => $today,
             'order_count' => [
+                'waiting_payment' => $result->waiting_payment,
                 'waiting_confirmation' => $result->waiting_confirmation,
                 'preparing' => $result->preparing,
                 'ready' => $result->ready,
@@ -39,7 +42,8 @@ class CashierController extends Controller
         ]);
     }
 
-    public function product() {
+    public function product()
+    {
         $products = Product::with('categories')->get();
         return Inertia::render('Cashier/Product', compact('products'));
     }
@@ -48,8 +52,8 @@ class CashierController extends Controller
     {
         $query = Transaction::query();
         $query->with(['order', 'cashier']);
-        $order_doesnt_payed = Order::whereDoesntHave('transaction')->count();
-        $today_transaction_count = Transaction::whereDate('created_at', Carbon::today())->count();
+        $order_doesnt_payed = Order::whereDoesntHave('transaction');
+        $today_transaction_count = Transaction::whereDate('created_at', Carbon::today());
 
         match ($request->input('time_range')) {
             '7' => $query->where('paid_at', '>=', Carbon::now()->subWeek()),
@@ -61,7 +65,10 @@ class CashierController extends Controller
 
         return Inertia::render('Cashier/Transaction', [
             'transactions' => $transactions,
-            'data' => compact('order_doesnt_payed', 'today_transaction_count')
+            'data' => fn() => [
+                'order_doesnt_payed' => $order_doesnt_payed->count(),
+                'today_transaction_count' => $today_transaction_count->count()
+            ]
         ]);
     }
 }

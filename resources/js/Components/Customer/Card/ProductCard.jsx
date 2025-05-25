@@ -2,22 +2,31 @@ import { FaPlus, FaMinus, FaShoppingCart } from "react-icons/fa";
 import { useState, useEffect } from "react";
 import Modal from "react-modal";
 import Swal from "sweetalert2";
+import AddToCartButton from "./AddToCartButton";
+import formatRupiah from "@/Utils/formatRupiah";
+import { Button } from "@/Components/ui/button";
+import toast from "react-hot-toast";
 
 Modal.setAppElement("#app");
 
-const ProductCard = ({ product, addQty }) => {
+const ProductCard = ({ product, cartItems, addQty }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [quantity, setQuantity] = useState(0);
     const [remainStock, setRemainStock] = useState(product.stock);
     const [totalPrice, setTotalPrice] = useState(0);
+    const [cartQuantity, setCartQuantity] = useState(cartItems[product.id]?.quantity || 0);
 
     useEffect(() => {
-        setRemainStock(product.stock - quantity);
+        setCartQuantity(cartItems[product.id]?.quantity || 0);
+    }, [cartItems]);
+
+    useEffect(() => {
+        setRemainStock(product.stock - cartQuantity - quantity);
         setTotalPrice(product.price * quantity);
-    }, [quantity]);
+    }, [quantity, cartQuantity]);
 
     const handleAddToCart = () => {
-        if (quantity === 0 || quantity > product.stock) return;
+        if (quantity === 0 || remainStock < 0) return;
 
         setIsModalOpen(false);
         addQty(product, quantity);
@@ -38,9 +47,11 @@ const ProductCard = ({ product, addQty }) => {
     };
 
     const incrementLocal = () => {
-        if (quantity < product.stock) {
+        if (remainStock > 0) {
             setQuantity((lastQty) => lastQty + 1);
+            return;
         }
+        toast.error("Pesanan melebihi stock")
     };
 
     const decrementLocal = () => {
@@ -52,25 +63,21 @@ const ProductCard = ({ product, addQty }) => {
 
     return (
         <>
-            {/* Product Card */}
             <div
                 onClick={() => setIsModalOpen(true)}
-                className="bg-gray-50 shadow-md rounded-xl max-w-72 relative cursor-pointer"
+                className="bg-gray-50 shadow-md rounded-xl max-w-72 relative cursor-pointer overflow-hidden"
             >
                 <img
                     src={`/storage/${product.image}`}
                     alt={product.name}
                     className="size-72 border object-cover rounded"
                 />
-                <div className="flex flex-wrap items-start justify-center text-start h-40">
-
-                    <div className="w-full px-6">
-                        <div className="mt-8 w-fit">
-                            <h1 className="font-bold text-xl">{product.name}</h1>
-                            <p className="text-lg font-normal text-gray-600">
-                                Rp {product.price.toLocaleString()}
-                            </p>
-                        </div>
+                <div className="flex h-40">
+                    <div className="w-full px-6 py-8">
+                        <h1 className="font-bold text-xl">{product.name}</h1>
+                        <p className="text-lg font-normal text-gray-600">
+                            {formatRupiah(product.price)}
+                        </p>
                     </div>
                 </div>
 
@@ -79,7 +86,6 @@ const ProductCard = ({ product, addQty }) => {
                 </div>
             </div>
 
-            {/* Modal */}
             <Modal
                 isOpen={isModalOpen}
                 onRequestClose={() => setIsModalOpen(false)}
@@ -88,71 +94,37 @@ const ProductCard = ({ product, addQty }) => {
                 overlayClassName="fixed inset-0 bg-black/50 flex justify-center items-center z-50"
             >
                 <div>
-                    <div className="flex justify-center items-center mb-4">
-                        <div>
-                            <div className="flex items-center justify-center">
-                                <img
-                                    src={`/storage/${product.image}`}
-                                    alt={product.name}
-                                    className="w-52 object-cover rounded mb-4"
-                                />
-                            </div>
+                    <div className="space-y-4">
+                        <section>
+                            <img
+                                src={`/storage/${product.image}`}
+                                alt={product.name}
+                                className="w-52 object-cover rounded mb-4 mx-auto"
+                            />
                             <div>
                                 <h1 className="font-bold text-3xl">{product.name}</h1>
                                 <p className="mt-4 text-sm text-gray-600">
                                     {product.description || "Tidak ada deskripsi produk."}
                                 </p>
-
-                                <div className="flex justify-between items-center mt-3">
-                                    <p className="text-lg font-bold text-white bg-teal-600 py-2 px-4 w-fit rounded-sm">
-                                        Rp {totalPrice.toLocaleString()}
-                                    </p>
-                                    <p className={`font-medium text-lg ${remainStock === 0 ? 'text-red-600' : 'text-black'}`}>
-                                        {remainStock === 0 ? "Stok Habis" : `Stok Tersisa: ${remainStock}`}
-                                    </p>
-                                </div>
                             </div>
+                        </section>
 
-                            <div className="flex w-full items-center justify-between mt-6">
-                                <button
-                                    className="border border-black px-10 py-4"
-                                    onClick={() => decrementLocal()}
-                                >
-                                    <FaMinus />
-                                </button>
-                                <span className="border border-black px-28 py-2 text-2xl">
-                                    {quantity}
-                                </span>
-                                <button
-                                    className="border border-black px-10 py-4"
-                                    onClick={() => incrementLocal()}
-                                >
-                                    <FaPlus />
-                                </button>
-                            </div>
-
-                            <div>
-                                <button
-                                    onClick={handleAddToCart}
-                                    disabled={product.stock === 0 || (quantity === 0 && remainStock === 0)}
-                                    className={`w-full border mt-8 ${product.stock === 0 || (quantity === 0 && remainStock === 0)
-                                        ? "bg-gray-300 cursor-not-allowed"
-                                        : "bg-teal-400 hover:bg-teal-500"
-                                        } text-white font-semibold py-3 flex items-center justify-center gap-3`}
-                                >
-                                    <FaShoppingCart />
-                                    {product.stock === 0 || (quantity === 0 && remainStock === 0)
-                                        ? "Stok Habis"
-                                        : `Tambah ke Keranjang (Rp ${totalPrice.toLocaleString()})`}
-                                </button>
-                                <button
-                                    onClick={cancelAddToCart}
-                                    className="w-full border border-gray-800 hover:bg-gray-300 text-black font-semibold py-3 mt-4"
-                                >
-                                    Batal
-                                </button>
-                            </div>
+                        <div className="flex justify-between items-center">
+                            <p className="text-lg font-bold text-white bg-teal-600 py-2 px-4 w-fit rounded-sm">{formatRupiah(totalPrice)}
+                            </p>
+                            <p className={`font-medium text-lg ${remainStock === 0 ? 'text-red-600' : 'text-black'}`}>
+                                {remainStock === 0 ? "Stok Habis" : `Stok Tersisa: ${remainStock}`}
+                            </p>
                         </div>
+
+                        <div className="flex w-full items-stretch">
+                            <Button className="rounded-r-none h-auto" variant="outline" onClick={() => decrementLocal()}><FaMinus /></Button>
+                            <div className="w-full text-2xl inline-flex items-center justify-center border border-input bg-background py-2">{quantity}</div>
+                            <Button className="rounded-l-none h-auto" variant="outline" onClick={() => incrementLocal()}><FaPlus /></Button>
+                        </div>
+
+                        <AddToCartButton handleAddToCart={handleAddToCart} quantity={quantity} remainStock={remainStock} productStock={product.stock} />
+                        <Button variant="outline" onClick={cancelAddToCart} className="w-full">Batal</Button>
                     </div>
                 </div>
             </Modal>

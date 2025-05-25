@@ -16,6 +16,7 @@ use App\Exceptions\PrinterServiceException;
 use App\Exceptions\ProductNotFoundException;
 use App\Http\Requests\PayOrderRequest;
 use App\Models\CashierPrinter;
+use App\Models\UserActivity;
 use App\Services\CashierPrinterService;
 use App\Services\OrderService;
 
@@ -25,6 +26,7 @@ class OrderController extends Controller
     {
         $query = Order::query();
         $query->with('items.product');
+        $query->orderBy('created_at', 'DESC');
 
         match ($request->input('time_range')) {
             '7' => $query->where('created_at', '>=', Carbon::now()->subWeek()),
@@ -34,21 +36,27 @@ class OrderController extends Controller
 
         $orders = $query->get();
 
-        $order_counts = Order::selectRaw("
+        $order_count = Order::whereToday('created_at')->selectRaw("
+                COUNT(CASE WHEN order_status = 'waiting_payment' THEN 1 END) AS waiting_payment,
                 COUNT(CASE WHEN order_status = 'waiting_confirmation' THEN 1 END) AS waiting_confirmation,
                 COUNT(CASE WHEN order_status = 'preparing' THEN 1 END) AS preparing,
                 COUNT(CASE WHEN order_status = 'ready' THEN 1 END) AS ready,
                 COUNT(CASE WHEN order_status = 'completed' THEN 1 END) AS completed
-            ")
-            ->first();
+            ");
 
-        return Inertia::render('Cashier/Order/Index', compact('orders', 'order_counts'));
+        return Inertia::render('Cashier/Order/Index', [
+            'orders' => $orders,
+            'order_count' => fn() => $order_count->first()
+        ]);
     }
 
     public function store(StoreOrderRequest $request)
     {
         try {
             $order = OrderService::create($request->validated());
+
+            UserActivity::info($request->user(), "Membuat pesanan baru No. #{$order->id}");
+
             return to_route('cashier.order.checkout', $order->order_code);
         } catch (InsufficientStockException | ProductNotFoundException $exc) {
             return back()->withErrors(['error' => $exc->getMessage()]);
@@ -75,6 +83,7 @@ class OrderController extends Controller
     {
         try {
             $order = OrderService::edit($order, $request->validated());
+            UserActivity::info($request->user(), "Mengubah pesanan No. #{$order->id}");
             return to_route('cashier.order.checkout', $order->order_code);
         } catch (InsufficientStockException | ProductNotFoundException | AlreadyPaidException $exc) {
             return back()->withErrors(['error' => $exc->getMessage()]);
@@ -85,15 +94,16 @@ class OrderController extends Controller
     {
         if (OrderService::is_expired($order))
             return back()->withErrors(['message' => 'Order telah expired']);
-        $order->load(['items' => function ($item) {
-            $item->with('product');
-        }]);
+
+        $order->load(['items.product']);
         return Inertia::render('Cashier/Order/Checkout', compact('order'));
     }
 
-    public function destroy(Order $order)
+    public function destroy(Request $request, Order $order)
     {
         try {
+            UserActivity::info($request->user(), "Menghapus pesanan No. #{$order->id}");
+
             $order->delete();
 
             return to_route('cashier.order.index')->with('success', 'Order berhasil dihapus');
@@ -106,12 +116,15 @@ class OrderController extends Controller
     {
         $fields = $request->validated();
         try {
-            $printer_id = CashierPrinter::where('user_id', $request->user()->id)->first();
+            $printer_id = CashierPrinter::where('cashier_id', $request->user()->id)->first();
             if (!$printer_id)
                 return back()->withErrors(['printer' => 'Printer untuk kasir tidak ditemukan']);
 
             CashierPrinterService::receipt($order, $printer_id);
             OrderService::payCash($request, $order, $fields);
+
+            UserActivity::info($request->user(), "Melakukan pembayaran pesanan No. #{$order->id}");
+
             return to_route('cashier.order.index')->with('success', 'Order berhasil dibuat');
         } catch (OrderExpiredException | AlreadyPaidException | PrinterServiceException | InsufficientStockException | InsufficientStockException $exc) {
             return back()->withErrors(['printer' => $exc->getMessage()]);
@@ -120,6 +133,9 @@ class OrderController extends Controller
 
     public function next_step(Request $request, Order $order)
     {
+        if (in_array($order->order_status, ['completed', 'expired']))
+            return back()->withErrors(['message' => 'Pesanan sudah expired atau selesai']);
+
         if (is_null($order->transaction->cashier))
             $order->transaction->update(['cashier_id' => $request->user()->id]);
 

@@ -10,12 +10,14 @@ use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Log;
 
-class OrderPaid implements ShouldBroadcast
+class OrderExpiredUpdate implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+    /**
+     * Create a new event instance.
+     */
     public Order $order;
 
     /**
@@ -24,7 +26,6 @@ class OrderPaid implements ShouldBroadcast
     public function __construct(Order $order)
     {
         $this->order = $order;
-        Log::info('order.' . $this->order->id);
     }
 
     public function broadcastOn(): Channel
@@ -34,6 +35,6 @@ class OrderPaid implements ShouldBroadcast
 
     public function broadcastAs(): string
     {
-        return 'order.paid';
+        return 'order.expired.update';
     }
 }

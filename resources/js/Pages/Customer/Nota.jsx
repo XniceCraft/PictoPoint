@@ -35,7 +35,7 @@ const Nota = ({ order }) => {
 
                 <div className="flex justify-between text-lg font-bold mb-6">
                     <span>Total</span>
-                    <span>Rp {order?.total_price.toLocaleString()}</span>
+                    <span>Rp {order?.total.toLocaleString()}</span>
                 </div>
 
                 <div className="text-center print:hidden">

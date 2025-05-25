@@ -11,7 +11,8 @@ class Order extends Model
 {
     protected $fillable = [
         'order_code',
-        'total_price',
+        'subtotal',
+        'total',
         'order_status',
         'payment_status',
         'notes',
@@ -33,15 +34,6 @@ class Order extends Model
         $code = 'ORD-' . $current->format('Ymd') . str_pad($number, 3, '0', STR_PAD_LEFT) . '-' . Str::upper(Str::random(6));
 
         return $code;
-    }
-
-    public function updateTotalPrice()
-    {
-        $total = $this->items()->get()->sum(function ($item) {
-            return $item->price * $item->quantity;
-        });
-
-        $this->update(['total_price' => $total]);
     }
 
     public function items(): HasMany

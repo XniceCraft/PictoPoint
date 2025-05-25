@@ -13,7 +13,9 @@
         "laravel/reverb": "^1.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.9",
+        "malzariey/filament-daterangepicker-filter": "^3.4",
         "midtrans/midtrans-php": "^2.6",
+        "pxlrbt/filament-excel": "^2.4",
         "rawilk/filament-password-input": "^2.0",
         "spatie/laravel-sluggable": "^3.7",
         "tightenco/ziggy": "^2.5"

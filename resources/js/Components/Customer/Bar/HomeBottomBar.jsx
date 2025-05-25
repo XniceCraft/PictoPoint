@@ -1,5 +1,7 @@
 import { FaShoppingCart } from "react-icons/fa";
+import { Button } from "@/Components/ui/button";
 import CartDrawer from "../Cart/CartDrawer";
+import formatRupiah from "@/Utils/formatRupiah";
 
 const HomeBottomBar = ({ productMap, increaseQty, decreaseQty, deleteFromCart, totalPrice, cartItems, setCartItems }) => {
     const handleResetCart = () => {
@@ -15,7 +17,7 @@ const HomeBottomBar = ({ productMap, increaseQty, decreaseQty, deleteFromCart, t
                             <FaShoppingCart size={24} />
                         </p>
                         <h1 className="text-3xl font-bold">
-                            Rp {totalPrice.toLocaleString()}
+                            {formatRupiah(totalPrice)}
                         </h1>
                     </div>
                     <CartDrawer
@@ -28,9 +30,7 @@ const HomeBottomBar = ({ productMap, increaseQty, decreaseQty, deleteFromCart, t
                     />
                 </div>
 
-                <div className="text-xl py-4 font-semibold rounded-md px-14 bg-gray-100 border border-gray-500 text-gray-500 text-center hover:bg-gray-400 hover:text-white">
-                    <button onClick={handleResetCart}>Mulai dari awal</button>
-                </div>
+                <Button variant="outline" className="py-4 text-xl h-auto" onClick={handleResetCart}>Mulai dari awal</Button>
             </div>
         </div>
     );

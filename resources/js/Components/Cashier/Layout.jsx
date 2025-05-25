@@ -1,4 +1,5 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { usePage } from "@inertiajs/react";
 import AppSidebar from "@/Components/Cashier/Sidebar/AppSidebar";
  
 export default function Layout({ children, currentRoute = "" }) {

@@ -39,6 +39,10 @@ const Home = () => {
         setSearch(e.target.value);
     };
 
+    const clearSearch = () => {
+        setSearch('');
+    }
+
     const changeCategory = (category) => {
         setSelectedCategory(category);
     }
@@ -91,6 +95,11 @@ const Home = () => {
         setCartItems(prevCart => {
             const newCart = { ...prevCart };
             if (!newCart[product.id]) {
+                if (product.stock - qty < 0) {
+                    toast.error("Pesanan melebihi stock")
+                    return newCart;
+                }
+    
                 newCart[product.id] = {
                     id: product.id,
                     quantity: qty
@@ -132,7 +141,7 @@ const Home = () => {
                                 </p>
                             </div>
                             <div>
-                                <SearchBar value={search} onChange={onChangeSearch} />
+                                <SearchBar value={search} onChange={onChangeSearch} clearSearch={clearSearch} />
                             </div>
                         </section>
 
@@ -141,10 +150,9 @@ const Home = () => {
                                 {currentProduct?.map((product) => (
                                     <ProductCard
                                         key={product.id}
+                                        cartItems={cartItems}
                                         product={product}
                                         addQty={addQty}
-                                        decreaseQty={decreaseQty}
-                                        deleteFromCart={deleteFromCart}
                                     />
                                 ))}
                             </div>

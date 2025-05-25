@@ -20,8 +20,8 @@ export default function OrderDetail({ order = null, dialogOpen, setDialogOpen })
                 </DialogHeader>
                 <section>
                     <div className="mb-5">
-                        <h3 className="text-gray-700 uppercase text-xs font-semibold">Total Harga</h3>
-                        <p className="text-black">{formatRupiah(order.total_price)}</p>
+                        <h3 className="text-gray-700 uppercase text-xs font-semibold">Total</h3>
+                        <p className="text-black">{formatRupiah(order.total)}</p>
                     </div>
                     <div className="mb-5">
                         <h3 className="text-gray-700 uppercase text-xs font-semibold">Status Pesanan</h3>

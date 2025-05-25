@@ -6,32 +6,33 @@ import { Head, router, usePage } from "@inertiajs/react";
 import { route } from "ziggy-js";
 import toast from "react-hot-toast";
 import dayjs from "dayjs";
+import duration from "dayjs/plugin/duration";
 import Modal from "react-modal";
 import Swal from 'sweetalert2';
 import axios from "axios";
+import formatRupiah from "@/Utils/formatRupiah";
+import { Separator } from "@/Components/ui/separator";
 
+dayjs.extend(duration);
 Modal.setAppElement("#app");
 
 const Checkout = () => {
     const { order, errors } = usePage().props;
+    const [isQrisModalOpen, setIsQrisModalOpen] = useState(false);
+    const [isCashModalOpen, setIsCashModalOpen] = useState(false);
+    const [qrisData, setQrisData] = useState({
+        qr_url: null,
+        expiry_time: null,
+        expiredTimeStr: ""
+    });
+    const [remainingTime, setRemainingTime] = useState("");
+    const [expiredTime, setExpiredTime] = useState(order.expired_at);
 
     useEffect(() => {
         if (Object.keys(errors).length !== 0) {
             toast.error(Object.values(errors)[0]);
         }
     }, [errors]);
-
-    const [isQrisModalOpen, setIsQrisModalOpen] = useState(false);
-    const [isCashModalOpen, setIsCashModalOpen] = useState(false);
-    const [qrisURL, setQrisURL] = useState(null);
-
-    const subtotal = order?.items?.reduce(
-        (total, item) => total + item.price * item.quantity,
-        0
-    );
-    const tax = Math.round(subtotal * 0.1);
-    const developerFee = 1000;
-    const total = subtotal + tax + developerFee;
 
     const payCash = () => {
         setIsCashModalOpen(true);
@@ -69,39 +70,95 @@ const Checkout = () => {
     const payEwallet = async () => {
         setIsQrisModalOpen(true);
 
-        if (qrisURL) return;
-
         try {
             const resp = await axios.post(route('payment.qris', order.order_code));
-            setQrisURL(resp.data.qr_url);
+            setQrisData((data) => ({
+                ...data,
+                qr_url: resp.data.qr_url,
+                expiry_time: resp.data.expiry_time,
+            }));
         } catch (err) {
-            console.log(err);
-            toast.error(err.response?.data?.error || 'Gagal memproses pembayaran.');
+            console.error(err);
+            toast.error(err.response?.data?.error || 'Gagal memproses pembayaran. Hubungi kasir segera');
         }
     };
 
     useEffect(() => {
-        console.log(`order.${order.order_id}`)
-        window.Echo.channel(`order.${order.order_id}`)
-            .listen('.order.paid', (e) => {
-                console.log("Order paid!", e);
-                Swal.fire({
-                    icon: "success",
-                    title: "Berhasil!",
-                    text: "Berhasil dibayar",
-                    timer: 2000,
-                    showConfirmButton: false,
-                });
-                setIsQrisModalOpen(false);
-                setTimeout(() => {
-                    router.get(route('customer.index'));
-                }, 2000);
+        window.Echo.channel(`order.${order.id}`)
+            .listen('.order.transaction.event', (e) => {
+                if (e.message === "paid") {
+                    Swal.fire({
+                        icon: "success",
+                        title: "Berhasil!",
+                        text: "Berhasil dibayar",
+                        timer: 2000,
+                        showConfirmButton: false,
+                    });
+                    setIsQrisModalOpen(false);
+                    setTimeout(() => {
+                        router.get(route('customer.index'));
+                    }, 2000);
+                }
+                else if (e.message === "deny") {
+                    toast.error('Transaksi kamu ditolak oleh penyedia layanan atau transaksi fraud.');
+                }
+                else if (e.message === "failure") {
+                    toast.error('Terjadi kesalahan pembayaran. Segera melapor ke kasir!');
+                }
+            })
+            .listen('.order.expired.update', (e) => {
+                setExpiredTime(e.order.expired_at);
             });
+        return () => {
+            window.Echo.leave(`order.${order.id}`);
+        };
+    }, [qrisData.qr_url]);
 
-        // return () => {
-        //     window.Echo.leave(`order.${order.order_id}`);
-        // };
-    }, [qrisURL]);
+    useEffect(() => {
+        const interval = setInterval(() => {
+            const now = dayjs();
+            const expiration = dayjs(qrisData.expiry_time);
+            const diff = expiration.diff(now);
+
+            if (diff <= 0) {
+                setQrisData((data) => ({
+                    ...data,
+                    expiredTimeStr: "Waktu habis"
+                }));
+                clearInterval(interval);
+                return;
+            }
+            const dur = dayjs.duration(diff);
+            const formatted = `${dur.minutes().toString().padStart(2, "0")}:${dur.seconds().toString().padStart(2, "0")}`;
+            setQrisData((data) => ({
+                ...data,
+                expiredTimeStr: formatted
+            }));
+        }, 1000);
+
+        return () => {
+            clearInterval(interval);
+        };
+    }, [qrisData.expiry_time]);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            const now = dayjs();
+            const expiration = dayjs(expiredTime);
+            const diff = expiration.diff(now);
+
+            if (diff <= 0) {
+                setRemainingTime("Waktu habis");
+                clearInterval(interval);
+                return;
+            }
+            const dur = dayjs.duration(diff);
+            const formatted = `${dur.minutes().toString().padStart(2, "0")}:${dur.seconds().toString().padStart(2, "0")}`;
+            setRemainingTime(formatted);
+        }, 1000);
+
+        return () => clearInterval(interval);
+    }, [expiredTime]);
 
     return (
         <>
@@ -109,62 +166,56 @@ const Checkout = () => {
                 <title>Checkout - PictoPoint</title>
             </Head>
             <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
-                <Head title="Checkout" />
                 <div className="p-8 max-w-xl w-full bg-white rounded-2xl shadow-lg">
-                    <h1 className="text-3xl font-bold text-center text-teal-600 mb-6">
-                        Pictografest 7
-                    </h1>
+                    <img src="/assets/img/Picto 7.png" className="size-36 mx-auto object-contain"></img>
 
                     <div className="text-sm text-gray-700 mb-4">
-                        <p>Waktu: {dayjs().format("DD/MM/YYYY HH:mm")}</p>
+                        <p className="text-red-600 font-semibold">
+                            Sisa Waktu Bayar: {remainingTime}
+                        </p>
+                        <p>Waktu Pemasanan: {dayjs(order.created_at).format("DD/MM/YYYY HH:mm")}</p>
                         <p>
                             No. Pesanan:
                             <span className="font-bold">
-                                #{order?.order_id}
+                                {` #${order?.id}`}
                             </span>
                         </p>
                     </div>
-
-                    <div className="border-y py-4 mb-4">
+                    <Separator />
+                    <div className="my-4">
                         <h2 className="text-lg font-semibold text-gray-800 mb-3">
                             Detail Pesanan
                         </h2>
-                        <div className="space-y-2">
+                        <ul className="space-y-2">
                             {order?.items.map((item, i) => (
-                                <div
+                                <li
                                     key={i}
                                     className="flex justify-between text-sm"
                                 >
-                                    <div>
-                                        <div className="font-medium">
-                                            {item.name} x{item.quantity}
-                                        </div>
+                                    <div className="font-medium">
+                                        {item.product.name} x{item.quantity}
                                     </div>
                                     <div className="text-right">
-                                        Rp
-                                        {(item.price * item.quantity).toLocaleString()}
+                                        {formatRupiah(item.product.price * item.quantity)}
                                     </div>
-                                </div>
+                                </li>
                             ))}
-                        </div>
+                        </ul>
                     </div>
-
-                    <div className="text-sm space-y-1 mb-6">
+                    <Separator />
+                    <div className="text-sm space-y-1 my-4">
                         <div className="flex justify-between">
                             <span>Subtotal</span>
-                            <span>Rp {Number(subtotal || 0).toLocaleString()}</span>
+                            <span>{formatRupiah(order.subtotal)}</span>
                         </div>
                         <div className="flex justify-between">
-                            <span>Pajak (10%)</span>
-                            <span>Rp {Number(tax || 0).toLocaleString()}</span>
+                            <span>Biaya Penanganan</span>
+                            <span>{formatRupiah(order.total - order.subtotal)}</span>
                         </div>
-                        <div className="flex justify-between">
-                            <span>Biaya Developer</span>
-                            <span>Rp {Number(developerFee || 0).toLocaleString()}</span>
-                        </div>
-                        <div className="border-t mt-2 pt-2 flex justify-between text-base font-bold text-gray-800">
+                        <Separator />
+                        <div className="mt-2 flex justify-between text-base font-bold text-gray-800">
                             <span>Total Bayar</span>
-                            <span>Rp {Number(total || 0).toLocaleString()}</span>
+                            <span>{formatRupiah(order.total)}</span>
                         </div>
                     </div>
 
@@ -212,15 +263,21 @@ const Checkout = () => {
                             Scan QRIS untuk membayar
                         </h2>
                         {
-                            qrisURL ?
-                                (<img
-                                    src={qrisURL}
-                                    alt="QRIS Code"
-                                    className="size-80 mx-auto"
-                                />)
+                            qrisData.qr_url ?
+                                <>
+                                    <img
+                                        src={qrisData.qr_url}
+                                        alt="QRIS Code"
+                                        className="size-80 mx-auto"
+                                    />
+                                    <p className="text-sm text-red-600 font-semibold mt-4">
+                                        {`Waktu tersisa: ${qrisData.expiredTimeStr}`}
+                                    </p>
+                                </>
                                 :
                                 (<Skeleton className="w-full h-24 py-6" />)
                         }
+
                         <p className="text-sm text-red-600 font-semibold mt-4">
                             *Harap jangan tinggalkan layar sebelum membayar
                         </p>

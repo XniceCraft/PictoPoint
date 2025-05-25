@@ -16,18 +16,6 @@ class OrderItem extends Model
 
     protected $hidden = ['order_id'];
 
-    protected static function booted()
-    {
-        static::saved(function ($item) {
-            $item->order->updateTotalPrice();
-        });
-
-        static::deleted(function ($item) {
-            $item->order->updateTotalPrice();
-        });
-    }
-
-
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class, 'order_id');

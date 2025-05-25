@@ -75,8 +75,11 @@ class OrderResource extends Resource
                             default => $state
                         };
                     }),
-                Infolists\Components\TextEntry::make('total_price')
-                    ->label("Total Harga")
+                Infolists\Components\TextEntry::make('subtotal')
+                    ->label("Subtotal")
+                    ->money('IDR'),
+                Infolists\Components\TextEntry::make('total')
+                    ->label("Total")
                     ->money('IDR'),
                 Infolists\Components\TextEntry::make('created_at')
                     ->label("Waktu Pembuatan"),
@@ -130,8 +133,12 @@ class OrderResource extends Resource
                             default => $state
                         };
                     }),
-                Tables\Columns\TextColumn::make('total_price')
-                    ->label("Total Harga")
+                Tables\Columns\TextColumn::make('subtotal')
+                    ->label("Subtotal")
+                    ->money('IDR')
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('total')
+                    ->label("Total")
                     ->money('IDR')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')

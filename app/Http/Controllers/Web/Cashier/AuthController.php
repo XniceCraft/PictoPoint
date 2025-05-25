@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Cashier;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\UserActivity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -29,11 +30,15 @@ class AuthController extends Controller
         if (!Auth::attempt($fields, $request->has('remember')))
             return back()->withErrors(['username' => 'Kata sandi yang anda masukkan salah']);
 
+        UserActivity::info($user, "Login");
+
         return to_route('cashier.index');
     }
 
     public function logout(Request $request)
     {
+        UserActivity::info($request->user(), "Logout");
+
         Auth::logout();
 
         $request->session()->invalidate();

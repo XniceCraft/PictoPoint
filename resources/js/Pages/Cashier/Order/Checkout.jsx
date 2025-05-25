@@ -1,10 +1,11 @@
 import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 import { route } from 'ziggy-js';
 import toast from "react-hot-toast";
 import CurrencyInput from 'react-currency-input-field';
 import formatRupiah from "@/Utils/formatRupiah";
 import Layout from "@/Components/Cashier/Layout";
+import { Separator } from "@/Components/ui/separator";
 
 export default function Checkout() {
     const { order, errors } = usePage().props;
@@ -12,14 +13,16 @@ export default function Checkout() {
         method: "cash",
         paid_amount: 0
     });
-    const change = useMemo(() => {
+    const [change, setChange] = useState(0);
+    
+    useEffect(() => {
         const paid = parseInt(data.paid_amount) || 0;
-        return paid < order.total_price ? 0 : paid - order.total_price;
-    }, [data]);
+        setChange(paid < order.total ? 0 : paid - order.total);
+    }, [data.paid_amount]);
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        if (data.paid_amount < order.total_price) {
+        if (data.paid_amount < order.total) {
             toast.error('Uang tidak mencukupi');
             return;
         }
@@ -30,8 +33,11 @@ export default function Checkout() {
         router.delete(route('cashier.order.destroy', order.order_code));
     }
 
-    if (errors?.printer)
-        toast.error(errors.printer);
+    useEffect(() => {
+        if (Object.keys(errors).length !== 0) {
+            toast.error(Object.values(errors)[0]);
+        }
+    }, [errors]);
 
     return (
         <Layout currentRoute="cashier.order.index">
@@ -53,10 +59,34 @@ export default function Checkout() {
                     ))}
                 </div>
                 <div className="w-[18rem] bg-white border rounded-lg p-6">
-                    <h1 className="uppercase text-gray-700 font-semibold text-xs">No Pesanan</h1>
+                    <div className="space-y-4">
+                         <div className="flex justify-between items-center text-xs text-gray-600">
+                            <h5>No Pesanan</h5>
+                            <p>#{order.id}</p>
+                        </div>
+                        <div className="flex justify-between items-center text-xs text-gray-600">
+                            <h5>Subtotal</h5>
+                            <p>{formatRupiah(order.subtotal)}</p>
+                        </div>
+                        <div className="flex justify-between items-center text-xs text-gray-600">
+                            <h5>Biaya Penanganan</h5>
+                            <p>{formatRupiah(order.total - order.subtotal)}</p>
+                        </div>
+                        <Separator />
+                        <div className="flex justify-between items-center text-xs text-gray-900 font-medium">
+                            <h5>Total</h5>
+                            <p>{formatRupiah(order.total)}</p>
+                        </div>
+                        <div className="flex justify-between items-center text-xs text-gray-900 font-medium">
+                            <h5>Kembalian</h5>
+                            <p>{formatRupiah(change)}</p>
+                        </div>
+                        <button className="block transition-colors w-full bg-teal-600 hover:bg-teal-700 rounded-lg text-white px-4 py-3 text-sm font-medium" onClick={() => sendCheckout()}>Bayar</button>
+                    </div>
+                    {/* <h1 className="uppercase text-gray-700 font-semibold text-xs"></h1>
                     <p className="mb-5">{order.id}</p>
                     <h1 className="uppercase text-gray-700 font-semibold text-xs">Total</h1>
-                    <p className="mb-5">{formatRupiah(order.total_price)}</p>
+                    <p className="mb-5">{formatRupiah(order.total)}</p>
                     <h1 className="uppercase text-gray-700 font-semibold text-xs">Kembalian</h1>
                     <p className="mb-5">{formatRupiah(change)}</p>
                     <form onSubmit={handleSubmit}>
@@ -78,7 +108,7 @@ export default function Checkout() {
                         <button className="block w-full transition-colors text-white bg-teal-600 hover:bg-teal-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 focus:outline-none">Bayar</button>
                         <Link href={route('cashier.order.edit', order.order_code)} as="button" className="block w-full transition-colors text-gray-900 bg-slate-50 hover:bg-teal-700 hover:text-white focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 focus:outline-none">Edit Pesanan</Link>
                         <button type="button" className="block w-full transition-colors text-gray-900 bg-slate-50 hover:bg-red-600 hover:text-white focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 focus:outline-none" onClick={deleteData}>Batalkan Pesanan</button>
-                    </form>
+                    </form> */}
                 </div>
             </section>
         </Layout>

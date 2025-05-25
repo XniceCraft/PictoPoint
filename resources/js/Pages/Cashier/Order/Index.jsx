@@ -7,7 +7,8 @@ import {
 } from "@/components/ui/accordion";
 import { Head, Link, usePage } from "@inertiajs/react";
 import { route } from "ziggy-js";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import OrderCardInfo from "@/Components/Cashier/Order/OrderCardInfo";
 import Swal from "sweetalert2";
 import Layout from "@/Components/Cashier/Layout";
 import OrderTable from "@/Components/Cashier/Order/OrderTable";
@@ -16,19 +17,24 @@ import toast from "react-hot-toast";
 
 
 export default function Index() {
-    const { orders, order_counts, success, errors } = usePage().props;
+    const { orders, order_count, success, errors } = usePage().props;
     const [dialogOpen, setDialogOpen] = useState(false);
     const [currentProduct, setCurrentProduct] = useState({});
 
-    if (success)
-        Swal.fire({
-            title: "Transaksi",
-            text: success,
-            icon: "success"
-        });
+    useEffect(() => {
+        if (success)
+            Swal.fire({
+                title: "Transaksi",
+                text: success,
+                icon: "success"
+            });
+    }, [success]);
 
-    if (Object.values(errors).length !== 0)
-        toast.error(Object.values(errors)[0])
+    useEffect(() => {
+        if (Object.keys(errors).length !== 0) {
+            toast.error(Object.values(errors)[0]);
+        }
+    }, [errors]);
 
     return (
         <Layout currentRoute="cashier.order.index">
@@ -44,51 +50,23 @@ export default function Index() {
                             <div className="container-fluid p-0 overflow-hidden">
                                 <div className="g-3 row row-cols-1 md:row-cols-2 lg:row-cols-4">
                                     <div className="col">
-                                        <div className="bg-white border rounded-xl p-6 flex items-center h-full">
-                                            <div className="bg-orange-500 text-white p-2 rounded-full">
-                                                <HiOutlineShoppingCart className="size-6" />
-                                            </div>
-                                            <div className="ms-4">
-                                                <h1 className="font-medium text-gray-700 text-sm mb-1">Menunggu Konfirmasi</h1>
-                                                <p className="text-xl font-medium">{order_counts.waiting_confirmation}</p>
-                                            </div>
-                                        </div>
+                                        <OrderCardInfo background="bg-orange-500" icon={<HiOutlineShoppingCart className="size-6" />} label="Menunggu Pembayaran" value={order_count.waiting_payment} />
                                     </div>
 
                                     <div className="col">
-                                        <div className="bg-white border rounded-xl p-6 flex items-center h-full">
-                                            <div className="bg-blue-500 text-white p-2 rounded-full">
-                                                <HiOutlineShoppingCart className="size-6" />
-                                            </div>
-                                            <div className="ms-4">
-                                                <h1 className="font-medium text-gray-700 text-sm mb-1">Disiapkan Dapur</h1>
-                                                <p className="text-xl font-medium">{order_counts.preparing}</p>
-                                            </div>
-                                        </div>
+                                        <OrderCardInfo background="bg-yellow-500" icon={<HiOutlineShoppingCart className="size-6" />} label="Menunggu Konfirmasi" value={order_count.waiting_confirmation} />
                                     </div>
 
                                     <div className="col">
-                                        <div className="bg-white border rounded-xl p-6 flex items-center h-full">
-                                            <div className="bg-teal-500 text-white p-2 rounded-full">
-                                                <HiOutlineShoppingCart className="size-6" />
-                                            </div>
-                                            <div className="ms-4">
-                                                <h1 className="font-medium text-gray-700 text-sm mb-1">Telah Siap</h1>
-                                                <p className="text-xl font-medium">{order_counts.ready}</p>
-                                            </div>
-                                        </div>
+                                        <OrderCardInfo background="bg-blue-500" icon={<HiOutlineShoppingCart className="size-6" />} label="Sedang Disiapkan" value={order_count.preparing} />
                                     </div>
 
                                     <div className="col">
-                                        <div className="bg-white border rounded-xl p-6 flex items-center h-full">
-                                            <div className="bg-green-500 text-white p-2 rounded-full">
-                                                <HiOutlineShoppingCart className="size-6" />
-                                            </div>
-                                            <div className="ms-4">
-                                                <h1 className="font-medium text-gray-700 text-sm mb-1">Pesanan Selesai</h1>
-                                                <p className="text-xl font-medium">{order_counts.completed}</p>
-                                            </div>
-                                        </div>
+                                        <OrderCardInfo background="bg-teal-500" icon={<HiOutlineShoppingCart className="size-6" />} label="Siap Diambil" value={order_count.ready} />
+                                    </div>
+
+                                    <div className="col">
+                                        <OrderCardInfo background="bg-green-500" icon={<HiOutlineShoppingCart className="size-6" />} label="Selesai" value={order_count.completed} />
                                     </div>
                                 </div>
                             </div>
@@ -100,7 +78,7 @@ export default function Index() {
             <OrderTable data={orders} setCurrentProduct={setCurrentProduct} setDialogOpen={setDialogOpen} />
 
             <Link href={route('cashier.order.create')} className="fixed bottom-5 right-5 block text-white bg-teal-600 hover:bg-teal-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-full text-3xl p-2 focus:outline-none"><HiOutlinePlusSm /></Link>
-            
+
             <OrderDetail order={currentProduct} dialogOpen={dialogOpen} setDialogOpen={setDialogOpen} />
         </Layout>
     );

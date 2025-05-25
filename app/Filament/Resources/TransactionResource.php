@@ -2,14 +2,18 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Exports\TransactionExport;
 use App\Filament\Resources\TransactionResource\Pages;
 use App\Models\Transaction;
+use Filament\Actions\Exports\ExportColumn;
+use pxlrbt\FilamentExcel\Actions\Tables\ExportAction;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Columns\Summarizers;
+use Illuminate\Database\Query\Builder;
+use Malzariey\FilamentDaterangepickerFilter\Filters\DateRangeFilter;
 
 class TransactionResource extends Resource
 {
@@ -32,10 +36,12 @@ class TransactionResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('order.id')
+                    ->label("Pesanan")
                     ->numeric()
                     ->sortable()
                     ->searchable(),
                 Tables\Columns\TextColumn::make('cashier.name')
+                    ->label('Kasir')
                     ->numeric(),
                 Tables\Columns\TextColumn::make('payment_method')
                     ->label("Metode Pembayaran")
@@ -43,7 +49,7 @@ class TransactionResource extends Resource
                     ->color(fn(string $state): string => match ($state) {
                         'cash' => 'warning',
                         'e-wallet' => 'success',
-                    })->formatStateUsing(function(string $state) {
+                    })->formatStateUsing(function (string $state) {
                         return match ($state) {
                             'cash' => 'Cash',
                             'e-wallet' => 'E-Wallet',
@@ -57,12 +63,26 @@ class TransactionResource extends Resource
                 Tables\Columns\TextColumn::make('paid_amount')
                     ->label('Bayar')
                     ->money('IDR')
-                    ->sortable(),
+                    ->sortable()
+                    ->summarize([
+                        Summarizers\Sum::make()
+                            ->label('Cash')
+                            ->query(fn(Builder $query) => $query->where('payment_method', 'cash'))
+                            ->money("IDR"),
+                        Summarizers\Sum::make()
+                            ->label('E-Wallet')
+                            ->query(fn(Builder $query) => $query->where('payment_method', 'e-wallet'))
+                            ->money("IDR"),
+                        Summarizers\Sum::make()
+                            ->label('Semua')
+                            ->money("IDR"),
+                    ]),
                 Tables\Columns\TextColumn::make('change')
                     ->label('Kembalian')
                     ->money('IDR')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('paid_at')
+                    ->label('Waktu Pembayaran')
                     ->dateTime()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
@@ -73,12 +93,17 @@ class TransactionResource extends Resource
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
+
             ])
             ->filters([
-                //
+                DateRangeFilter::make('paid_at')
+                    ->label("Waktu Pembayaran"),
             ])
-            ->actions([])
-            ->bulkActions([]);
+            ->headerActions([
+                ExportAction::make()->exports([
+                    TransactionExport::make('table')->fromTable()
+                ])
+            ]);
     }
 
     public static function getRelations(): array

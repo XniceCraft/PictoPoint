@@ -62,13 +62,13 @@ const columns = [
             )
         },
         cell: ({ getValue }) => {
-            const amount = parseInt(getValue("total_price"))
+            const amount = parseInt(getValue())
 
             return <div className="font-medium">{formatRupiah(amount)}</div>
         },
     },
     {
-        accessorFn: row => row.cashier.name,
+        accessorFn: row => row.cashier?.name,
         id: "cashierName",
         header: "Kasir"
     },
@@ -124,6 +124,7 @@ export default function TransactionTable({ data }) {
             },
             preserveScroll: true,
             preserveState: true,
+            only: ['transactions']
         });
     }, [timeRange]);
 

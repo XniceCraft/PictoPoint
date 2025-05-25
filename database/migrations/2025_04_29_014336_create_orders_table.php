@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->string('order_code', 50)->unique();
-            $table->unsignedBigInteger('total_price')->default(0);
+            $table->unsignedBigInteger('subtotal');
+            $table->unsignedBigInteger('total');
             $table->enum('order_status', ['waiting_payment', 'waiting_confirm', 'preparing', 'ready', 'completed', 'canceled'])->default('waiting_payment');
             $table->enum('payment_status', ['pending', 'paid', 'canceled'])->default('pending');
             $table->string('notes', 255)->nullable()->default(null);
