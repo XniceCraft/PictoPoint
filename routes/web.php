@@ -4,6 +4,7 @@ use App\Http\Controllers\Web\Cashier;
 use App\Http\Controllers\Web\Customer\CustomerController;
 use App\Http\Controllers\Web\Customer\OrderController;
 use Illuminate\Support\Facades\Route;
+use Inertia\EncryptHistoryMiddleware;
 
 Route::prefix('/cashier')->group(function () {
     Route::middleware('guest')->group(function () {
@@ -45,7 +46,7 @@ Route::prefix('/customer')->group(function () {
     Route::get('/', [CustomerController::class, 'index'])->name('customer.index');
 
     Route::post('/create', [OrderController::class, 'create'])->name('customer.order.create');
-    Route::middleware(['inertia::encrypt'])->group(function () {
+    Route::middleware([EncryptHistoryMiddleware::class])->group(function () {
         Route::post('{order}/pay_cash', [OrderController::class, 'pay_cash'])->name('customer.order.pay_cash');
         Route::post('/{order}/cancel', [OrderController::class, 'cancel'])->name('customer.order.cancel');
         Route::get('/{order}/checkout', [OrderController::class, 'checkout'])->name('customer.order.checkout');

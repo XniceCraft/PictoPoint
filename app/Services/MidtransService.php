@@ -56,10 +56,10 @@ class MidtransService
     public function chargeQris(Order $order): array
     {
         $cache = Cache::get(self::$cacheKey . $order->id);
-        if ($cache && now()->lessThan($cache->expired_at)) {
+        if ($cache && now()->lessThan(Carbon::parse($cache['expired_at']))) {
             return [
-                'qr_url' => $cache->qr_url,
-                'expiry_time' => $cache->expired_at
+                'qr_url' => $cache['qr_url'],
+                'expiry_time' => $cache['expired_at']
             ];
         }
 
@@ -109,7 +109,7 @@ class MidtransService
                     'qr_url' => $result['qr_url'],
                     'expired_at' => $result['expiry_time']
                 ],
-                Carbon::parse($result['expiry_time'])
+                Carbon::parse($result['expired_at'])
             );
 
             return $result;
