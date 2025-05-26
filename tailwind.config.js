@@ -12,10 +12,6 @@ export default {
     ],
     theme: {
         extend: {
-            colors: {
-                primary: "#13BFAA",
-                greenDark: "#006A59",
-            },
             fontFamily: {
                 sans: ["Poppins", ...defaultTheme.fontFamily.sans],
             },

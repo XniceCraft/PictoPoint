@@ -1,4 +1,3 @@
-// Tambahan import
 import React, { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { usePage, Head } from '@inertiajs/react';
 import toast from "react-hot-toast";
@@ -8,7 +7,8 @@ import SearchBar from "@/Components/Customer/Bar/SearchBar";
 import HomeBottomBar from "@/Components/Customer/Bar/HomeBottomBar";
 
 const Home = () => {
-     const { products, categories } = usePage().props;
+    const { products, categories } = usePage().props;
+
     const productMap = useMemo(() => {
         const map = {};
         products.forEach(product => {
@@ -17,32 +17,14 @@ const Home = () => {
         return map;
     }, [products]);
 
-    const [selectedCategory, setSelectedCategory] = useState(categories[0].name);
+    const [selectedCategory, setSelectedCategory] = useState(categories[0]?.name || '');
     const [currentProduct, setCurrentProducts] = useState([]);
     const [cartItems, setCartItems] = useState({});
     const [search, setSearch] = useState('');
+
     const totalPrice = useMemo(() => {
-        return Object.values(cartItems).reduce((acc, item) => acc + productMap[item.id].price * item.quantity, 0);
-    }, [cartItems]);
-
-    useEffect(() => {
-        const filtered = products.filter((product) => {
-            const matchesCategory = product.categories.some(
-                category => category.name.toLowerCase() === selectedCategory.toLowerCase()
-            );
-            const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
-            return matchesCategory && matchesSearch;
-        });
-        setCurrentProducts(filtered);
-    }, [selectedCategory, search]);
-
-    const onChangeSearch = (e) => {
-        setSearch(e.target.value);
-    };
-
-    const clearSearch = () => {
-        setSearch('');
-    }
+        return Object.values(cartItems).reduce((acc, item) => acc + productMap[item.id]?.price * item.quantity, 0);
+    }, [cartItems, productMap]);
 
     const groupedProducts = useMemo(() => {
         const grouped = {};
@@ -70,8 +52,37 @@ const Home = () => {
         }
     };
 
+    const onChangeSearch = (e) => {
+        setSearch(e.target.value);
+    };
+
+    const clearSearch = () => {
+        setSearch('');
+    };
+
+    useEffect(() => {
+        if (search.trim() !== '') {
+            const filtered = products.filter((product) => {
+                const matchesCategory = product.categories.some(
+                    category => category.name.toLowerCase() === selectedCategory.toLowerCase()
+                );
+                const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+            setCurrentProducts(filtered);
+        } else {
+            setCurrentProducts([]);
+        }
+    }, [selectedCategory, search, products]);
+
+    const observerRef = useRef(null); // Tambahkan di atas sebelum useEffect
+
     const observeSections = useCallback(() => {
-        const observer = new IntersectionObserver(
+        if (observerRef.current) {
+            observerRef.current.disconnect();
+        }
+
+        observerRef.current = new IntersectionObserver(
             (entries) => {
                 const visible = entries
                     .filter((entry) => entry.isIntersecting)
@@ -79,27 +90,34 @@ const Home = () => {
 
                 if (visible.length > 0) {
                     const categoryName = visible[0].target.getAttribute('data-category');
-                    setSelectedCategory(categoryName);
+                    if (categoryName && categoryName !== selectedCategory) {
+                        setSelectedCategory(categoryName);
+                    }
                 }
             },
             {
                 root: null,
-                rootMargin: '0px',
-                threshold: 0.5,
+                rootMargin: '-50% 0px -50% 0px',
+                threshold: 0.1,
             }
         );
 
         Object.values(categoryRefs).forEach(ref => {
-            if (ref.current) observer.observe(ref.current);
+            if (ref.current) observerRef.current.observe(ref.current);
         });
-
-        return () => observer.disconnect();
-    }, [categoryRefs]);
+    }, [categoryRefs, selectedCategory]);
 
     useEffect(() => {
-        const cleanup = observeSections();
-        return cleanup;
-    }, [observeSections]);
+        if (search.trim() === '') {
+            observeSections();
+            return () => {
+                if (observerRef.current) {
+                    observerRef.current.disconnect();
+                }
+            };
+        }
+    }, [observeSections, search]);
+
 
     const increaseQty = (product) => {
         setCartItems(prevCart => {
@@ -174,41 +192,54 @@ const Home = () => {
                     categories={categories}
                 />
                 <main className="ml-20 px-8 overflow-y-auto">
-                    <div className="w-full flex justify-between pt-6">
+                    <section className="w-full flex justify-between pt-6">
                         <div>
                             <h1 className="ms-2 text-3xl font-semibold">Selamat Datang</h1>
                             <p className="text-sm mb-4 ms-2 font-medium text-gray-500">
-                                Silahkan pilih kategori
+                                Silahkan pilih {selectedCategory ? selectedCategory : "Kategori"}
                             </p>
                         </div>
                         <div className="flex items-start justify-center">
-                            <SearchBar />
+                            <SearchBar value={search} onChange={onChangeSearch} clearSearch={clearSearch} />
                         </div>
-                    </div>
+                    </section>
 
-                    <div className="space-y-8 pb-40 mb-40">
-                        {categories.map((category) => (
-                            <div
-                                key={category.id}
-                                ref={categoryRefs[category.name]}
-                                data-category={category.name}
-                            >
-                                <h2 className="text-xl font-bold mb-4">{category.name}</h2>
-                                <div className="grid grid-cols-3 gap-8 justify-items-center">
-                                    {groupedProducts[category.name]?.map((product) => (
-                                        <ProductCard
-                                            key={product.id}
-                                            product={product}
-                                            cartItems={cartItems}
-                                            increaseQty={increaseQty}
-                                            decreaseQty={decreaseQty}
-                                            deleteFromCart={deleteFromCart}
-                                        />
-                                    ))}
+                    {search.trim() !== '' ? (
+                        <div className="w-fit grid grid-cols-3 gap-8 justify-items-center items-center pb-40 mb-40 mt-4">
+                            {currentProduct.map((product) => (
+                                <ProductCard
+                                    key={product.id}
+                                    cartItems={cartItems}
+                                    product={product}
+                                    addQty={addQty}
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="space-y-8 pb-40 mb-40">
+                            {categories.map((category) => (
+                                <div
+                                    key={category.id}
+                                    ref={categoryRefs[category.name]}
+                                    data-category={category.name}
+                                >
+                                    <h2 className="text-xl font-bold mb-4">{category.name}</h2>
+                                    <div className="grid grid-cols-3 gap-8 justify-items-center">
+                                        {groupedProducts[category.name]?.map((product) => (
+                                            <ProductCard
+                                                key={product.id}
+                                                product={product}
+                                                cartItems={cartItems}
+                                                increaseQty={increaseQty}
+                                                decreaseQty={decreaseQty}
+                                                deleteFromCart={deleteFromCart}
+                                            />
+                                        ))}
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
-                    </div>
+                            ))}
+                        </div>
+                    )}
 
                     <HomeBottomBar
                         productMap={productMap}
@@ -219,47 +250,6 @@ const Home = () => {
                         cartItems={cartItems}
                         setCartItems={setCartItems}
                     />
-                    <main className="ml-20 px-8 overflow-y-auto">
-                        <section className="w-full flex justify-between pt-6">
-                            <div>
-                                <h1 className="ms-2 text-3xl font-semibold">
-                                    Selamat Datang
-                                </h1>
-                                <p className="text-sm mb-4 ms-2 font-medium text-gray-500">
-                                    Silahkan pilih{" "}
-                                    {selectedCategory
-                                        ? selectedCategory
-                                        : "Kategori"}
-                                </p>
-                            </div>
-                            <div>
-                                <SearchBar value={search} onChange={onChangeSearch} clearSearch={clearSearch} />
-                            </div>
-                        </section>
-
-                        <div className="w-flex flex justify-center items-center mt-4">
-                            <div className="w-fit grid grid-cols-3 gap-8 justify-items-center items-center pb-40 mb-40">
-                                {currentProduct?.map((product) => (
-                                    <ProductCard
-                                        key={product.id}
-                                        cartItems={cartItems}
-                                        product={product}
-                                        addQty={addQty}
-                                    />
-                                ))}
-                            </div>
-                        </div>
-
-                        <HomeBottomBar
-                            productMap={productMap}
-                            increaseQty={increaseQty}
-                            decreaseQty={decreaseQty}
-                            deleteFromCart={deleteFromCart}
-                            totalPrice={totalPrice}
-                            cartItems={cartItems}
-                            setCartItems={setCartItems}
-                        />
-                    </main>
                 </main>
             </div>
         </>
