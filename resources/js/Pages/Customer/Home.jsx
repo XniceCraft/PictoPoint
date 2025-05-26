@@ -1,4 +1,5 @@
-import { useEffect, useState, useMemo } from "react";
+// Tambahan import
+import React, { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { usePage, Head } from '@inertiajs/react';
 import toast from "react-hot-toast";
 import Sidebar from "@/Components/Customer/Sidebar/Sidebar";
@@ -7,7 +8,7 @@ import SearchBar from "@/Components/Customer/Bar/SearchBar";
 import HomeBottomBar from "@/Components/Customer/Bar/HomeBottomBar";
 
 const Home = () => {
-    const { products, categories } = usePage().props;
+     const { products, categories } = usePage().props;
     const productMap = useMemo(() => {
         const map = {};
         products.forEach(product => {
@@ -43,22 +44,72 @@ const Home = () => {
         setSearch('');
     }
 
+    const groupedProducts = useMemo(() => {
+        const grouped = {};
+        categories.forEach(category => {
+            grouped[category.name] = products.filter(product =>
+                product.categories.some(cat => cat.name === category.name)
+            );
+        });
+        return grouped;
+    }, [products, categories]);
+
+    const categoryRefs = useMemo(() => {
+        const refs = {};
+        categories.forEach(cat => {
+            refs[cat.name] = React.createRef();
+        });
+        return refs;
+    }, [categories]);
+
     const changeCategory = (category) => {
         setSelectedCategory(category);
-    }
+        const ref = categoryRefs[category];
+        if (ref && ref.current) {
+            ref.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
+
+    const observeSections = useCallback(() => {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const visible = entries
+                    .filter((entry) => entry.isIntersecting)
+                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+
+                if (visible.length > 0) {
+                    const categoryName = visible[0].target.getAttribute('data-category');
+                    setSelectedCategory(categoryName);
+                }
+            },
+            {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.5,
+            }
+        );
+
+        Object.values(categoryRefs).forEach(ref => {
+            if (ref.current) observer.observe(ref.current);
+        });
+
+        return () => observer.disconnect();
+    }, [categoryRefs]);
+
+    useEffect(() => {
+        const cleanup = observeSections();
+        return cleanup;
+    }, [observeSections]);
 
     const increaseQty = (product) => {
         setCartItems(prevCart => {
             const newCart = { ...prevCart };
             if (!newCart[product.id]) {
-                newCart[product.id] = {
-                    id: product.id,
-                    quantity: 1
-                };
+                newCart[product.id] = { id: product.id, quantity: 1 };
                 return newCart;
             }
             if (newCart[product.id].quantity + 1 > product.stock) {
-                toast.error("Pesanan melebihi stock")
+                toast.error("Pesanan melebihi stock");
                 return newCart;
             }
             newCart[product.id].quantity += 1;
@@ -69,14 +120,11 @@ const Home = () => {
     const decreaseQty = (product) => {
         setCartItems(prevCart => {
             const newCart = { ...prevCart };
-            if (!newCart[product.id])
-                return newCart;
-
+            if (!newCart[product.id]) return newCart;
             if (newCart[product.id].quantity > 1) {
                 newCart[product.id].quantity -= 1;
                 return newCart;
             }
-
             delete newCart[product.id];
             return newCart;
         });
@@ -85,11 +133,10 @@ const Home = () => {
     const deleteFromCart = (id) => {
         setCartItems(prevCart => {
             const newCart = { ...prevCart };
-            if (newCart[id])
-                delete newCart[id];
+            delete newCart[id];
             return newCart;
         });
-    }
+    };
 
     const addQty = (product, qty) => {
         setCartItems(prevCart => {
@@ -99,7 +146,7 @@ const Home = () => {
                     toast.error("Pesanan melebihi stock")
                     return newCart;
                 }
-    
+
                 newCart[product.id] = {
                     id: product.id,
                     quantity: qty
@@ -120,12 +167,57 @@ const Home = () => {
             <Head>
                 <title>Pesan - PictoPoint</title>
             </Head>
-            <div className="flex h-screen w-full bg-white">
-                <div className="max-w-[1080px] w-full mx-auto">
-                    <Sidebar
-                        onSelectCategory={changeCategory}
-                        selectedCategory={selectedCategory}
-                        categories={categories}
+            <div className="flex h-screen w-[1080px] mx-auto bg-white">
+                <Sidebar
+                    onSelectCategory={changeCategory}
+                    selectedCategory={selectedCategory}
+                    categories={categories}
+                />
+                <main className="ml-20 px-8 overflow-y-auto">
+                    <div className="w-full flex justify-between pt-6">
+                        <div>
+                            <h1 className="ms-2 text-3xl font-semibold">Selamat Datang</h1>
+                            <p className="text-sm mb-4 ms-2 font-medium text-gray-500">
+                                Silahkan pilih kategori
+                            </p>
+                        </div>
+                        <div className="flex items-start justify-center">
+                            <SearchBar />
+                        </div>
+                    </div>
+
+                    <div className="space-y-8 pb-40 mb-40">
+                        {categories.map((category) => (
+                            <div
+                                key={category.id}
+                                ref={categoryRefs[category.name]}
+                                data-category={category.name}
+                            >
+                                <h2 className="text-xl font-bold mb-4">{category.name}</h2>
+                                <div className="grid grid-cols-3 gap-8 justify-items-center">
+                                    {groupedProducts[category.name]?.map((product) => (
+                                        <ProductCard
+                                            key={product.id}
+                                            product={product}
+                                            cartItems={cartItems}
+                                            increaseQty={increaseQty}
+                                            decreaseQty={decreaseQty}
+                                            deleteFromCart={deleteFromCart}
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <HomeBottomBar
+                        productMap={productMap}
+                        increaseQty={increaseQty}
+                        decreaseQty={decreaseQty}
+                        deleteFromCart={deleteFromCart}
+                        totalPrice={totalPrice}
+                        cartItems={cartItems}
+                        setCartItems={setCartItems}
                     />
                     <main className="ml-20 px-8 overflow-y-auto">
                         <section className="w-full flex justify-between pt-6">
@@ -168,7 +260,7 @@ const Home = () => {
                             setCartItems={setCartItems}
                         />
                     </main>
-                </div>
+                </main>
             </div>
         </>
     );

@@ -21,7 +21,7 @@ const CartDrawer = ({
     return (
         <Drawer>
             <DrawerTrigger asChild>
-                <button className="text-xl py-4 font-semibold rounded-md px-14 bg-teal-400 text-white hover:bg-teal-500">
+                <button className="text-xl py-4 font-semibold rounded-md px-14 bg-[#13BFAA] text-white hover:bg-teal-500">
                     Lihat Pesanan Saya
                 </button>
             </DrawerTrigger>

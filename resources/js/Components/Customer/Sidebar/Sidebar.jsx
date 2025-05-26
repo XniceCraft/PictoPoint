@@ -22,10 +22,11 @@ const Sidebar = ({ onSelectCategory, selectedCategory, categories }) => {
                     <button
                         key={category.id}
                         onClick={() => handleClick(category.name)}
-                        className={`flex items-center justify-center gap-3 p-4 rounded-xl transition text-xl font-medium ${selectedCategory === category.name
+                        className={`flex items-center justify-center gap-3 p-4 rounded-xl transition text-xl font-medium ${
+                            selectedCategory === category.name
                                 ? "bg-teal-500 text-white"
                                 : "hover:bg-teal-500 hover:text-white"
-                            }`}
+                        }`}
                     >
                         <span className="text-2xl">
                             {iconMap[category.slug] || <MdRestaurantMenu />}

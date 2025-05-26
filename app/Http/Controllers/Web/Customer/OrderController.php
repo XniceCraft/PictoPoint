@@ -58,7 +58,7 @@ class OrderController extends Controller
 
         return Inertia::render('Customer/Checkout', compact('order'));
     }
-
+    
     public function showNota(Order $order)
     {
         $order->load('items.product');
