@@ -10,6 +10,7 @@ import toast from "react-hot-toast";
 Modal.setAppElement("#app");
 
 const ProductCard = ({ product, cartItems, addQty }) => {
+    console.log(addQty)
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [quantity, setQuantity] = useState(0);
     const [remainStock, setRemainStock] = useState(product.stock);

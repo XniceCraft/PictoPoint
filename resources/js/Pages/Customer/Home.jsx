@@ -1,184 +1,31 @@
-import React, { useEffect, useState, useMemo, useRef, useCallback } from "react";
+import { useMemo } from "react";
 import { usePage, Head } from '@inertiajs/react';
-import toast from "react-hot-toast";
 import Sidebar from "@/Components/Customer/Sidebar/Sidebar";
 import ProductCard from "@/Components/Customer/Card/ProductCard";
 import SearchBar from "@/Components/Customer/Bar/SearchBar";
 import HomeBottomBar from "@/Components/Customer/Bar/HomeBottomBar";
+import { useCart } from "@/hooks/useCart";
+import { useSearch } from "@/hooks/useSearch";
+import { useCategoryScroll } from "@/hooks/useCategoryScroll";
+import { createProductMap, groupProductsByCategory } from "@/Utils/productUtils";
 
-const Home = () => {
+export default function Home () {
     const { products, categories } = usePage().props;
 
-    const productMap = useMemo(() => {
-        const map = {};
-        products.forEach(product => {
-            map[product.id] = product;
-        });
-        return map;
-    }, [products]);
+    const productMap = useMemo(() => createProductMap(products), [products]);
+    const groupedProducts = useMemo(() => groupProductsByCategory(products, categories), [products, categories]);
 
-    const [selectedCategory, setSelectedCategory] = useState(categories[0]?.name || '');
-    const [currentProduct, setCurrentProducts] = useState([]);
-    const [cartItems, setCartItems] = useState({});
-    const [search, setSearch] = useState('');
-
-    const totalPrice = useMemo(() => {
-        return Object.values(cartItems).reduce((acc, item) => acc + productMap[item.id]?.price * item.quantity, 0);
-    }, [cartItems, productMap]);
-
-    const groupedProducts = useMemo(() => {
-        const grouped = {};
-        categories.forEach(category => {
-            grouped[category.name] = products.filter(product =>
-                product.categories.some(cat => cat.name === category.name)
-            );
-        });
-        return grouped;
-    }, [products, categories]);
-
-    const categoryRefs = useMemo(() => {
-        const refs = {};
-        categories.forEach(cat => {
-            refs[cat.name] = React.createRef();
-        });
-        return refs;
-    }, [categories]);
-
-    const changeCategory = (category) => {
-        setSelectedCategory(category);
-        const ref = categoryRefs[category];
-        if (ref && ref.current) {
-            ref.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-    };
-
-    const onChangeSearch = (e) => {
-        setSearch(e.target.value);
-    };
-
-    const clearSearch = () => {
-        setSearch('');
-    };
-
-    useEffect(() => {
-        if (search.trim() !== '') {
-            const filtered = products.filter((product) => {
-                const matchesCategory = product.categories.some(
-                    category => category.name.toLowerCase() === selectedCategory.toLowerCase()
-                );
-                const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
-                return matchesCategory && matchesSearch;
-            });
-            setCurrentProducts(filtered);
-        } else {
-            setCurrentProducts([]);
-        }
-    }, [selectedCategory, search, products]);
-
-    const observerRef = useRef(null); // Tambahkan di atas sebelum useEffect
-
-    const observeSections = useCallback(() => {
-        if (observerRef.current) {
-            observerRef.current.disconnect();
-        }
-
-        observerRef.current = new IntersectionObserver(
-            (entries) => {
-                const visible = entries
-                    .filter((entry) => entry.isIntersecting)
-                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-                if (visible.length > 0) {
-                    const categoryName = visible[0].target.getAttribute('data-category');
-                    if (categoryName && categoryName !== selectedCategory) {
-                        setSelectedCategory(categoryName);
-                    }
-                }
-            },
-            {
-                root: null,
-                rootMargin: '-50% 0px -50% 0px',
-                threshold: 0.1,
-            }
-        );
-
-        Object.values(categoryRefs).forEach(ref => {
-            if (ref.current) observerRef.current.observe(ref.current);
-        });
-    }, [categoryRefs, selectedCategory]);
-
-    useEffect(() => {
-        if (search.trim() === '') {
-            observeSections();
-            return () => {
-                if (observerRef.current) {
-                    observerRef.current.disconnect();
-                }
-            };
-        }
-    }, [observeSections, search]);
-
-
-    const increaseQty = (product) => {
-        setCartItems(prevCart => {
-            const newCart = { ...prevCart };
-            if (!newCart[product.id]) {
-                newCart[product.id] = { id: product.id, quantity: 1 };
-                return newCart;
-            }
-            if (newCart[product.id].quantity + 1 > product.stock) {
-                toast.error("Pesanan melebihi stock");
-                return newCart;
-            }
-            newCart[product.id].quantity += 1;
-            return newCart;
-        });
-    };
-
-    const decreaseQty = (product) => {
-        setCartItems(prevCart => {
-            const newCart = { ...prevCart };
-            if (!newCart[product.id]) return newCart;
-            if (newCart[product.id].quantity > 1) {
-                newCart[product.id].quantity -= 1;
-                return newCart;
-            }
-            delete newCart[product.id];
-            return newCart;
-        });
-    };
-
-    const deleteFromCart = (id) => {
-        setCartItems(prevCart => {
-            const newCart = { ...prevCart };
-            delete newCart[id];
-            return newCart;
-        });
-    };
-
-    const addQty = (product, qty) => {
-        setCartItems(prevCart => {
-            const newCart = { ...prevCart };
-            if (!newCart[product.id]) {
-                if (product.stock - qty < 0) {
-                    toast.error("Pesanan melebihi stock")
-                    return newCart;
-                }
-
-                newCart[product.id] = {
-                    id: product.id,
-                    quantity: qty
-                };
-                return newCart;
-            }
-            if (newCart[product.id].quantity + qty > product.stock) {
-                toast.error("Pesanan melebihi stock")
-                return newCart;
-            }
-            newCart[product.id].quantity += qty;
-            return newCart;
-        });
-    };
+    const { selectedCategory, categoryRefs, changeCategory } = useCategoryScroll(categories, '');
+    const { search, currentProduct, onChangeSearch, clearSearch } = useSearch(products, selectedCategory);
+    const { 
+        cartItems, 
+        setCartItems, 
+        totalPrice, 
+        increaseQty, 
+        decreaseQty, 
+        deleteFromCart, 
+        addQty 
+    } = useCart(productMap);
 
     return (
         <>
@@ -222,6 +69,7 @@ const Home = () => {
                                     key={category.id}
                                     ref={categoryRefs[category.name]}
                                     data-category={category.name}
+                                    className="min-h-[200px]"
                                 >
                                     <h2 className="text-xl font-bold mb-4">{category.name}</h2>
                                     <div className="grid grid-cols-3 gap-8 justify-items-center">
@@ -230,9 +78,7 @@ const Home = () => {
                                                 key={product.id}
                                                 product={product}
                                                 cartItems={cartItems}
-                                                increaseQty={increaseQty}
-                                                decreaseQty={decreaseQty}
-                                                deleteFromCart={deleteFromCart}
+                                                addQty={addQty}
                                             />
                                         ))}
                                     </div>
@@ -255,5 +101,3 @@ const Home = () => {
         </>
     );
 };
-
-export default Home;
