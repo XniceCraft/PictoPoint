@@ -9,7 +9,7 @@ import { useSearch } from "@/hooks/useSearch";
 import { useCategoryScroll } from "@/hooks/useCategoryScroll";
 import { createProductMap, groupProductsByCategory } from "@/Utils/productUtils";
 
-export default function Home () {
+export default function Home() {
     const { products, categories } = usePage().props;
 
     const productMap = useMemo(() => createProductMap(products), [products]);
@@ -38,17 +38,15 @@ export default function Home () {
                     selectedCategory={selectedCategory}
                     categories={categories}
                 />
-                <main className="ml-20 px-8 overflow-y-auto">
-                    <section className="w-full flex justify-between pt-6">
+                <main className="ml-20 w-full px-8 overflow-y-auto">
+                    <section className="w-full flex justify-between items-center pt-6">
                         <div>
-                            <h1 className="ms-2 text-3xl font-semibold">Selamat Datang</h1>
-                            <p className="text-sm mb-4 ms-2 font-medium text-gray-500">
+                            <h1 className="text-3xl font-semibold">Selamat Datang</h1>
+                            <p className="text-sm mb-4 font-medium text-gray-500">
                                 Silahkan pilih Makanan dan Minuman
                             </p>
                         </div>
-                        <div className="flex items-start justify-center">
-                            <SearchBar value={search} onChange={onChangeSearch} clearSearch={clearSearch} />
-                        </div>
+                        <SearchBar value={search} onChange={onChangeSearch} clearSearch={clearSearch} />
                     </section>
 
                     {search.trim() !== '' ? (
@@ -71,6 +69,15 @@ export default function Home () {
                                     data-category={category.name}
                                     className="min-h-[200px] mb-16"
                                 >
+                                    <div className="sticky top-0 bg-white z-10 pb-4 mb-6">
+                                        <div className="flex items-center">
+                                            <div className="flex-1 h-px bg-gray-200"></div>
+                                            <h2 className="mx-4 text-xl font-bold text-gray-800 bg-white px-3">
+                                                {category.name}
+                                            </h2>
+                                            <div className="flex-1 h-px bg-gray-200"></div>
+                                        </div>
+                                    </div>
 
                                     <div className="grid grid-cols-3 gap-8 justify-items-center">
                                         {groupedProducts[category.name]?.map((product) => (

@@ -5,6 +5,7 @@ export const useCategoryScroll = (categories, search) => {
     const [selectedCategory, setSelectedCategory] = useState(categories[0]?.name || '');
     const [isScrolling, setIsScrolling] = useState(false);
     const observerRef = useRef(null);
+    const scrollTimeoutRef = useRef(null);
 
     const categoryRefs = useMemo(() => {
         const refs = {};
@@ -17,12 +18,22 @@ export const useCategoryScroll = (categories, search) => {
     const changeCategory = (category) => {
         setIsScrolling(true);
         setSelectedCategory(category);
+        
+        if (scrollTimeoutRef.current) {
+            clearTimeout(scrollTimeoutRef.current);
+        }
+        
         const ref = categoryRefs[category];
         if (ref && ref.current) {
-            ref.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            setTimeout(() => {
+            ref.current.scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'start',
+                inline: 'nearest'
+            });
+            
+            scrollTimeoutRef.current = setTimeout(() => {
                 setIsScrolling(false);
-            }, 1000);
+            }, 1500);
         }
     };
 
@@ -38,11 +49,11 @@ export const useCategoryScroll = (categories, search) => {
                 const visibleEntries = entries.filter(entry => entry.isIntersecting);
                 
                 if (visibleEntries.length > 0) {
-                    const topEntry = visibleEntries.reduce((top, current) => {
-                        return current.boundingClientRect.top < top.boundingClientRect.top ? current : top;
+                    const mostVisibleEntry = visibleEntries.reduce((prev, current) => {
+                        return current.intersectionRatio > prev.intersectionRatio ? current : prev;
                     });
 
-                    const categoryName = topEntry.target.getAttribute('data-category');
+                    const categoryName = mostVisibleEntry.target.getAttribute('data-category');
                     if (categoryName && categoryName !== selectedCategory) {
                         setSelectedCategory(categoryName);
                     }
@@ -50,8 +61,8 @@ export const useCategoryScroll = (categories, search) => {
             },
             {
                 root: null,
-                rootMargin: '-10% 0px -80% 0px',
-                threshold: [0, 0.1, 0.5]
+                rootMargin: '-20% 0px -50% 0px',
+                threshold: [0, 0.1, 0.25, 0.5, 0.75, 1.0] 
             }
         );
 
@@ -64,8 +75,13 @@ export const useCategoryScroll = (categories, search) => {
 
     useEffect(() => {
         if (search.trim() === '') {
-            observeSections();
+            const timeoutId = setTimeout(() => {
+                observeSections();
+            }, 100);
+            
+            return () => clearTimeout(timeoutId);
         }
+        
         return () => {
             if (observerRef.current) {
                 observerRef.current.disconnect();
@@ -77,6 +93,9 @@ export const useCategoryScroll = (categories, search) => {
         return () => {
             if (observerRef.current) {
                 observerRef.current.disconnect();
+            }
+            if (scrollTimeoutRef.current) {
+                clearTimeout(scrollTimeoutRef.current);
             }
         };
     }, []);

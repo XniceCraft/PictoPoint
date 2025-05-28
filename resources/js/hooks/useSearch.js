@@ -15,18 +15,14 @@ export const useSearch = (products, selectedCategory) => {
     useEffect(() => {
         if (search.trim() !== '') {
             const filtered = products.filter((product) => {
-                const matchesCategory = product.categories.some(
-                    category => category.name.toLowerCase() === selectedCategory.toLowerCase()
-                );
                 const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
-                return matchesCategory && matchesSearch;
+                return matchesSearch;
             });
             setCurrentProducts(filtered);
         } else {
             setCurrentProducts([]);
         }
-    }, [selectedCategory, search, products]);
-
+    }, [search, products]);
     return {
         search,
         currentProduct,
