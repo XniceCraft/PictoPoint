@@ -39,11 +39,11 @@ class MidtransService
 
     public function cancel(Order $order)
     {
-        $cache = Cache::get("qris_order_{$order->id}");
+        $cache = Cache::get(self::$cacheKey . $order->id);
         if (!$cache)
             throw new Exception('Transaksi dengan e-wallet tidak ada');
 
-        Cache::delete("qris_order_{$order->id}");
+        Cache::delete(self::$cacheKey . $order->id);
 
         try {
             Transaction::cancel($order->id);
@@ -109,7 +109,7 @@ class MidtransService
                     'qr_url' => $result['qr_url'],
                     'expired_at' => $result['expiry_time']
                 ],
-                Carbon::parse($result['expired_at'])
+                now()->diffInSeconds(Carbon::parse($result['expired_at']))
             );
 
             return $result;

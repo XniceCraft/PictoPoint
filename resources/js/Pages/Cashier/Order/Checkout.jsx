@@ -2,7 +2,6 @@ import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
 import { useEffect, useState } from "react";
 import { route } from 'ziggy-js';
 import toast from "react-hot-toast";
-import CurrencyInput from 'react-currency-input-field';
 import formatRupiah from "@/Utils/formatRupiah";
 import Layout from "@/Components/Cashier/Layout";
 import { Separator } from "@/Components/ui/separator";
@@ -14,7 +13,8 @@ export default function Checkout() {
         paid_amount: 0
     });
     const [change, setChange] = useState(0);
-    
+    const [displayAmount, setDisplayAmount] = useState('0');
+
     useEffect(() => {
         const paid = parseInt(data.paid_amount) || 0;
         setChange(paid < order.total ? 0 : paid - order.total);
@@ -33,6 +33,37 @@ export default function Checkout() {
         router.delete(route('cashier.order.destroy', order.order_code));
     }
 
+    const handleNumberClick = (num) => {
+        if (displayAmount === '0') {
+            setDisplayAmount(num.toString());
+        } else {
+            setDisplayAmount(displayAmount + num.toString());
+        }
+        const newAmount = parseInt((displayAmount === '0' ? num.toString() : displayAmount + num.toString()));
+        setData('paid_amount', newAmount);
+    };
+
+    const handleClear = () => {
+        setDisplayAmount('0');
+        setData('paid_amount', 0);
+    };
+
+    const handleBackspace = () => {
+        if (displayAmount.length > 1) {
+            const newDisplay = displayAmount.slice(0, -1);
+            setDisplayAmount(newDisplay);
+            setData('paid_amount', parseInt(newDisplay));
+            return;
+        }
+        setDisplayAmount('0');
+        setData('paid_amount', 0);
+    };
+
+    const handleExactAmount = () => {
+        setDisplayAmount(order.total.toString());
+        setData('paid_amount', order.total);
+    };
+
     useEffect(() => {
         if (Object.keys(errors).length !== 0) {
             toast.error(Object.values(errors)[0]);
@@ -46,69 +77,143 @@ export default function Checkout() {
             </Head>
 
             <h1 className="mb-5 text-xl font-medium">Checkout</h1>
-            <section className="flex gap-3">
-                <div className="space-y-4 flex-1">
-                    {order.items.map((item) => (
-                        <div className="p-4 bg-white rounded-lg border" key={item.id}>
-                            <h1 className="font-medium">{item.product.name}</h1>
-                            <div className="flex justify-between text-sm">
-                                <p>{item.quantity} x {formatRupiah(item.price)}</p>
-                                <p>{formatRupiah(item.price * item.quantity)}</p>
+            <section className="flex gap-6">
+                {/* Left Side - Order Summary */}
+                <div className="flex-1 space-y-4">
+                    <div className="bg-white border rounded-lg p-6">
+                        <h2 className="text-lg font-medium mb-4">Ringkasan Pesanan</h2>
+                        <div className="space-y-4 mb-6">
+                            <div className="flex justify-between items-center text-sm text-gray-600">
+                                <h5>No Pesanan</h5>
+                                <p>#{order.id}</p>
+                            </div>
+                            <div className="flex justify-between items-center text-sm text-gray-600">
+                                <h5>Subtotal</h5>
+                                <p>{formatRupiah(order.subtotal)}</p>
+                            </div>
+                            <div className="flex justify-between items-center text-sm text-gray-600">
+                                <h5>Biaya Penanganan</h5>
+                                <p>{formatRupiah(order.total - order.subtotal)}</p>
+                            </div>
+                            <Separator />
+                            <div className="flex justify-between items-center text-lg text-gray-900 font-semibold">
+                                <h5>Total</h5>
+                                <p>{formatRupiah(order.total)}</p>
                             </div>
                         </div>
-                    ))}
-                </div>
-                <div className="w-[18rem] bg-white border rounded-lg p-6">
-                    <div className="space-y-4">
-                         <div className="flex justify-between items-center text-xs text-gray-600">
-                            <h5>No Pesanan</h5>
-                            <p>#{order.id}</p>
+
+                        {/* Order Items */}
+                        <div className="space-y-3">
+                            <h3 className="font-medium text-gray-700">Item Pesanan</h3>
+                            {order.items.map((item) => (
+                                <div className="p-3 bg-gray-50 rounded-lg" key={item.id}>
+                                    <h4 className="font-medium text-sm">{item.product.name}</h4>
+                                    <div className="flex justify-between text-xs text-gray-600 mt-1">
+                                        <p>{item.quantity} x {formatRupiah(item.price)}</p>
+                                        <p className="font-medium">{formatRupiah(item.price * item.quantity)}</p>
+                                    </div>
+                                </div>
+                            ))}
                         </div>
-                        <div className="flex justify-between items-center text-xs text-gray-600">
-                            <h5>Subtotal</h5>
-                            <p>{formatRupiah(order.subtotal)}</p>
+
+                        {/* Action Buttons */}
+                        <div className="mt-6 space-y-2">
+                            <Link
+                                href={route('cashier.order.edit', order.order_code)}
+                                as="button"
+                                className="block w-full transition-colors text-gray-900 bg-slate-100 hover:bg-slate-200 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 focus:outline-none"
+                            >
+                                Edit Pesanan
+                            </Link>
+                            <button
+                                type="button"
+                                className="block w-full transition-colors text-white bg-red-500 hover:bg-red-600 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 focus:outline-none"
+                                onClick={deleteData}
+                            >
+                                Batalkan Pesanan
+                            </button>
                         </div>
-                        <div className="flex justify-between items-center text-xs text-gray-600">
-                            <h5>Biaya Penanganan</h5>
-                            <p>{formatRupiah(order.total - order.subtotal)}</p>
-                        </div>
-                        <Separator />
-                        <div className="flex justify-between items-center text-xs text-gray-900 font-medium">
-                            <h5>Total</h5>
-                            <p>{formatRupiah(order.total)}</p>
-                        </div>
-                        <div className="flex justify-between items-center text-xs text-gray-900 font-medium">
-                            <h5>Kembalian</h5>
-                            <p>{formatRupiah(change)}</p>
-                        </div>
-                        <button className="block transition-colors w-full bg-teal-600 hover:bg-teal-700 rounded-lg text-white px-4 py-3 text-sm font-medium" onClick={() => sendCheckout()}>Bayar</button>
                     </div>
-                    {/* <h1 className="uppercase text-gray-700 font-semibold text-xs"></h1>
-                    <p className="mb-5">{order.id}</p>
-                    <h1 className="uppercase text-gray-700 font-semibold text-xs">Total</h1>
-                    <p className="mb-5">{formatRupiah(order.total)}</p>
-                    <h1 className="uppercase text-gray-700 font-semibold text-xs">Kembalian</h1>
-                    <p className="mb-5">{formatRupiah(change)}</p>
-                    <form onSubmit={handleSubmit}>
-                        <div className="mb-5">
-                            <label htmlFor="paid-amount-input" className="block mb-2 uppercase text-gray-700 font-semibold text-xs">Bayar</label>
-                            <CurrencyInput
-                                id="paid-amount-input"
-                                name="paid_amount"
-                                intlConfig={{ locale: 'id-ID', currency: 'IDR' }}
-                                prefix="Rp "
-                                required={true}
-                                allowNegativeValue={false}
-                                allowDecimals={false}
-                                className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
-                                value={data.paid_amount}
-                                onValueChange={(value) => setData('paid_amount', parseInt(value || 0))}
-                            />
+                </div>
+
+                {/* Right Side - Payment Keypad */}
+                <div className="w-80">
+                    <div className="bg-white border rounded-lg p-6">
+                        <h2 className="text-lg font-medium mb-4">Pembayaran</h2>
+
+                        {/* Payment Display */}
+                        <div className="mb-6">
+                            <div className="bg-gray-50 border rounded-lg p-4 mb-4">
+                                <div className="text-xs text-gray-600 mb-1">Jumlah Bayar</div>
+                                <div className="text-2xl font-bold text-right">
+                                    {formatRupiah(parseInt(displayAmount) || 0)}
+                                </div>
+                            </div>
+
+                            <div className="bg-teal-50 border border-teal-200 rounded-lg p-4">
+                                <div className="text-xs text-teal-600 mb-1">Kembalian</div>
+                                <div className="text-xl font-bold text-right text-teal-700">
+                                    {formatRupiah(change)}
+                                </div>
+                            </div>
                         </div>
-                        <button className="block w-full transition-colors text-white bg-teal-600 hover:bg-teal-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 focus:outline-none">Bayar</button>
-                        <Link href={route('cashier.order.edit', order.order_code)} as="button" className="block w-full transition-colors text-gray-900 bg-slate-50 hover:bg-teal-700 hover:text-white focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 focus:outline-none">Edit Pesanan</Link>
-                        <button type="button" className="block w-full transition-colors text-gray-900 bg-slate-50 hover:bg-red-600 hover:text-white focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 focus:outline-none" onClick={deleteData}>Batalkan Pesanan</button>
-                    </form> */}
+
+                        {/* Quick Amount Button */}
+                        <button
+                            type="button"
+                            onClick={handleExactAmount}
+                            className="w-full mb-4 bg-blue-100 text-blue-700 hover:bg-blue-200 font-medium rounded-lg text-sm px-4 py-2 transition-colors"
+                        >
+                            Uang Pas ({formatRupiah(order.total)})
+                        </button>
+
+                        {/* Keypad */}
+                        <div className="grid grid-cols-3 gap-2 mb-4">
+                            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
+                                <button
+                                    key={num}
+                                    type="button"
+                                    onClick={() => handleNumberClick(num)}
+                                    className="bg-gray-100 hover:bg-gray-200 text-gray-900 font-medium rounded-lg text-lg px-4 py-3 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-300"
+                                >
+                                    {num}
+                                </button>
+                            ))}
+
+                            {/* Bottom row */}
+                            <button
+                                type="button"
+                                onClick={handleClear}
+                                className="bg-red-100 hover:bg-red-200 text-red-700 font-medium rounded-lg text-sm px-4 py-3 transition-colors focus:outline-none focus:ring-2 focus:ring-red-300"
+                            >
+                                C
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => handleNumberClick(0)}
+                                className="bg-gray-100 hover:bg-gray-200 text-gray-900 font-medium rounded-lg text-lg px-4 py-3 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-300"
+                            >
+                                0
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleBackspace}
+                                className="bg-orange-100 hover:bg-orange-200 text-orange-700 font-medium rounded-lg text-sm px-4 py-3 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-300"
+                            >
+                                ⌫
+                            </button>
+                        </div>
+
+                        {/* Pay Button */}
+                        <form onSubmit={handleSubmit}>
+                            <button
+                                type="submit"
+                                className="block w-full transition-colors text-white bg-teal-600 hover:bg-teal-700 focus:ring-4 focus:ring-teal-300 font-medium rounded-lg text-sm px-5 py-3 focus:outline-none"
+                            >
+                                Bayar Sekarang
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </section>
         </Layout>
