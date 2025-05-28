@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import { FaPlus, FaMinus, FaTrash } from "react-icons/fa";
 import toast from 'react-hot-toast';
 
-const globalAudio = new Audio('/sounds/PushRank.mp3');
+const globalAudio = new Audio('/sounds/Smk.mp3');
 globalAudio.preload = 'auto';
 export default function CartItem({ product, quantity, increaseQty, decreaseQty, deleteFromCart }) {
     const audioRef = useRef(null);
