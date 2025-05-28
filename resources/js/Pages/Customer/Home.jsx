@@ -17,14 +17,14 @@ export default function Home () {
 
     const { selectedCategory, categoryRefs, changeCategory } = useCategoryScroll(categories, '');
     const { search, currentProduct, onChangeSearch, clearSearch } = useSearch(products, selectedCategory);
-    const { 
-        cartItems, 
-        setCartItems, 
-        totalPrice, 
-        increaseQty, 
-        decreaseQty, 
-        deleteFromCart, 
-        addQty 
+    const {
+        cartItems,
+        setCartItems,
+        totalPrice,
+        increaseQty,
+        decreaseQty,
+        deleteFromCart,
+        addQty
     } = useCart(productMap);
 
     return (
@@ -43,7 +43,7 @@ export default function Home () {
                         <div>
                             <h1 className="ms-2 text-3xl font-semibold">Selamat Datang</h1>
                             <p className="text-sm mb-4 ms-2 font-medium text-gray-500">
-                                Silahkan pilih {selectedCategory ? selectedCategory : "Kategori"}
+                                Silahkan pilih Makanan dan Minuman
                             </p>
                         </div>
                         <div className="flex items-start justify-center">
@@ -69,9 +69,9 @@ export default function Home () {
                                     key={category.id}
                                     ref={categoryRefs[category.name]}
                                     data-category={category.name}
-                                    className="min-h-[200px]"
+                                    className="min-h-[200px] mb-16"
                                 >
-                                    <h2 className="text-xl font-bold mb-4">{category.name}</h2>
+
                                     <div className="grid grid-cols-3 gap-8 justify-items-center">
                                         {groupedProducts[category.name]?.map((product) => (
                                             <ProductCard

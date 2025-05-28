@@ -1,15 +1,28 @@
-import React from "react";
+import React, { useRef } from "react";
 import { FaPlus, FaMinus, FaTrash } from "react-icons/fa";
 import toast from 'react-hot-toast';
 
+const globalAudio = new Audio('/sounds/PushRank.mp3');
+globalAudio.preload = 'auto';
 export default function CartItem({ product, quantity, increaseQty, decreaseQty, deleteFromCart }) {
+    const audioRef = useRef(null);
+
     const handleDelete = () => {
         toast.success('Item berhasil dihapus!');
+
+        try {
+            globalAudio.currentTime = 0;
+            globalAudio.play().catch(console.error);
+        } catch (error) {
+            console.log('Audio play error:', error);
+        }
+
         deleteFromCart(product.id);
     };
 
     return (
         <div className="flex items-center justify-between my-10">
+            <audio ref={audioRef} src="/sounds/PushRank.mp3" preload="auto" />
             <div className="flex items-center gap-8 me-8">
                 <button
                     onClick={handleDelete}

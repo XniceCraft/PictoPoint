@@ -1,5 +1,5 @@
 import { FaPlus, FaMinus, FaShoppingCart } from "react-icons/fa";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Modal from "react-modal";
 import Swal from "sweetalert2";
 import AddToCartButton from "./AddToCartButton";
@@ -16,6 +16,8 @@ const ProductCard = ({ product, cartItems, addQty }) => {
     const [remainStock, setRemainStock] = useState(product.stock);
     const [totalPrice, setTotalPrice] = useState(0);
     const [cartQuantity, setCartQuantity] = useState(cartItems[product.id]?.quantity || 0);
+    const audioRef = useRef(null);
+
 
     useEffect(() => {
         setCartQuantity(cartItems[product.id]?.quantity || 0);
@@ -33,12 +35,20 @@ const ProductCard = ({ product, cartItems, addQty }) => {
         addQty(product, quantity);
         setQuantity(0);
 
+        if (audioRef.current) {
+            audioRef.current.currentTime = 0;
+            audioRef.current.play();
+        }
+
         Swal.fire({
-            icon: "success",
             title: "Berhasil!",
             text: "Produk ditambahkan ke keranjang.",
+            imageUrl: 'assets/img/success.gif',
             timer: 2000,
             showConfirmButton: false,
+            customClass: {
+                title: 'text-green-600',
+            },
         });
     };
 
@@ -68,6 +78,7 @@ const ProductCard = ({ product, cartItems, addQty }) => {
                 onClick={() => setIsModalOpen(true)}
                 className="bg-gray-50 shadow-md rounded-xl max-w-72 relative cursor-pointer overflow-hidden"
             >
+                <audio ref={audioRef} src="/sounds/PushRank.mp3" preload="auto" />
                 <img
                     src={`/storage/${product.image}`}
                     alt={product.name}
