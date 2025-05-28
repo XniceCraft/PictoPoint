@@ -41,9 +41,9 @@ export default function Home () {
                 <main className="ml-20 px-8 overflow-y-auto">
                     <section className="w-full flex justify-between pt-6">
                         <div>
-                            <h1 className="ms-2 text-3xl font-semibold">Selamat Datang</h1>
-                            <p className="text-sm mb-4 ms-2 font-medium text-gray-500">
-                                Silahkan pilih {selectedCategory ? selectedCategory : "Kategori"}
+                            <h1 className="text-3xl font-semibold">Selamat Datang</h1>
+                            <p className="text-sm mb-4 font-medium text-gray-500">
+                                Silahkan pilih {selectedCategory?.toLowerCase() || ""}
                             </p>
                         </div>
                         <div className="flex items-start justify-center">

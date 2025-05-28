@@ -19,6 +19,7 @@ use App\Models\CashierPrinter;
 use App\Models\UserActivity;
 use App\Services\CashierPrinterService;
 use App\Services\OrderService;
+use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
@@ -72,7 +73,13 @@ class OrderController extends Controller
     public function edit(Request $request, Order $order)
     {
         if (OrderService::is_expired($order))
-            return back()->withErrors(['message' => 'Order telah expired']);
+            return to_route('cashier.order.index')->withErrors(['message' => 'Order telah expired']);
+
+        DB::transaction(function() use ($order) {
+            $order->update([
+                'expired_at' => null
+            ]);
+        });
 
         $order->load(['items:id,order_id,product_id,quantity']);
         $products = Product::with('categories')->get();
@@ -93,7 +100,7 @@ class OrderController extends Controller
     public function checkout(Request $request, Order $order)
     {
         if (OrderService::is_expired($order))
-            return back()->withErrors(['message' => 'Order telah expired']);
+            return to_route('cashier.order.index')->withErrors(['message' => 'Order telah expired']);
 
         $order->load(['items.product']);
         return Inertia::render('Cashier/Order/Checkout', compact('order'));
