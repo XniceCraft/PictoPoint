@@ -7,7 +7,6 @@ use Midtrans\Config;
 use Midtrans\CoreApi;
 use Midtrans\Transaction;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Cache;
 use Exception;
 use Illuminate\Support\Carbon;
 use stdClass;
@@ -39,11 +38,7 @@ class MidtransService
 
     public function cancel(Order $order)
     {
-        $cache = Cache::get(self::$cacheKey . $order->id);
-        if (!$cache)
-            throw new Exception('Transaksi dengan e-wallet tidak ada');
-
-        Cache::delete(self::$cacheKey . $order->id);
+       MidtransCacheService::delete($order->id);
 
         try {
             Transaction::cancel($order->id);
@@ -55,7 +50,7 @@ class MidtransService
 
     public function chargeQris(Order $order): array
     {
-        $cache = Cache::get(self::$cacheKey . $order->id);
+        $cache = MidtransCacheService::get($order->id);
         if ($cache && now()->lessThan(Carbon::parse($cache['expired_at']))) {
             return [
                 'qr_url' => $cache['qr_url'],
@@ -65,7 +60,7 @@ class MidtransService
 
         $order->load(['items.product', 'transaction.cashier']);
         $transaction_details = [
-            'order_id' => $order->id,
+            'order_id' => $order->order_code,
             'gross_amount' => $order->total
         ];
         $item_details = $order->items->map(function ($item) {
@@ -102,15 +97,7 @@ class MidtransService
                 'qr_url' => $this->getQrFromResponse($response),
                 'expiry_time' => $response->expiry_time
             ];
-
-            Cache::put(
-                self::$cacheKey . $order->id,
-                [
-                    'qr_url' => $result['qr_url'],
-                    'expired_at' => $result['expiry_time']
-                ],
-                now()->diffInSeconds(Carbon::parse($result['expired_at']))
-            );
+            MidtransCacheService::create($order->id, $result['qr_url'], $result['expiry_time']);
 
             return $result;
         } catch (Exception $exc) {

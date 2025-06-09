@@ -1,10 +1,11 @@
+import { Separator } from "@/Components/ui/separator";
+import { LuDelete } from "react-icons/lu";
 import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
 import { useEffect, useState } from "react";
 import { route } from 'ziggy-js';
 import toast from "react-hot-toast";
 import formatRupiah from "@/Utils/formatRupiah";
 import Layout from "@/Components/Cashier/Layout";
-import { Separator } from "@/Components/ui/separator";
 
 export default function Checkout() {
     const { order, errors } = usePage().props;
@@ -78,7 +79,6 @@ export default function Checkout() {
 
             <h1 className="mb-5 text-xl font-medium">Checkout</h1>
             <section className="flex gap-6">
-                {/* Left Side - Order Summary */}
                 <div className="flex-1 space-y-4">
                     <div className="bg-white border rounded-lg p-6">
                         <h2 className="text-lg font-medium mb-4">Ringkasan Pesanan</h2>
@@ -102,7 +102,6 @@ export default function Checkout() {
                             </div>
                         </div>
 
-                        {/* Order Items */}
                         <div className="space-y-3">
                             <h3 className="font-medium text-gray-700">Item Pesanan</h3>
                             {order.items.map((item) => (
@@ -116,7 +115,6 @@ export default function Checkout() {
                             ))}
                         </div>
 
-                        {/* Action Buttons */}
                         <div className="mt-6 space-y-2">
                             <Link
                                 href={route('cashier.order.edit', order.order_code)}
@@ -136,12 +134,10 @@ export default function Checkout() {
                     </div>
                 </div>
 
-                {/* Right Side - Payment Keypad */}
                 <div className="w-80">
                     <div className="bg-white border rounded-lg p-6">
                         <h2 className="text-lg font-medium mb-4">Pembayaran</h2>
 
-                        {/* Payment Display */}
                         <div className="mb-6">
                             <div className="bg-gray-50 border rounded-lg p-4 mb-4">
                                 <div className="text-xs text-gray-600 mb-1">Jumlah Bayar</div>
@@ -158,7 +154,6 @@ export default function Checkout() {
                             </div>
                         </div>
 
-                        {/* Quick Amount Button */}
                         <button
                             type="button"
                             onClick={handleExactAmount}
@@ -167,7 +162,6 @@ export default function Checkout() {
                             Uang Pas ({formatRupiah(order.total)})
                         </button>
 
-                        {/* Keypad */}
                         <div className="grid grid-cols-3 gap-2 mb-4">
                             {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
                                 <button
@@ -180,7 +174,6 @@ export default function Checkout() {
                                 </button>
                             ))}
 
-                            {/* Bottom row */}
                             <button
                                 type="button"
                                 onClick={handleClear}
@@ -200,11 +193,10 @@ export default function Checkout() {
                                 onClick={handleBackspace}
                                 className="bg-orange-100 hover:bg-orange-200 text-orange-700 font-medium rounded-lg text-sm px-4 py-3 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-300"
                             >
-                                ⌫
+                                <LuDelete/>
                             </button>
                         </div>
 
-                        {/* Pay Button */}
                         <form onSubmit={handleSubmit}>
                             <button
                                 type="submit"

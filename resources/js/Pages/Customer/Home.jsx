@@ -1,13 +1,15 @@
 import { useMemo } from "react";
 import { usePage, Head } from '@inertiajs/react';
-import Sidebar from "@/Components/Customer/Sidebar/Sidebar";
-import ProductCard from "@/Components/Customer/Card/ProductCard";
-import SearchBar from "@/Components/Customer/Bar/SearchBar";
-import HomeBottomBar from "@/Components/Customer/Bar/HomeBottomBar";
 import { useCart } from "@/hooks/useCart";
 import { useSearch } from "@/hooks/useSearch";
 import { useCategoryScroll } from "@/hooks/useCategoryScroll";
 import { createProductMap, groupProductsByCategory } from "@/Utils/productUtils";
+import Sidebar from "@/Components/Customer/Sidebar/Sidebar";
+import ProductCard from "@/Components/Customer/Card/ProductCard";
+import SearchBar from "@/Components/Customer/Bar/SearchBar";
+import HomeBottomBar from "@/Components/Customer/Bar/HomeBottomBar";
+import asset from "@/Utils/asset";
+import useAudio from "@/Utils/useAudio";
 
 export default function Home() {
     const { products, categories } = usePage().props;
@@ -26,6 +28,9 @@ export default function Home() {
         deleteFromCart,
         addQty
     } = useCart(productMap);
+
+    const { play: playTouch } = useAudio(asset('/assets/sfx/Touch.m4a'));
+    const { play: playErase } = useAudio(asset('/assets/sfx/Erase.m4a'));
 
     return (
         <>
@@ -57,6 +62,7 @@ export default function Home() {
                                     cartItems={cartItems}
                                     product={product}
                                     addQty={addQty}
+                                    playTouch={playTouch}
                                 />
                             ))}
                         </div>
@@ -86,6 +92,7 @@ export default function Home() {
                                                 product={product}
                                                 cartItems={cartItems}
                                                 addQty={addQty}
+                                                playTouch={playTouch}
                                             />
                                         ))}
                                     </div>
@@ -102,6 +109,8 @@ export default function Home() {
                         totalPrice={totalPrice}
                         cartItems={cartItems}
                         setCartItems={setCartItems}
+                        playTouch={playTouch}
+                        playErase={playErase}
                     />
                 </main>
             </div>

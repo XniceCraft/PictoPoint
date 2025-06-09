@@ -1,5 +1,5 @@
 import { Head, usePage } from "@inertiajs/react";
-import { HiOutlineCurrencyDollar, HiOutlineShoppingCart, HiShoppingBag } from "react-icons/hi";
+import { LuChefHat, LuClock, LuDollarSign, LuCheck, LuUtensils } from "react-icons/lu";
 import formatRupiah from "../../Utils/formatRupiah";
 import Layout from "@/Components/Cashier/Layout";
 import OrderCardInfo from "@/Components/Cashier/Order/OrderCardInfo";
@@ -18,39 +18,15 @@ export default function Home() {
                 <h1 className="uppercase text-gray-700 font-semibold text-sm mb-3">Rekap Transaksi Hari Ini</h1>
                 <div className="g-3 row row-cols-1 md:row-cols-2 lg:row-cols-3">
                     <div className="col">
-                        <div className="bg-white border rounded-xl p-6 flex items-center h-full">
-                            <div className="bg-teal-500 text-white p-2 rounded-full">
-                                <HiOutlineCurrencyDollar className="size-6" />
-                            </div>
-                            <div className="ms-4">
-                                <h1 className="font-medium text-gray-700 text-sm mb-1">Pemasukan Hari Ini</h1>
-                                <p className="text-xl font-medium">{formatRupiah(today.transaction_sum)}</p>
-                            </div>
-                        </div>
+                        <OrderCardInfo color="bg-green-100 text-green-600" icon={<LuDollarSign className="size-6" />} label="Transaksi Hari Ini" value={formatRupiah(today.transaction_sum)} />
                     </div>
 
                     <div className="col">
-                        <div className="bg-white border rounded-xl p-6 flex items-center h-full">
-                            <div className="bg-teal-500 text-white p-2 rounded-full">
-                                <HiOutlineShoppingCart className="size-6" />
-                            </div>
-                            <div className="ms-4">
-                                <h1 className="font-medium text-gray-700 text-sm mb-1">Jumlah Pemasukan Hari Ini</h1>
-                                <p className="text-xl font-medium">{today.transaction_count}</p>
-                            </div>
-                        </div>
+                        <OrderCardInfo color="bg-purple-100 text-purple-600" icon={<LuClock className="size-6" />} label="Jumlah Transaksi Hari Ini" value={today.transaction_count} />
                     </div>
 
                     <div className="col">
-                        <div className="bg-white border rounded-xl p-6 flex items-center h-full">
-                            <div className="bg-teal-500 text-white p-2 rounded-full">
-                                <HiShoppingBag className="size-6" />
-                            </div>
-                            <div className="ms-4">
-                                <h1 className="font-medium text-gray-700 text-sm mb-1">Jumlah Penjualan Hari Ini</h1>
-                                <p className="text-xl font-medium">{today.order_count}</p>
-                            </div>
-                        </div>
+                        <OrderCardInfo color="bg-blue-100 text-blue-600" icon={<LuChefHat className="size-6" />} label="Jumlah Pesanan Hari Ini" value={today.order_count} />
                     </div>
                 </div>
             </section>
@@ -58,23 +34,23 @@ export default function Home() {
                 <h1 className="uppercase text-gray-700 font-semibold text-sm mb-3">Ringkasan Order</h1>
                 <div className="g-3 row row-cols-1 md:row-cols-2 lg:row-cols-4">
                     <div className="col">
-                        <OrderCardInfo background="bg-orange-500" icon={<HiOutlineShoppingCart className="size-6" />} label="Menunggu Pembayaran" value={order_count.waiting_payment} />
+                        <OrderCardInfo color="bg-orange-100 text-orange-600" icon={<LuDollarSign className="size-6" />} label="Menunggu Pembayaran" value={order_count.waiting_payment} />
                     </div>
 
                     <div className="col">
-                        <OrderCardInfo background="bg-yellow-500" icon={<HiOutlineShoppingCart className="size-6" />} label="Menunggu Konfirmasi" value={order_count.waiting_confirmation} />
+                        <OrderCardInfo color="bg-yellow-100 text-yellow-600" icon={<LuClock className="size-6" />} label="Menunggu Konfirmasi" value={order_count.waiting_confirmation} />
                     </div>
 
                     <div className="col">
-                        <OrderCardInfo background="bg-blue-500" icon={<HiOutlineShoppingCart className="size-6" />} label="Sedang Disiapkan" value={order_count.preparing} />
+                        <OrderCardInfo color="bg-blue-100 text-blue-600" icon={<LuChefHat className="size-6" />} label="Sedang Disiapkan" value={order_count.preparing} />
                     </div>
 
                     <div className="col">
-                        <OrderCardInfo background="bg-teal-500" icon={<HiOutlineShoppingCart className="size-6" />} label="Siap Diambil" value={order_count.ready} />
+                        <OrderCardInfo color="bg-green-100 text-green-600" icon={<LuUtensils className="size-6" />} label="Siap Diambil" value={order_count.ready} />
                     </div>
 
                     <div className="col">
-                        <OrderCardInfo background="bg-green-500" icon={<HiOutlineShoppingCart className="size-6" />} label="Selesai" value={order_count.completed} />
+                        <OrderCardInfo color="bg-purple-100 text-purple-600" icon={<LuCheck className="size-6" />} label="Selesai" value={order_count.completed} />
                     </div>
                 </div>
             </section>

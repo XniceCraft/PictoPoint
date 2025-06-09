@@ -1,23 +1,23 @@
 import { FaPlus, FaMinus, FaShoppingCart } from "react-icons/fa";
-import { useState, useEffect, useRef } from "react";
+import { Button } from "@/Components/ui/button";
+import { useState, useEffect } from "react";
 import Modal from "react-modal";
 import Swal from "sweetalert2";
 import AddToCartButton from "./AddToCartButton";
+import asset from "@/Utils/asset";
 import formatRupiah from "@/Utils/formatRupiah";
-import { Button } from "@/Components/ui/button";
 import toast from "react-hot-toast";
+import useAudio from "@/Utils/useAudio";
 
 Modal.setAppElement("#app");
 
-const ProductCard = ({ product, cartItems, addQty }) => {
-    console.log(addQty)
+const ProductCard = ({ product, cartItems, addQty, playTouch }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [quantity, setQuantity] = useState(0);
     const [remainStock, setRemainStock] = useState(product.stock);
     const [totalPrice, setTotalPrice] = useState(0);
     const [cartQuantity, setCartQuantity] = useState(cartItems[product.id]?.quantity || 0);
-    const audioRef = useRef(null);
-
+    const { play: playCart } = useAudio(asset('/assets/sfx/Buying.m4a'));
 
     useEffect(() => {
         setCartQuantity(cartItems[product.id]?.quantity || 0);
@@ -30,15 +30,12 @@ const ProductCard = ({ product, cartItems, addQty }) => {
 
     const handleAddToCart = () => {
         if (quantity === 0 || remainStock < 0) return;
+        
+        playCart();
 
         setIsModalOpen(false);
         addQty(product, quantity);
         setQuantity(0);
-
-        if (audioRef.current) {
-            audioRef.current.currentTime = 0;
-            audioRef.current.play();
-        }
 
         Swal.fire({
             title: "Berhasil!",
@@ -48,16 +45,19 @@ const ProductCard = ({ product, cartItems, addQty }) => {
             showConfirmButton: false,
             customClass: {
                 title: 'text-green-600',
+                popup: 'rounded-xl p-12'
             },
         });
     };
 
     const cancelAddToCart = () => {
+        playTouch();
         setIsModalOpen(false);
         setQuantity(0);
     };
 
     const incrementLocal = () => {
+        playTouch();
         if (remainStock > 0) {
             setQuantity((lastQty) => lastQty + 1);
             return;
@@ -66,6 +66,7 @@ const ProductCard = ({ product, cartItems, addQty }) => {
     };
 
     const decrementLocal = () => {
+        playTouch();
         if (quantity <= 0)
             return;
 
@@ -78,7 +79,6 @@ const ProductCard = ({ product, cartItems, addQty }) => {
                 onClick={() => setIsModalOpen(true)}
                 className="bg-gray-50 shadow-md rounded-xl max-w-72 relative cursor-pointer overflow-hidden"
             >
-                <audio ref={audioRef} src="/sounds/PushRank.mp3" preload="auto" />
                 <img
                     src={`/storage/${product.image}`}
                     alt={product.name}

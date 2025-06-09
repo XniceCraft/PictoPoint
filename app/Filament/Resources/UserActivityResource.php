@@ -23,7 +23,6 @@ class UserActivityResource extends Resource
 
     protected static ?string $navigationGroup = 'Sistem';
 
-
     public static function form(Form $form): Form
     {
         return $form

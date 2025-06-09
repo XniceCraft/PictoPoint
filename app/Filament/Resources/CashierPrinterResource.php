@@ -19,6 +19,10 @@ class CashierPrinterResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
+    protected static ?string $navigationLabel = 'Printer';
+
+    protected static ?string $navigationGroup = 'Sistem';
+
     public static function form(Form $form): Form
     {
         return $form

@@ -75,7 +75,7 @@ class OrderController extends Controller
         if (OrderService::is_expired($order))
             return to_route('cashier.order.index')->withErrors(['message' => 'Order telah expired']);
 
-        DB::transaction(function() use ($order) {
+        DB::transaction(function () use ($order) {
             $order->update([
                 'expired_at' => null
             ]);
@@ -109,11 +109,11 @@ class OrderController extends Controller
     public function destroy(Request $request, Order $order)
     {
         try {
-            UserActivity::info($request->user(), "Menghapus pesanan No. #{$order->id}");
+            UserActivity::info($request->user(), "Membatalkan pesanan No. #{$order->id}");
 
-            $order->delete();
+            OrderService::cancel($order);
 
-            return to_route('cashier.order.index')->with('success', 'Order berhasil dihapus');
+            return to_route('cashier.order.index')->with('success', 'Order berhasil dibatalkan');
         } catch (AlreadyPaidException $exc) {
             return back()->withErrors(['message' => $exc->getMessage()]);
         }
@@ -127,13 +127,16 @@ class OrderController extends Controller
             if (!$printer_id)
                 return back()->withErrors(['printer' => 'Printer untuk kasir tidak ditemukan']);
 
-            CashierPrinterService::receipt($order, $printer_id);
+            try {
+                CashierPrinterService::receipt($order, $printer_id);
+            } catch (PrinterServiceException) {
+            }
             OrderService::payCash($request, $order, $fields);
 
             UserActivity::info($request->user(), "Melakukan pembayaran pesanan No. #{$order->id}");
 
             return to_route('cashier.order.index')->with('success', 'Order berhasil dibuat');
-        } catch (OrderExpiredException | AlreadyPaidException | PrinterServiceException | InsufficientStockException | InsufficientStockException $exc) {
+        } catch (OrderExpiredException | AlreadyPaidException | InsufficientStockException | InsufficientStockException $exc) {
             return back()->withErrors(['printer' => $exc->getMessage()]);
         }
     }

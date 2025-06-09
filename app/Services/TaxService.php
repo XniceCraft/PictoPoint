@@ -2,55 +2,72 @@
 
 namespace App\Services;
 
+use App\Enums\PaymentMethod;
+
 /**
- * Service for calculating tax and total amounts based on payment method.
+ * TaxService provides utility methods for calculating tax and total payment amounts
+ * based on different payment methods, including support for e-wallet (QRIS) fees.
+ *
+ * This service centralizes tax logic, ensuring consistent calculations across the application.
+ *
+ * Usage example:
+ *   $tax = TaxService::calculateStandardTax(10000);
+ *   $total = TaxService::calculateTotal(10000, PaymentMethod::E_WALLET);
  */
 class TaxService
 {
     /**
-     * The tax rate percentage.
+     * The standard tax rate percentage applied to all payments.
      *
-     * @var int
+     * @var float
      */
-    protected static float $taxRate = 2;
+    public static float $taxRate = 2.0;
 
     /**
-     * The value added tax rate percentage.
+     * The additional QRIS (e-wallet) fee percentage.
      *
-     * @var int
+     * @var float
      */
-    protected static float $vat = 11;
-
+    public static float $qrisTaxRate = 0.7;
 
     /**
-     * Calculate the tax amount based on the original amount and payment method.
+     * Calculate the additional fee for QRIS (e-wallet) payments using Midtrans.
+     *
+     * @param int $totalAmount The amount (including tax) before QRIS fee.
+     * @return int The calculated QRIS fee, rounded up to the nearest integer.
+     */
+    public static function calculateMidtransFee(int $totalAmount): int
+    {
+        return ceil($totalAmount * self::$qrisTaxRate / 100);
+    }
+
+    /**
+     * Calculate the total tax amount for a given payment, not including QRIS fee.
      *
      * @param int $originalAmount The original amount before tax.
-     * @param string $paymentMethod The payment method (e.g., 'e-wallet').
-     * @return int The calculated tax amount (rounded up).
+     * @return int The total tax amount based on the standard tax rate, rounded up.
      */
-    public static function calculateTax(int $originalAmount, string $paymentMethod = ""): int
+    public static function calculateStandardTax(int $originalAmount): int
     {
-        if ($paymentMethod == "e-wallet") {
-            $transactionFee = $originalAmount * 0.7;
-            $midtransFee = $transactionFee * self::$vat / 100;
-            return ceil($midtransFee);
-        }
-
         return ceil($originalAmount * self::$taxRate / 100);
     }
 
     /**
-     * Calculate the total amount including tax, rounded up to the nearest hundred.
+     * Calculate the total payment amount, including tax and any additional fees.
+     * For standard payments, the result is rounded up to the nearest 1000.
+     * For e-wallet payments, an additional QRIS fee is applied after rounding.
      *
      * @param int $originalAmount The original amount before tax.
-     * @param string $paymentMethod The payment method (e.g., 'e-wallet').
-     * @return int The total amount including tax, rounded up to the nearest hundred.
+     * @param PaymentMethod|null $paymentMethod The payment method (defaults to null for standard payments).
+     * @return int The total payment amount.
      */
-    public static function calculateTotal(int $originalAmount, string $paymentMethod = ""): int
-    {
-        $tax = self::calculateTax($originalAmount, $paymentMethod);
-        $total = $originalAmount + $tax;
-        return ceil($total / 100) * 100;
+    public static function calculateTotal(int $originalAmount, ?PaymentMethod $paymentMethod = null): int
+    {   
+        $tax = self::calculateStandardTax($originalAmount);
+        $subtotalWithTax = ceil(($originalAmount + $tax) / 1000) * 1000;
+        if ($paymentMethod === PaymentMethod::E_WALLET) {
+            return $subtotalWithTax + self::calculateMidtransFee($subtotalWithTax);
+        }
+        return $subtotalWithTax;
     }
 }

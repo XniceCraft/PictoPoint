@@ -10,13 +10,17 @@ export default function AddToCartButton({ handleAddToCart, quantity, remainStock
             disabled={isOutOfStock}
             className={`${isOutOfStock
                 ? "bg-gray-300 cursor-not-allowed"
-                : "bg-teal-500 hover:bg-teal-600"
+                : (
+                    quantity === 0 ? "bg-gray-600 hover:bg-gray-700" : "bg-teal-500 hover:bg-teal-600"
+                )
                 } ${baseClass}`}
         >
             <FaShoppingCart />
             {isOutOfStock
                 ? "Stok habis"
-                : "Tambah ke keranjang"}
+                : (
+                    quantity === 0 ? "Tambah terlebih dahulu!" : "Tambah ke keranjang"
+                )}
         </button>
     );
 }

@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Enums\PaymentMethod;
 use App\Events\OrderExpiredUpdate;
 use App\Exceptions\AlreadyPaidException;
 use App\Exceptions\ProductNotFoundException;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\InsufficientPaidAmountException;
 use App\Exceptions\OrderExpiredException;
+use App\Jobs\CancelExpiredOrder;
 use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 use App\Models\Order;
@@ -102,6 +104,8 @@ class OrderService
             $order->load('items.product');
             return $order;
         });
+
+        CancelExpiredOrder::dispatch($order->id)->delay(now()->addMinutes(self::EXPIRED_IN_MINUTES));
     }
 
     /**
@@ -112,14 +116,17 @@ class OrderService
      */
     public static function cancel(Order $order)
     {
-        OrderService::validate($order);
+        if ($order->payment_status === 'paid')
+            throw new AlreadyPaidException('Pesanan telah dibayar');
 
         DB::transaction(function () use ($order) {
             foreach ($order->items as $item) {
                 $product = $item->product;
                 $product->update(['stock' => $product->stock + $item->quantity]);
             }
-            $order->delete();
+            $order->update([
+                'order_status' => 'canceled'
+            ]);
         });
     }
 
@@ -180,6 +187,8 @@ class OrderService
 
             return $order->load('items.product');
         });
+
+        CancelExpiredOrder::dispatch($order->id)->delay(now()->addMinutes(self::EXPIRED_IN_MINUTES));
     }
 
     /**
@@ -232,15 +241,35 @@ class OrderService
         DB::transaction(function () use ($order) {
             $order->update([
                 'expired_at' => now()->addMinutes(OrderService::EXPIRED_IN_MINUTES + 1),
-                'total' => TaxService::calculateTotal($order->subtotal, "e-wallet"),
+                'total' => TaxService::calculateTotal($order->subtotal, PaymentMethod::E_WALLET),
             ]);
         });
 
+        CancelExpiredOrder::dispatch($order->id)->delay(now()->addMinutes(self::EXPIRED_IN_MINUTES + 1));
         OrderExpiredUpdate::dispatch($order);
 
         $midtrans = new MidtransService();
         $result = $midtrans->chargeQris($order);
 
         return $result;
+    }
+
+    public static function EWalletSettlement(Order $order, string $paid_at)
+    {
+        DB::transaction(function () use ($order, $paid_at) {
+            $order->update([
+                'order_status' => 'preparing',
+                'payment_status' => 'paid',
+                'expired_at' => null
+            ]);
+
+            $order->transaction()->create([
+                'payment_method' => 'e-wallet',
+                'amount' => $order->total,
+                'paid_amount' => $order->total,
+                'change' => 0,
+                'paid_at' => $paid_at
+            ]);
+        });
     }
 }

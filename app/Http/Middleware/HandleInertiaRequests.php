@@ -46,6 +46,7 @@ class HandleInertiaRequests extends Middleware
                 : null,
             'csrf_token' => csrf_token(),
             'success' => $request->session()->get('success'),
+            'base_url' => env('APP_URL'),
         ]);
     }
 }

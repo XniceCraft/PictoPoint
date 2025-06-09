@@ -3,8 +3,9 @@ import { route } from "ziggy-js";
 import { calculateAmount } from '@/Utils/tax';
 import formatRupiah from "@/Utils/formatRupiah";
 
-const CartbottomBar = ({ totalPrice, cartItems }) => {
+const CartbottomBar = ({ totalPrice, cartItems, playTouch }) => {
     const handleCheckout = () => {
+        playTouch();
         router.post(route('customer.order.create'), {
             notes: '',
             items: Object.values(cartItems)

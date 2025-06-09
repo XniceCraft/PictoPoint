@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Exports\TransactionExport;
 use App\Filament\Resources\TransactionResource\Pages;
 use App\Models\Transaction;
+use App\Services\TaxService;
 use Filament\Actions\Exports\ExportColumn;
 use pxlrbt\FilamentExcel\Actions\Tables\ExportAction;
 use Filament\Forms\Form;
@@ -59,10 +60,6 @@ class TransactionResource extends Resource
                 Tables\Columns\TextColumn::make('amount')
                     ->label('Total')
                     ->money('IDR')
-                    ->sortable(),
-                Tables\Columns\TextColumn::make('paid_amount')
-                    ->label('Bayar')
-                    ->money('IDR')
                     ->sortable()
                     ->summarize([
                         Summarizers\Sum::make()
@@ -77,6 +74,27 @@ class TransactionResource extends Resource
                             ->label('Semua')
                             ->money("IDR"),
                     ]),
+                Tables\Columns\TextColumn::make('tax')
+                    ->label("Biaya Penanganan")
+                    ->money('IDR')
+                    ->getStateUsing(function($record) {
+                        return $record->order->total -  $record->order->subtotal;
+                    })
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('midtrans_fee')
+                    ->label("Biaya Midtrans")
+                    ->money('IDR')
+                    ->getStateUsing(function($record) {
+                        if ($record->payment_method !== 'e-wallet')
+                            return 0;
+                        $subtotalWithTax = $record->order->subtotal + TaxService::calculateStandardTax($record->order->subtotal);
+                        return TaxService::calculateMidtransFee($subtotalWithTax);
+                    })
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('paid_amount')
+                    ->label('Bayar')
+                    ->money('IDR')
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('change')
                     ->label('Kembalian')
                     ->money('IDR')

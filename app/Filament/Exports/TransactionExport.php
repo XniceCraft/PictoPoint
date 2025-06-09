@@ -7,6 +7,7 @@ use Maatwebsite\Excel\Events\BeforeSheet;
 use pxlrbt\FilamentExcel\Exports\ExcelExport;
 use Illuminate\Support\Number;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use pxlrbt\FilamentExcel\Columns\Column;
 
 class TransactionExport extends ExcelExport
 {

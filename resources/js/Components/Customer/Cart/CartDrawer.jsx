@@ -17,10 +17,14 @@ const CartDrawer = ({
     decreaseQty,
     deleteFromCart,
     totalPrice,
+    playTouch,
+    playErase
 }) => {
     return (
         <Drawer>
-            <DrawerTrigger asChild>
+            <DrawerTrigger asChild onClick={() => {
+                playTouch();
+            }}>
                 <button className="text-xl py-4 font-semibold rounded-md px-14 bg-[#13BFAA] text-white hover:bg-teal-500">
                     Lihat Pesanan Saya
                 </button>
@@ -57,6 +61,8 @@ const CartDrawer = ({
                                     increaseQty={increaseQty}
                                     decreaseQty={decreaseQty}
                                     deleteFromCart={deleteFromCart}
+                                    playTouch={playTouch}
+                                    playErase={playErase}
                                 />
                             })}
                         </div>
@@ -64,7 +70,7 @@ const CartDrawer = ({
                 </div>
 
                 <div className="fixed bottom-0 left-0 w-full">
-                    <CartBottomBar totalPrice={totalPrice} cartItems={cartItems} />
+                    <CartBottomBar totalPrice={totalPrice} cartItems={cartItems} playTouch={playTouch} />
                 </div>
             </DrawerContent>
         </Drawer>

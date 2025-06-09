@@ -5,7 +5,9 @@ namespace App\Services;
 use Illuminate\Support\Facades\Http;
 use App\Exceptions\PrinterServiceException;
 use App\Models\Order;
+use GuzzleHttp\Exception\ConnectException;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Log;
 
 class CashierPrinterService
 {
@@ -30,6 +32,8 @@ class CashierPrinterService
                 ->withQueryParameters(['printer_id' => $printer_id])
                 ->post("{$host}/print_receipt", [
                     'order_id' => $order->id,
+                    'subtotal' => $order->subtotal,
+                    'total' => $order->total,
                     'transaction' => [
                         'cashier' => $transaction->cashier->name,
                         'payment_method' => $transaction->payment_method,
@@ -40,11 +44,13 @@ class CashierPrinterService
                     ],
                     'items' => $items,
                 ]);
-        } catch (ConnectionException) {
-            throw new PrinterServiceException("Koneksi ke printer gagal. Harap hubungi petugas.");
-        }
 
-        if ($response->status() !== 201)
-            throw new PrinterServiceException("Terjadi kesalahan dengan server printer. Harap hubungi petugas.");
+            if (!$response->successful()) {
+                Log::error("Cashier printer gagal.");
+                throw new PrinterServiceException("Terjadi kesalahan dengan printer kasir. Harap hubungi petugas.");
+            }
+        } catch (ConnectionException | ConnectException) {
+            throw new PrinterServiceException("Koneksi ke printer kasir gagal. Harap hubungi petugas.");
+        }
     }
 }
