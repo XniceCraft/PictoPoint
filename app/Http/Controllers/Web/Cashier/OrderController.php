@@ -123,19 +123,20 @@ class OrderController extends Controller
     {
         $fields = $request->validated();
         try {
-            $printer_id = CashierPrinter::where('cashier_id', $request->user()->id)->first();
-            if (!$printer_id)
+            $printer = CashierPrinter::where('cashier_id', $request->user()->id)->first();
+            OrderService::payCash($request, $order, $fields);
+            if (!$printer)
                 return back()->withErrors(['printer' => 'Printer untuk kasir tidak ditemukan']);
 
             try {
-                CashierPrinterService::receipt($order, $printer_id);
+                CashierPrinterService::receipt($order, $printer->printer_id);
             } catch (PrinterServiceException) {
             }
-            OrderService::payCash($request, $order, $fields);
+            
 
             UserActivity::info($request->user(), "Melakukan pembayaran pesanan No. #{$order->id}");
 
-            return to_route('cashier.order.index')->with('success', 'Order berhasil dibuat');
+            return to_route('cashier.order.index')->with('success', 'Order berhasil dibayar');
         } catch (OrderExpiredException | AlreadyPaidException | InsufficientStockException | InsufficientStockException $exc) {
             return back()->withErrors(['printer' => $exc->getMessage()]);
         }

@@ -182,7 +182,7 @@ class OrderService
                 'subtotal' => $total,
                 'total' => TaxService::calculateTotal($total),
                 'notes' => $fields['notes'] ?? "",
-                'expired_at' => now()->addMinutes(OrderService::EXPIRED_IN_MINUTES),
+                'expired_at' => null,
             ]);
 
             return $order->load('items.product');

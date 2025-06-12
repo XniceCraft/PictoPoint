@@ -15,7 +15,7 @@ class CashierPrinterService
     {
         $order->load(['items.product', 'transaction.cashier']);
 
-        $host = env('CASHIER_PRINTER_HOST', "http://127.0.0.1:9000");
+        $host = env('CASHIER_PRINTER_HOST', "http://192.168.1.3:9000");
         $items = $order->items->map(function ($item) {
             return [
                 'name' => $item->product->name,
@@ -35,8 +35,8 @@ class CashierPrinterService
                     'subtotal' => $order->subtotal,
                     'total' => $order->total,
                     'transaction' => [
-                        'cashier' => $transaction->cashier->name,
-                        'payment_method' => $transaction->payment_method,
+                        'cashier' => $transaction?->cashier?->name,
+                        'payment_method' => $transaction?->payment_method,
                         'amount' => $transaction->amount,
                         'paid_amount' => $transaction->paid_amount,
                         'change' => $transaction->change,
