@@ -1,25 +1,11 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import React from 'react';
 
-// Throttle utility function for better performance
-const throttle = (func, wait) => {
-    let timeout;
-    return function executedFunction(...args) {
-        const later = () => {
-            clearTimeout(timeout);
-            func(...args);
-        };
-        clearTimeout(timeout);
-        timeout = setTimeout(later, wait);
-    };
-};
-
 export const useCategoryScroll = (categories, search) => {
     const [selectedCategory, setSelectedCategory] = useState(categories[0]?.name || '');
     const observerRef = useRef(null);
     const isManualScrollRef = useRef(false);
     const scrollTimeoutRef = useRef(null);
-    const lastSelectedRef = useRef(selectedCategory);
 
     const categoryRefs = useMemo(() => {
         const refs = {};
@@ -29,52 +15,36 @@ export const useCategoryScroll = (categories, search) => {
         return refs;
     }, [categories]);
 
-    // Throttled category selection to prevent excessive updates
-    const throttledSetCategory = useMemo(
-        () => throttle((categoryName) => {
-            if (categoryName !== lastSelectedRef.current && !isManualScrollRef.current) {
-                setSelectedCategory(categoryName);
-                lastSelectedRef.current = categoryName;
-            }
-        }, 100),
-        []
-    );
-
+    // Handle manual category selection from sidebar
     const changeCategory = useCallback((category) => {
-        // Immediately prevent observer interference
+        // Prevent observer from interfering during manual scroll
         isManualScrollRef.current = true;
+        setSelectedCategory(category);
         
-        // Clear any existing timeouts
+        // Clear any existing timeout
         if (scrollTimeoutRef.current) {
             clearTimeout(scrollTimeoutRef.current);
         }
         
-        // Update selection immediately for responsive UI
-        setSelectedCategory(category);
-        lastSelectedRef.current = category;
-        
         const ref = categoryRefs[category];
         if (ref?.current) {
-            // Use requestAnimationFrame for smoother scrolling
-            requestAnimationFrame(() => {
-                ref.current.scrollIntoView({ 
-                    behavior: 'smooth', 
-                    block: 'start',
-                    inline: 'nearest'
-                });
+            ref.current.scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'start',
+                inline: 'nearest'
             });
             
-            // Reset manual scroll flag after animation
+            // Re-enable observer after scroll animation completes
             scrollTimeoutRef.current = setTimeout(() => {
                 isManualScrollRef.current = false;
-            }, 800);
+            }, 1000);
         } else {
-            // Reset immediately if no ref found
+            // Re-enable immediately if no ref found
             isManualScrollRef.current = false;
         }
     }, [categoryRefs]);
 
-    // Optimized intersection observer setup
+    // Setup intersection observer to detect which category is in view
     const setupObserver = useCallback(() => {
         // Clean up existing observer
         if (observerRef.current) {
@@ -88,56 +58,71 @@ export const useCategoryScroll = (categories, search) => {
 
         observerRef.current = new IntersectionObserver(
             (entries) => {
-                // Skip if manually scrolling
-                if (isManualScrollRef.current) return;
+                // Skip updates during manual scrolling
+                if (isManualScrollRef.current) {
+                    return;
+                }
 
-                const visibleEntries = entries.filter(entry => entry.isIntersecting);
-                
-                if (visibleEntries.length > 0) {
-                    // Find most visible section
-                    const mostVisible = visibleEntries.reduce((prev, current) => 
-                        current.intersectionRatio > prev.intersectionRatio ? current : prev
-                    );
+                // Find all visible sections
+                const visibleSections = entries
+                    .filter(entry => entry.isIntersecting)
+                    .map(entry => ({
+                        name: entry.target.getAttribute('data-category'),
+                        ratio: entry.intersectionRatio,
+                        top: entry.boundingClientRect.top
+                    }))
+                    .filter(section => section.name);
 
-                    const categoryName = mostVisible.target.getAttribute('data-category');
-                    if (categoryName) {
-                        throttledSetCategory(categoryName);
+                if (visibleSections.length > 0) {
+                    // Sort by intersection ratio (most visible first)
+                    // If ratios are similar, prefer the one closer to top
+                    visibleSections.sort((a, b) => {
+                        const ratioDiff = b.ratio - a.ratio;
+                        if (Math.abs(ratioDiff) < 0.1) {
+                            // If intersection ratios are similar, prefer the one with smaller top value (closer to top)
+                            return Math.abs(a.top) - Math.abs(b.top);
+                        }
+                        return ratioDiff;
+                    });
+
+                    const mostVisibleCategory = visibleSections[0].name;
+                    
+                    // Only update if the category actually changed
+                    if (mostVisibleCategory !== selectedCategory) {
+                        setSelectedCategory(mostVisibleCategory);
                     }
                 }
             },
             {
                 root: null,
-                rootMargin: '-20% 0px -40% 0px',
-                threshold: [0.1, 0.5, 0.9] // Simplified thresholds for better performance
+                rootMargin: '-10% 0px -50% 0px', // Trigger when section is 10% from top and 50% from bottom
+                threshold: [0, 0.1, 0.25, 0.5, 0.75, 1.0] // Multiple thresholds for better detection
             }
         );
 
-        // Observe category sections
+        // Observe all category sections
         Object.entries(categoryRefs).forEach(([categoryName, ref]) => {
             if (ref.current) {
                 observerRef.current.observe(ref.current);
             }
         });
-    }, [categoryRefs, throttledSetCategory, search]);
+    }, [categoryRefs, selectedCategory, search]);
 
-    // Setup observer with proper cleanup
+    // Setup observer when not searching
     useEffect(() => {
         if (search.trim() === '') {
-            // Use requestIdleCallback if available, otherwise setTimeout
-            if (window.requestIdleCallback) {
-                const idleId = requestIdleCallback(setupObserver, { timeout: 100 });
-                return () => window.cancelIdleCallback(idleId);
-            } else {
-                const timeoutId = setTimeout(setupObserver, 50);
-                return () => clearTimeout(timeoutId);
-            }
-        }
-        
-        return () => {
+            // Small delay to ensure DOM elements are ready
+            const timeoutId = setTimeout(() => {
+                setupObserver();
+            }, 100);
+            
+            return () => clearTimeout(timeoutId);
+        } else {
+            // Disconnect observer when searching
             if (observerRef.current) {
                 observerRef.current.disconnect();
             }
-        };
+        }
     }, [setupObserver, search]);
 
     // Cleanup on unmount

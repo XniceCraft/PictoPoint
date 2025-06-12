@@ -48,8 +48,10 @@ export default function Home() {
                     selectedCategory={selectedCategory}
                     categories={categories}
                 />
+                
+                {/* Main content area with proper padding for fixed bottom bar */}
                 <main 
-                    className="ml-20 w-full px-8 overflow-y-auto"
+                    className="ml-20 w-full px-8 overflow-y-auto pb-48"
                     style={{ 
                         scrollBehavior: 'smooth',
                         willChange: 'scroll-position',
@@ -67,7 +69,7 @@ export default function Home() {
                     </section>
 
                     {search.trim() !== '' ? (
-                        <div className="w-fit grid grid-cols-3 gap-8 justify-items-center items-center pb-40 mb-40 mt-4">
+                        <div className="w-fit grid grid-cols-3 gap-8 justify-items-center items-center mt-4 mb-8">
                             {searchResults.map((product) => (
                                 <ProductCard
                                     key={product.id}
@@ -79,7 +81,7 @@ export default function Home() {
                             ))}
                         </div>
                     ) : (
-                        <div className="space-y-8 pb-40 mb-40">
+                        <div className="space-y-8 mb-8">
                             {categories.map((category) => (
                                 <CategorySection
                                     key={category.id}
@@ -93,19 +95,20 @@ export default function Home() {
                             ))}
                         </div>
                     )}
-
-                    <HomeBottomBar
-                        productMap={productMap}
-                        increaseQty={increaseQty}
-                        decreaseQty={decreaseQty}
-                        deleteFromCart={deleteFromCart}
-                        totalPrice={totalPrice}
-                        cartItems={cartItems}
-                        setCartItems={setCartItems}
-                        playTouch={playTouch}
-                        playErase={playErase}
-                    />
                 </main>
+
+                {/* Bottom bar - uses its own fixed positioning */}
+                <HomeBottomBar
+                    productMap={productMap}
+                    increaseQty={increaseQty}
+                    decreaseQty={decreaseQty}
+                    deleteFromCart={deleteFromCart}
+                    totalPrice={totalPrice}
+                    cartItems={cartItems}
+                    setCartItems={setCartItems}
+                    playTouch={playTouch}
+                    playErase={playErase}
+                />
             </div>
         </>
     );
