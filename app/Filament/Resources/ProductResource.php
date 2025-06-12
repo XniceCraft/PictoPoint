@@ -60,7 +60,6 @@ class ProductResource extends Resource
                 Forms\Components\FileUpload::make('image')
                     ->label('Gambar')
                     ->image()
-                    ->optimize('webp')
                     ->imageEditor()
                     ->directory('products')
                     ->required(),
