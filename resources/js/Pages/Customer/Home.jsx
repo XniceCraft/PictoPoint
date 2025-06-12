@@ -16,8 +16,8 @@ export default function Home() {
     const productMap = useMemo(() => createProductMap(products), [products]);
     const groupedProducts = useMemo(() => groupProductsByCategory(products, categories), [products, categories]);
 
-    const { selectedCategory, categoryRefs, changeCategory } = useCategoryScroll(categories, '');
-    const { search, currentProduct, onChangeSearch, clearSearch } = useSearch(products, selectedCategory);
+    const { search, currentProduct, onChangeSearch, clearSearch } = useSearch(products, '');
+    const { selectedCategory, categoryRefs, changeCategory } = useCategoryScroll(categories, search);
     const {
         cartItems,
         setCartItems,
@@ -31,6 +31,11 @@ export default function Home() {
     const { play: playTouch } = useAudio('/assets/sfx/Touch.m4a');
     const { play: playErase } = useAudio('/assets/sfx/Erase.m4a');
 
+    const searchResults = useMemo(() => {
+        if (search.trim() === '') return [];
+        return currentProduct;
+    }, [currentProduct, search]);
+
     return (
         <>
             <Head>
@@ -42,7 +47,7 @@ export default function Home() {
                     selectedCategory={selectedCategory}
                     categories={categories}
                 />
-                <main className="ml-20 w-full px-8 overflow-y-auto">
+                <main className="ml-20 w-full px-8 overflow-y-auto scroll-smooth">
                     <section className="w-full flex justify-between items-center pt-6">
                         <div>
                             <h1 className="text-3xl font-semibold">Selamat Datang</h1>
@@ -55,7 +60,7 @@ export default function Home() {
 
                     {search.trim() !== '' ? (
                         <div className="w-fit grid grid-cols-3 gap-8 justify-items-center items-center pb-40 mb-40 mt-4">
-                            {currentProduct.map((product) => (
+                            {searchResults.map((product) => (
                                 <ProductCard
                                     key={product.id}
                                     cartItems={cartItems}
@@ -68,13 +73,13 @@ export default function Home() {
                     ) : (
                         <div className="space-y-8 pb-40 mb-40">
                             {categories.map((category) => (
-                                <div
+                                <section
                                     key={category.id}
                                     ref={categoryRefs[category.name]}
                                     data-category={category.name}
                                     className="min-h-[200px] mb-16"
                                 >
-                                    <div className="sticky top-0 bg-white z-10 pb-4 mb-6">
+                                    <div className="sticky top-0 bg-white z-10 pb-4 mb-6 border-b border-gray-100">
                                         <div className="flex items-center">
                                             <div className="flex-1 h-px bg-gray-200"></div>
                                             <h2 className="mx-4 text-xl font-bold text-gray-800 bg-white px-3">
@@ -95,7 +100,7 @@ export default function Home() {
                                             />
                                         ))}
                                     </div>
-                                </div>
+                                </section>
                             ))}
                         </div>
                     )}
