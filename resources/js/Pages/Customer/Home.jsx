@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, memo } from "react";
 import { usePage, Head } from '@inertiajs/react';
 import { useCart } from "@/hooks/useCart";
 import { useSearch } from "@/hooks/useSearch";
@@ -31,6 +31,7 @@ export default function Home() {
     const { play: playTouch } = useAudio('/assets/sfx/Touch.m4a');
     const { play: playErase } = useAudio('/assets/sfx/Erase.m4a');
 
+    // Memoize the search results to prevent unnecessary re-renders
     const searchResults = useMemo(() => {
         if (search.trim() === '') return [];
         return currentProduct;
@@ -47,7 +48,14 @@ export default function Home() {
                     selectedCategory={selectedCategory}
                     categories={categories}
                 />
-                <main className="ml-20 w-full px-8 overflow-y-auto scroll-smooth">
+                <main 
+                    className="ml-20 w-full px-8 overflow-y-auto"
+                    style={{ 
+                        scrollBehavior: 'smooth',
+                        willChange: 'scroll-position',
+                        transform: 'translateZ(0)' // Enable hardware acceleration
+                    }}
+                >
                     <section className="w-full flex justify-between items-center pt-6">
                         <div>
                             <h1 className="text-3xl font-semibold">Selamat Datang</h1>
@@ -73,34 +81,15 @@ export default function Home() {
                     ) : (
                         <div className="space-y-8 pb-40 mb-40">
                             {categories.map((category) => (
-                                <section
+                                <CategorySection
                                     key={category.id}
-                                    ref={categoryRefs[category.name]}
-                                    data-category={category.name}
-                                    className="min-h-[200px] mb-16"
-                                >
-                                    <div className="sticky top-0 bg-white z-10 pb-4 mb-6 border-b border-gray-100">
-                                        <div className="flex items-center">
-                                            <div className="flex-1 h-px bg-gray-200"></div>
-                                            <h2 className="mx-4 text-xl font-bold text-gray-800 bg-white px-3">
-                                                {category.name}
-                                            </h2>
-                                            <div className="flex-1 h-px bg-gray-200"></div>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-3 gap-8 justify-items-center">
-                                        {groupedProducts[category.name]?.map((product) => (
-                                            <ProductCard
-                                                key={product.id}
-                                                product={product}
-                                                cartItems={cartItems}
-                                                addQty={addQty}
-                                                playTouch={playTouch}
-                                            />
-                                        ))}
-                                    </div>
-                                </section>
+                                    category={category}
+                                    categoryRef={categoryRefs[category.name]}
+                                    products={groupedProducts[category.name] || []}
+                                    cartItems={cartItems}
+                                    addQty={addQty}
+                                    playTouch={playTouch}
+                                />
                             ))}
                         </div>
                     )}
@@ -121,3 +110,35 @@ export default function Home() {
         </>
     );
 };
+
+// Memoized CategorySection component to prevent unnecessary re-renders
+const CategorySection = memo(({ category, categoryRef, products, cartItems, addQty, playTouch }) => (
+    <section
+        ref={categoryRef}
+        data-category={category.name}
+        className="min-h-[200px] mb-16"
+        style={{ contain: 'layout style paint' }} // CSS containment for better performance
+    >
+        <div className="sticky top-0 bg-white z-10 pb-4 mb-6 border-b border-gray-100">
+            <div className="flex items-center">
+                <div className="flex-1 h-px bg-gray-200"></div>
+                <h2 className="mx-4 text-xl font-bold text-gray-800 bg-white px-3">
+                    {category.name}
+                </h2>
+                <div className="flex-1 h-px bg-gray-200"></div>
+            </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-8 justify-items-center">
+            {products.map((product) => (
+                <ProductCard
+                    key={product.id}
+                    product={product}
+                    cartItems={cartItems}
+                    addQty={addQty}
+                    playTouch={playTouch}
+                />
+            ))}
+        </div>
+    </section>
+));
