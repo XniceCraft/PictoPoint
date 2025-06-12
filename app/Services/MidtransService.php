@@ -38,10 +38,12 @@ class MidtransService
 
     public function cancel(Order $order)
     {
-       MidtransCacheService::delete($order->id);
+        // $response = Transaction::status($order->order_code);
+
+        MidtransCacheService::delete($order->id);
 
         try {
-            Transaction::cancel($order->id);
+            Transaction::cancel($order->order_code);
         } catch (Exception $exc) {
             Log::error('Payment Cancel Error: ' . $exc->getMessage());
             throw new Exception('Terjadi kesalahan dengan sistem pembayaran. Segera melapor!');

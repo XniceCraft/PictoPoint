@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import Modal from "react-modal";
 import Swal from "sweetalert2";
 import AddToCartButton from "./AddToCartButton";
-import asset from "@/Utils/asset";
 import formatRupiah from "@/Utils/formatRupiah";
 import toast from "react-hot-toast";
 import useAudio from "@/Utils/useAudio";
@@ -17,7 +16,7 @@ const ProductCard = ({ product, cartItems, addQty, playTouch }) => {
     const [remainStock, setRemainStock] = useState(product.stock);
     const [totalPrice, setTotalPrice] = useState(0);
     const [cartQuantity, setCartQuantity] = useState(cartItems[product.id]?.quantity || 0);
-    const { play: playCart } = useAudio(asset('/assets/sfx/Buying.m4a'));
+    const { play: playCart } = useAudio('/assets/sfx/Buying.m4a');
 
     useEffect(() => {
         setCartQuantity(cartItems[product.id]?.quantity || 0);

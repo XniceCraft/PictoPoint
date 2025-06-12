@@ -18,7 +18,6 @@ import {
 } from "@/Components/ui/dropdown-menu";
 import { Link, usePage } from "@inertiajs/react";
 import { route } from "ziggy-js";
-import asset from "@/Utils/asset";
 
 const items = [
     {
@@ -48,7 +47,7 @@ export default function AppSidebar({ currentRoute = "" }) {
     return (
         <Sidebar className="p-4 bg-white border shadow-sm font-medium text-gray-900">
             <SidebarHeader className="flex-row gap-3 items-center border-b pb-4">
-                <img className="size-8 rounded-full object-contain" src={asset("/assets/img/Picto 7.png")}></img>
+                <img className="size-8 rounded-full object-contain" src="/assets/img/Picto 7.png"></img>
                 <h1>PictoPoint</h1>
             </SidebarHeader>
             <SidebarContent>

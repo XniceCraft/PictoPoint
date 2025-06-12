@@ -27,7 +27,7 @@ export default function Checkout() {
             toast.error('Uang tidak mencukupi');
             return;
         }
-        post(route('cashier.order.pay', order.order_code));
+        post(route('cashier.order.pay', order.order_code), );
     }
 
     const deleteData = () => {

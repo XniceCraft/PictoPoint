@@ -13,6 +13,18 @@ use Illuminate\Support\Facades\Log;
 
 class PaymentController extends Controller
 {
+    public function cancel_qris(Order $order): JsonResponse
+    {
+        try {
+            $result = OrderService::payEwallet($order);
+            return response()->json($result, 201);
+        } catch (Exception $exc) {
+            return response()->json([
+                'error' => $exc->getMessage()
+            ], 500);
+        }
+    }
+
     public function qris(Order $order): JsonResponse
     {
         try {

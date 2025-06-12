@@ -1,4 +1,4 @@
-import { Loader2, RotateCcw, CreditCard, QrCode } from "lucide-react"
+import { CreditCard, QrCode } from "lucide-react"
 import { Button } from "@/Components/ui/button";
 import { Separator } from "@/Components/ui/separator";
 import { useState, useEffect } from "react";
@@ -13,7 +13,6 @@ import axios from "axios";
 import formatRupiah from "@/Utils/formatRupiah";
 import useOrderSocket from "@/hooks/useOrderSocket";
 import useTimer from "@/hooks/useTimer";
-import asset from "@/Utils/asset";
 import useAudio from "@/Utils/useAudio";
 import QRISModalContent from "@/Components/Customer/Checkout/QRISModalContent";
 
@@ -22,7 +21,7 @@ Modal.setAppElement("#app");
 
 const Checkout = () => {
     const { order, errors } = usePage().props;
-    const { play: playTouch } = useAudio(asset('/assets/sfx/Touch.m4a'));
+    const { play: playTouch } = useAudio('/assets/sfx/Touch.m4a');
     const [isQrisModalOpen, setIsQrisModalOpen] = useState(false);
     const [isCashModalOpen, setIsCashModalOpen] = useState(false);
     const [qrisData, setQrisData] = useState({
@@ -140,7 +139,7 @@ const Checkout = () => {
             </Head>
             <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
                 <div className="p-8 max-w-xl w-full bg-white rounded-2xl shadow-lg">
-                    <img src={asset("/assets/img/MASKOT Picto 7.png")} className="size-36 mx-auto object-contain"></img>
+                    <img src="/assets/img/MASKOT Picto 7.png" className="size-36 mx-auto object-contain"></img>
 
                     <div className="text-sm text-gray-700 mb-4">
                         <p className="text-red-600 font-semibold">
@@ -213,7 +212,7 @@ const Checkout = () => {
                                         </div>
                                     </button>
                                 </div>
-                                <div className="col">
+                                {/* <div className="col">
                                     <button
                                         onClick={payEwallet}
                                         className="h-auto w-full flex items-center gap-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors px-4 py-3"
@@ -224,7 +223,7 @@ const Checkout = () => {
                                             <p className="text-left text-xs font-light">Bayar dengan QRIS</p>
                                         </div>
                                     </button>
-                                </div>
+                                </div> */}
                             </div>
                         </div>
                         <p className="text-sm text-gray-700 font-medium mt-4">

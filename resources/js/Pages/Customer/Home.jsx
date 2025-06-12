@@ -8,7 +8,6 @@ import Sidebar from "@/Components/Customer/Sidebar/Sidebar";
 import ProductCard from "@/Components/Customer/Card/ProductCard";
 import SearchBar from "@/Components/Customer/Bar/SearchBar";
 import HomeBottomBar from "@/Components/Customer/Bar/HomeBottomBar";
-import asset from "@/Utils/asset";
 import useAudio from "@/Utils/useAudio";
 
 export default function Home() {
@@ -29,8 +28,8 @@ export default function Home() {
         addQty
     } = useCart(productMap);
 
-    const { play: playTouch } = useAudio(asset('/assets/sfx/Touch.m4a'));
-    const { play: playErase } = useAudio(asset('/assets/sfx/Erase.m4a'));
+    const { play: playTouch } = useAudio('/assets/sfx/Touch.m4a');
+    const { play: playErase } = useAudio('/assets/sfx/Erase.m4a');
 
     return (
         <>

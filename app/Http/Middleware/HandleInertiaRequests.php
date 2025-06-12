@@ -16,7 +16,7 @@ class HandleInertiaRequests extends Middleware
      */
     public function rootView(Request $request)
     {
-        if ($request->is('customer/*'))
+        if ($request->is('customer'))
             return 'customer';
         return 'app';
     }
