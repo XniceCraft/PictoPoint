@@ -117,7 +117,7 @@ export default function OrderTable({ data, setCurrentProduct, setDialogOpen }) {
             header: "Aksi Selanjutnya",
             cell: ({ row }) =>
             (
-                <NextActionButton order={row.original} className="text-xs px-4 py-3 rounded-lg border bg-slate-50 hover:bg-slate-100 transition-colors" />
+                <NextActionButton order={row.original} className="border text-gray-700 hover:text-gray-900" />
             ),
         },
         {

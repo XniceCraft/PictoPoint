@@ -1,5 +1,3 @@
-import formatRupiah from '@/Utils/formatRupiah';
-import { HiMinusSm, HiOutlinePlusSm, HiOutlineShoppingCart, HiOutlineTrash } from "react-icons/hi";
 import { useEffect, useState, useMemo } from 'react';
 import { useForm } from '@inertiajs/react'
 import { toast } from 'react-hot-toast';
@@ -118,24 +116,6 @@ export default function OrderContentWrapper({ products, initialCart, action = "c
             newCart[id].quantity += 1;
             return newCart;
         });
-    };
-
-    const changeQty = (e, id) => {
-        const val = parseInt(e.target.value);
-        if (isNaN(val) || val < 0 || val > productMap[id].stock) return;
-
-        if (val === 0) {
-            deleteFromCart(id);
-            return;
-        }
-
-        setCart(prev => ({
-            ...prev,
-            [id]: {
-                ...prev[id],
-                quantity: val
-            }
-        }));
     };
 
     const sendCheckout = () => {

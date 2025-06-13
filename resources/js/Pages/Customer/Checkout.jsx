@@ -235,7 +235,7 @@ const Checkout = () => {
                         className="mb-4 w-full flex items-center justify-center text-sm gap-3 bg-gray-50 hover:bg-teal-600 text-gray-700 hover:text-white border rounded-lg font-medium transition-colors px-4 py-3"
                     >
                         <CreditCard className="text-xl" />
-                        Bayar di kasir
+                        Bayar Tunai di kasir
                         </button>
                     <button
                         onClick={cancelOrder}

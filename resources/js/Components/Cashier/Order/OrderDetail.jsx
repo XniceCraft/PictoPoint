@@ -29,6 +29,10 @@ export default function OrderDetail({ order = null, dialogOpen, setDialogOpen })
                 </DialogHeader>
                 <section>
                     <div className="mb-5">
+                        <h3 className="text-gray-700 uppercase text-xs font-semibold">Subtotal</h3>
+                        <p className="text-black">{formatRupiah(order.subtotal)}</p>
+                    </div>
+                    <div className="mb-5">
                         <h3 className="text-gray-700 uppercase text-xs font-semibold">Total</h3>
                         <p className="text-black">{formatRupiah(order.total)}</p>
                     </div>
@@ -61,7 +65,7 @@ export default function OrderDetail({ order = null, dialogOpen, setDialogOpen })
                             <Button variant="outline" onClick={printReceipt}>Cetak Struk</Button>
                         ) : <></>}
                         {['waiting_payment', 'waiting_confirm', 'preparing', 'ready'].includes(order.order_status) ? (
-                            <NextActionButton order={order} className="block text-xs font-medium px-4 py-3 border rounded-lg bg-teal-500 hover:bg-teal-600 text-white transition-colors" />
+                            <NextActionButton order={order} className="text-gray-700 hover:text-gray-900" />
                         ) : <></>}
                     </div>
                 </section>

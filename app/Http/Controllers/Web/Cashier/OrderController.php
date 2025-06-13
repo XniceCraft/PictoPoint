@@ -66,7 +66,7 @@ class OrderController extends Controller
 
     public function create()
     {
-        $products = Product::with('categories')->where('stock', '>', '0')->get();
+        $products = Product::with('categories')->get();
         return Inertia::render('Cashier/Order/Create', compact('products'));
     }
 
@@ -125,14 +125,12 @@ class OrderController extends Controller
         try {
             $printer = CashierPrinter::where('cashier_id', $request->user()->id)->first();
             OrderService::payCash($request, $order, $fields);
-            if (!$printer)
-                return back()->withErrors(['printer' => 'Printer untuk kasir tidak ditemukan']);
-
-            try {
-                CashierPrinterService::receipt($order, $printer->printer_id);
-            } catch (PrinterServiceException) {
+            if ($printer) {
+                try {
+                    CashierPrinterService::receipt($order, $printer->printer_id);
+                } catch (PrinterServiceException) {
+                }
             }
-            
 
             UserActivity::info($request->user(), "Melakukan pembayaran pesanan No. #{$order->id}");
 
@@ -155,6 +153,6 @@ class OrderController extends Controller
             'preparing' => $order->update(['order_status' => 'ready']),
             'ready' => $order->update(['order_status' => 'completed', 'completed_at' => now()]),
         };
-        return back();
+        return to_route('cashier.order.index');
     }
 }

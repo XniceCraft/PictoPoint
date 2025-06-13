@@ -23,12 +23,20 @@ export default function Index() {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [currentProduct, setCurrentProduct] = useState({});
 
+    const refresh = () => {
+        router.visit(route('cashier.order.index'), {
+            method: 'get',
+            preserveScroll: true,
+        });
+    }
+
     useEffect(() => {
         if (success)
             Swal.fire({
                 title: "Berhasil",
                 text: success,
-                icon: "success"
+                icon: "success",
+                timer: 3000
             });
     }, [success]);
 
@@ -39,18 +47,18 @@ export default function Index() {
     }, [errors]);
 
     useEffect(() => {
-            window.Echo.channel("cashier.order.event")
-                .listen('.cashier.order.created', (e) => {
-                    router.get(route('cashier.order.index'));
-                })
-                .listen('.cashier.order.canceled', (e) => {
-                    router.get(route('cashier.order.index'));
-                });
-            
-            return () => {
-                window.Echo.leave("cashier.order.event");
-            };
-        }, []);
+        window.Echo.channel("cashier.order.event")
+            .listen('.cashier.order.created', (e) => {
+                refresh();
+            })
+            .listen('.cashier.order.canceled', (e) => {
+                refresh();
+            });
+
+        return () => {
+            window.Echo.leave("cashier.order.event");
+        };
+    }, []);
 
     return (
         <Layout currentRoute="cashier.order.index">
