@@ -15,7 +15,7 @@ return new class extends Migration
         Schema::create('cashier_printers', function (Blueprint $table) {
             $table->id();
             $table->foreignIdFor(User::class, 'cashier_id')->constrained()->cascadeOnDelete();
-            $table->unsignedInteger('printer_id')->unique();
+            $table->unsignedInteger('printer_id');
             $table->timestamps();
         });
     }

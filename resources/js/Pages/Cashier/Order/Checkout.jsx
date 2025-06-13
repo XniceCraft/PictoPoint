@@ -21,13 +21,44 @@ export default function Checkout() {
         setChange(paid < order.total ? 0 : paid - order.total);
     }, [data.paid_amount]);
 
+    useEffect(() => {
+        const handleKeyDown = (event) => {
+            const handledKeys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'Backspace', 'Delete', 'Escape', 'Enter'];
+            if (handledKeys.includes(event.key)) {
+                event.preventDefault();
+            }
+
+            if (event.key >= '0' && event.key <= '9') {
+                handleNumberClick(parseInt(event.key));
+            }
+
+            else if (event.key === 'Backspace') {
+                handleBackspace();
+            }
+
+            else if (event.key === 'Delete' || event.key === 'Escape') {
+                handleClear();
+            }
+
+            else if (event.key === 'Enter') {
+                handleSubmit(event);
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [displayAmount, data.paid_amount, order.total]);
+
     const handleSubmit = (e) => {
         e.preventDefault();
         if (data.paid_amount < order.total) {
             toast.error('Uang tidak mencukupi');
             return;
         }
-        post(route('cashier.order.pay', order.order_code), );
+        post(route('cashier.order.pay', order.order_code));
     }
 
     const deleteData = () => {
@@ -78,6 +109,14 @@ export default function Checkout() {
             </Head>
 
             <h1 className="mb-5 text-xl font-medium">Checkout</h1>
+            
+            <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <p className="text-sm text-blue-700">
+                    <strong>Shortcut Keyboard: </strong> 
+                    Tekan 0-9 untuk angka • Backspace untuk hapus • Delete/Esc untuk kosongkan • Enter untuk bayar
+                </p>
+            </div>
+
             <section className="flex gap-6">
                 <div className="flex-1 space-y-4">
                     <div className="bg-white border rounded-lg p-6">

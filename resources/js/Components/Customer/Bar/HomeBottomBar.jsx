@@ -3,7 +3,7 @@ import { Button } from "@/Components/ui/button";
 import CartDrawer from "../Cart/CartDrawer";
 import formatRupiah from "@/Utils/formatRupiah";
 
-const HomeBottomBar = ({ productMap, increaseQty, decreaseQty, deleteFromCart, totalPrice, cartItems, setCartItems, playTouch, playErase }) => {
+const HomeBottomBar = ({ productMap, increaseQty, decreaseQty, deleteFromCart, totalPrice, cartItems, setCartItems, playTouch, playErase, checkout }) => {
     const handleResetCart = () => {
         playTouch();
         setCartItems({});
@@ -30,6 +30,7 @@ const HomeBottomBar = ({ productMap, increaseQty, decreaseQty, deleteFromCart, t
                         totalPrice={totalPrice}
                         playTouch={playTouch}
                         playErase={playErase}
+                        checkout={checkout}
                     />
                 </div>
 

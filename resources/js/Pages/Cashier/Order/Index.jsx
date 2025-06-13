@@ -15,6 +15,7 @@ import Layout from "@/Components/Cashier/Layout";
 import OrderTable from "@/Components/Cashier/Order/OrderTable";
 import OrderDetail from "@/Components/Cashier/Order/OrderDetail";
 import toast from "react-hot-toast";
+import { router } from "@inertiajs/react";
 
 
 export default function Index() {
@@ -25,7 +26,7 @@ export default function Index() {
     useEffect(() => {
         if (success)
             Swal.fire({
-                title: "Transaksi",
+                title: "Berhasil",
                 text: success,
                 icon: "success"
             });
@@ -36,6 +37,20 @@ export default function Index() {
             toast.error(Object.values(errors)[0]);
         }
     }, [errors]);
+
+    useEffect(() => {
+            window.Echo.channel("cashier.order.event")
+                .listen('.cashier.order.created', (e) => {
+                    router.get(route('cashier.order.index'));
+                })
+                .listen('.cashier.order.canceled', (e) => {
+                    router.get(route('cashier.order.index'));
+                });
+            
+            return () => {
+                window.Echo.leave("cashier.order.event");
+            };
+        }, []);
 
     return (
         <Layout currentRoute="cashier.order.index">

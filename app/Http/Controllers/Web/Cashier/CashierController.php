@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Web\Cashier;
 
+use App\Exceptions\PrinterServiceException;
 use App\Http\Controllers\Controller;
+use App\Models\CashierPrinter;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Transaction;
+use App\Services\CashierPrinterService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
@@ -70,5 +73,18 @@ class CashierController extends Controller
                 'today_transaction_count' => $today_transaction_count->count()
             ]
         ]);
+    }
+
+    public function print(Request $request, Order $order)
+    {
+        $printer = CashierPrinter::where('cashier_id', $request->user()->id)->first();
+        if (!$printer)
+            return back()->withErrors(['printer' => 'Printer untuk kasir tidak ditemukan']);
+
+        try {
+            CashierPrinterService::receipt($order, $printer->printer_id);
+        } catch (PrinterServiceException) {
+        }
+        return back();
     }
 }

@@ -1,4 +1,6 @@
 import { useState, useMemo } from 'react';
+import { router } from '@inertiajs/react';
+import { route } from 'ziggy-js';
 import toast from "react-hot-toast";
 
 export const useCart = (productMap) => {
@@ -68,6 +70,19 @@ export const useCart = (productMap) => {
         });
     };
 
+    const checkout = () => {
+        const items = Object.values(cartItems);
+        if (items.length == 0) {
+            toast.error("Keranjang kamu kosong");
+            return;
+        }
+
+        router.post(route('customer.order.create'), {
+            notes: '',
+            items: items
+        });
+    }
+
     return {
         cartItems,
         setCartItems,
@@ -75,6 +90,7 @@ export const useCart = (productMap) => {
         increaseQty,
         decreaseQty,
         deleteFromCart,
-        addQty
+        addQty,
+        checkout
     };
 };

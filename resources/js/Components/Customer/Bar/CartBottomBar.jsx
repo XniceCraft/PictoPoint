@@ -1,17 +1,12 @@
-import { router } from "@inertiajs/react";
-import { route } from "ziggy-js";
 import { calculateAmount } from '@/Utils/tax';
 import formatRupiah from "@/Utils/formatRupiah";
 
-const CartbottomBar = ({ totalPrice, cartItems, playTouch }) => {
+const CartbottomBar = ({ subtotal, checkout, playTouch }) => {
     const handleCheckout = () => {
         playTouch();
-        router.post(route('customer.order.create'), {
-            notes: '',
-            items: Object.values(cartItems)
-        });
+        checkout();
     };
-    const total = calculateAmount(totalPrice);
+    const total = calculateAmount(subtotal);
 
     return (
         <div className="fixed bottom-0 left-0 w-full bg-gray-50 shadow-md px-10 py-10 border-t border-gray-300 z-50">
@@ -23,8 +18,8 @@ const CartbottomBar = ({ totalPrice, cartItems, playTouch }) => {
                         <h1 className="text-2xl font-bold">Total</h1>
                     </div>
                     <div>
-                        <h1>{formatRupiah(totalPrice)}</h1>
-                        <h1>{formatRupiah(total - totalPrice)}</h1>
+                        <h1>{formatRupiah(subtotal)}</h1>
+                        <h1>{formatRupiah(total - subtotal)}</h1>
                         <h1 className="text-2xl font-bold">
                             {formatRupiah(total)}
                         </h1>

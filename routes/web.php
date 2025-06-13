@@ -17,6 +17,7 @@ Route::prefix('/cashier')->group(function () {
         Route::get('/', [Cashier\CashierController::class, 'index'])->name('cashier.index');
         Route::get('/product', [Cashier\CashierController::class, 'product'])->name('cashier.product');
         Route::get('/transaction', [Cashier\CashierController::class, 'transaction'])->name('cashier.transaction');
+        Route::post('/print_receipt/{order}', [Cashier\CashierController::class, 'print'])->name('cashier.print_receipt');
 
         Route::prefix('/order')->name('cashier.order.')->group(function () {
             Route::resource('/', Cashier\OrderController::class)

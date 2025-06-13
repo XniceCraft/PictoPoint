@@ -35,12 +35,12 @@ class CashierPrinterService
                     'subtotal' => $order->subtotal,
                     'total' => $order->total,
                     'transaction' => [
-                        'cashier' => $transaction?->cashier?->name,
-                        'payment_method' => $transaction?->payment_method,
+                        'cashier' => $transaction->cashier?->name ?? "-",
+                        'payment_method' => $transaction->payment_method,
                         'amount' => $transaction->amount,
                         'paid_amount' => $transaction->paid_amount,
                         'change' => $transaction->change,
-                        'paid_at' => $transaction->paid_at,
+                        'paid_at' => $transaction->paid_at->format('Y-m-d H:i:s'),
                     ],
                     'items' => $items,
                 ]);

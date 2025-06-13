@@ -11,7 +11,7 @@ use Inertia\Inertia;
 class CustomerController extends Controller
 {
     public function index() {
-        $products = Product::with('categories')->where('stock', '>', '0')->get();
+        $products = Product::with('categories')->get();
         $categories = Category::all();
 
         return Inertia::render('Customer/Home', compact('products', 'categories'));

@@ -32,7 +32,6 @@ class CashierPrinterResource extends Resource
                     ->required(),
                 Forms\Components\TextInput::make('printer_id')
                     ->label('No. Printer')
-                    ->unique()
                     ->required()
                     ->numeric(),
             ]);

@@ -18,6 +18,7 @@ export default function Home() {
 
     const { search, currentProduct, onChangeSearch, clearSearch } = useSearch(products, '');
     const { selectedCategory, categoryRefs, changeCategory } = useCategoryScroll(categories, search);
+
     const {
         cartItems,
         setCartItems,
@@ -25,13 +26,13 @@ export default function Home() {
         increaseQty,
         decreaseQty,
         deleteFromCart,
-        addQty
+        addQty,
+        checkout
     } = useCart(productMap);
 
     const { play: playTouch } = useAudio('/assets/sfx/Touch.m4a');
     const { play: playErase } = useAudio('/assets/sfx/Erase.m4a');
 
-    // Memoize the search results to prevent unnecessary re-renders
     const searchResults = useMemo(() => {
         if (search.trim() === '') return [];
         return currentProduct;
@@ -49,13 +50,12 @@ export default function Home() {
                     categories={categories}
                 />
                 
-                {/* Main content area with proper padding for fixed bottom bar */}
                 <main 
                     className="ml-20 w-full px-8 overflow-y-auto pb-48"
                     style={{ 
                         scrollBehavior: 'smooth',
                         willChange: 'scroll-position',
-                        transform: 'translateZ(0)' // Enable hardware acceleration
+                        transform: 'translateZ(0)'
                     }}
                 >
                     <section className="w-full flex justify-between items-center pt-6">
@@ -97,7 +97,6 @@ export default function Home() {
                     )}
                 </main>
 
-                {/* Bottom bar - uses its own fixed positioning */}
                 <HomeBottomBar
                     productMap={productMap}
                     increaseQty={increaseQty}
@@ -108,19 +107,19 @@ export default function Home() {
                     setCartItems={setCartItems}
                     playTouch={playTouch}
                     playErase={playErase}
+                    checkout={checkout}
                 />
             </div>
         </>
     );
 };
 
-// Memoized CategorySection component to prevent unnecessary re-renders
 const CategorySection = memo(({ category, categoryRef, products, cartItems, addQty, playTouch }) => (
     <section
         ref={categoryRef}
         data-category={category.name}
         className="min-h-[200px] mb-16"
-        style={{ contain: 'layout style paint' }} // CSS containment for better performance
+        style={{ contain: 'layout style paint' }}
     >
         <div className="sticky top-0 bg-white z-10 pb-4 mb-6 border-b border-gray-100">
             <div className="flex items-center">

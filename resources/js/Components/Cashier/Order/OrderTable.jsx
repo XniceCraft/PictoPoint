@@ -16,7 +16,7 @@ import {
     flexRender,
 } from "@tanstack/react-table";
 import { LuArrowDown, LuArrowUp, LuSearch, LuEye } from "react-icons/lu";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { router } from "@inertiajs/react";
 import { route } from "ziggy-js";
 import dayjs from 'dayjs';
@@ -94,25 +94,6 @@ export default function OrderTable({ data, setCurrentProduct, setDialogOpen }) {
             ),
         },
         {
-            accessorKey: "subtotal",
-            header: ({ column }) => {
-                return (
-                    <Button
-                        variant="ghost"
-                        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                    >
-                        Subtotal
-                        {column.getIsSorted() === "asc" ? <LuArrowUp /> : <LuArrowDown />}
-                    </Button>
-                )
-            },
-            cell: ({ getValue }) => {
-                const amount = parseInt(getValue())
-
-                return <div className="text-right font-medium">{formatRupiah(amount)}</div>
-            },
-        },
-        {
             accessorKey: "total",
             header: ({ column }) => {
                 return (
@@ -144,7 +125,7 @@ export default function OrderTable({ data, setCurrentProduct, setDialogOpen }) {
             header: "Detail",
             cell: ({ row }) =>
             (
-                <Button variant="ghost" onClick={() => showModal(row.original)}><LuEye/></Button>
+                <Button variant="ghost" onClick={() => showModal(row.original)}><LuEye /></Button>
             ),
         },
     ];
@@ -155,6 +136,9 @@ export default function OrderTable({ data, setCurrentProduct, setDialogOpen }) {
         state: {
             sorting,
             columnFilters,
+        },
+        initialState: {
+            pagination: { pageSize: 20, pageIndex: 0 }
         },
         onSortingChange: setSorting,
         getCoreRowModel: getCoreRowModel(),
@@ -240,23 +224,26 @@ export default function OrderTable({ data, setCurrentProduct, setDialogOpen }) {
                     )}
                 </TableBody>
             </Table>
-            <div className="flex items-center justify-end space-x-2 py-4">
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => table.previousPage()}
-                    disabled={!table.getCanPreviousPage()}
-                >
-                    Previous
-                </Button>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => table.nextPage()}
-                    disabled={!table.getCanNextPage()}
-                >
-                    Next
-                </Button>
+            <div className="flex items-center justify-between space-x-2 py-4">
+                <h1>Menampilkan halaman {(table.getState()?.pagination?.pageIndex || 0) + 1} dari {table.getPageCount()}</h1>
+                <div className="flex space-x-2">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => table.previousPage()}
+                        disabled={!table.getCanPreviousPage()}
+                    >
+                        Sebelumnya
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => table.nextPage()}
+                        disabled={!table.getCanNextPage()}
+                    >
+                        Selanjutnya
+                    </Button>
+                </div>
             </div>
         </div>
     );

@@ -18,7 +18,8 @@ const CartDrawer = ({
     deleteFromCart,
     totalPrice,
     playTouch,
-    playErase
+    playErase,
+    checkout
 }) => {
     return (
         <Drawer>
@@ -70,7 +71,7 @@ const CartDrawer = ({
                 </div>
 
                 <div className="fixed bottom-0 left-0 w-full">
-                    <CartBottomBar totalPrice={totalPrice} cartItems={cartItems} playTouch={playTouch} />
+                    <CartBottomBar subtotal={totalPrice} checkout={checkout} playTouch={playTouch} />
                 </div>
             </DrawerContent>
         </Drawer>

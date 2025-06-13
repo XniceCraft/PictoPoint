@@ -12,8 +12,8 @@ Modal.setAppElement("#app");
 
 const ProductCard = ({ product, cartItems, addQty, playTouch }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [quantity, setQuantity] = useState(0);
     const [remainStock, setRemainStock] = useState(product.stock);
+    const [quantity, setQuantity] = useState(remainStock ? 1 : 0);
     const [totalPrice, setTotalPrice] = useState(0);
     const [cartQuantity, setCartQuantity] = useState(cartItems[product.id]?.quantity || 0);
     const { play: playCart } = useAudio('/assets/sfx/Buying.m4a');
@@ -29,7 +29,7 @@ const ProductCard = ({ product, cartItems, addQty, playTouch }) => {
 
     const handleAddToCart = () => {
         if (quantity === 0 || remainStock < 0) return;
-        
+
         playCart();
 
         setIsModalOpen(false);
@@ -48,6 +48,16 @@ const ProductCard = ({ product, cartItems, addQty, playTouch }) => {
             },
         });
     };
+
+    const openModal = () => {
+        playTouch();
+
+        if (product.stock == 0)
+            return;
+
+        setIsModalOpen(true);
+        setQuantity(1);
+    }
 
     const cancelAddToCart = () => {
         playTouch();
@@ -75,13 +85,13 @@ const ProductCard = ({ product, cartItems, addQty, playTouch }) => {
     return (
         <>
             <div
-                onClick={() => setIsModalOpen(true)}
-                className="bg-gray-50 shadow-md rounded-xl max-w-72 relative cursor-pointer overflow-hidden"
+                onClick={openModal}
+                className="bg-gray-50 shadow-md rounded-xl max-w-72 relative cursor-pointer overflow-hidden border"
             >
                 <img
                     src={`/storage/${product.image}`}
                     alt={product.name}
-                    className="size-72 border object-cover rounded"
+                    className={`size-72 border object-cover rounded ${product.stock == 0 ? "grayscale" : ""}`}
                 />
                 <div className="flex h-40">
                     <div className="w-full px-6 py-8">
@@ -92,9 +102,11 @@ const ProductCard = ({ product, cartItems, addQty, playTouch }) => {
                     </div>
                 </div>
 
-                <div className="absolute bottom-0 right-0 bg-teal-400 p-4 rounded-tl-3xl">
-                    <FaShoppingCart size={22} className="text-white" />
-                </div>
+                    <div className={`absolute bottom-0 right-0 ${product.stock == 0 ? "bg-red-500" : "bg-teal-400"}  p-4 rounded-tl-3xl text-white`}>
+                        {
+                            product.stock ? <FaShoppingCart size={22} /> : <p>Habis</p>
+                        }
+                    </div>
             </div>
 
             <Modal

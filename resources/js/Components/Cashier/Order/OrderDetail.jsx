@@ -7,10 +7,19 @@ import {
 import NextActionButton from "./NextActionButton";
 import OrderStatusBadge from "./OrderStatusBadge";
 import formatRupiah from "@/Utils/formatRupiah";
+import { Button } from "@/Components/ui/button";
+import { router } from "@inertiajs/react";
+import { route } from "ziggy-js";
 
 export default function OrderDetail({ order = null, dialogOpen, setDialogOpen }) {
     if (!order)
         return null;
+
+    const printReceipt = () => {
+        router.post(route('cashier.print_receipt', {
+            'order': order
+        }));
+    }
 
     return (
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -47,9 +56,14 @@ export default function OrderDetail({ order = null, dialogOpen, setDialogOpen })
                             }
                         </ul>
                     </div>
-                    {['waiting_payment', 'waiting_confirm', 'preparing', 'ready'].includes(order.order_status) ? (
-                        <NextActionButton order={order} className="block ms-auto text-xs font-medium px-4 py-3 border rounded-lg mt-4 bg-teal-500 hover:bg-teal-600 text-white transition-colors" />
-                    ) : <></>}
+                    <div className="flex gap-3 items-center justify-end mt-4">
+                        {['waiting_confirm', 'preparing', 'ready', 'completed'].includes(order.order_status) ? (
+                            <Button variant="outline" onClick={printReceipt}>Cetak Struk</Button>
+                        ) : <></>}
+                        {['waiting_payment', 'waiting_confirm', 'preparing', 'ready'].includes(order.order_status) ? (
+                            <NextActionButton order={order} className="block text-xs font-medium px-4 py-3 border rounded-lg bg-teal-500 hover:bg-teal-600 text-white transition-colors" />
+                        ) : <></>}
+                    </div>
                 </section>
             </DialogContent>
         </Dialog>

@@ -194,7 +194,7 @@ const Checkout = () => {
                         </div>
                     </div>
 
-                    <div className="mb-4">
+                    {/* <div className="mb-4">
                         <h3 className="text-center text-gray-900 font-semibold mb-2">
                             Pilih Metode Pembayaran
                         </h3>
@@ -203,7 +203,7 @@ const Checkout = () => {
                                 <div className="col">
                                     <button
                                         onClick={payCash}
-                                        className="h-auto w-full flex items-center gap-3 bg-teal-500 hover:bg-teal-600 text-white rounded-lg transition-colors px-4 py-3"
+                                        className="h-auto w-full flex items-center gap-3 bg-gray-50 hover:bg-teal-600 text-gray-700 hover:text-white border rounded-lg transition-colors px-4 py-3"
                                     >
                                         <CreditCard className="text-xl" />
                                         <div>
@@ -212,7 +212,7 @@ const Checkout = () => {
                                         </div>
                                     </button>
                                 </div>
-                                {/* <div className="col">
+                                <div className="col">
                                     <button
                                         onClick={payEwallet}
                                         className="h-auto w-full flex items-center gap-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors px-4 py-3"
@@ -223,27 +223,35 @@ const Checkout = () => {
                                             <p className="text-left text-xs font-light">Bayar dengan QRIS</p>
                                         </div>
                                     </button>
-                                </div> */}
+                                </div>
                             </div>
                         </div>
                         <p className="text-sm text-gray-700 font-medium mt-4">
                             *Membayar melalui QRIS terdapat biaya tambahan sebesar 0,7%
                         </p>
-                        <div className="flex items-center justify-center mt-4">
-                            <button
-                                onClick={cancelOrder}
-                                className="transition-colors px-4 py-3 bg-gray-50 hover:bg-red-600 hover:text-white rounded-lg border font-medium text-sm"
-                            >
-                                Batalkan Pesanan
-                            </button>
-                        </div>
-                    </div>
+                    </div> */}
+                    <button
+                        onClick={payCash}
+                        className="mb-4 w-full flex items-center justify-center text-sm gap-3 bg-gray-50 hover:bg-teal-600 text-gray-700 hover:text-white border rounded-lg font-medium transition-colors px-4 py-3"
+                    >
+                        <CreditCard className="text-xl" />
+                        Bayar di kasir
+                        </button>
+                    <button
+                        onClick={cancelOrder}
+                        className="transition-colors px-4 py-3 bg-gray-50 hover:bg-red-600 hover:text-white rounded-lg border font-medium text-sm w-full"
+                    >
+                        Batalkan Pesanan
+                    </button>
+                    <p className="text-sm text-gray-700 font-medium mt-4">
+                        *Silakan segera bayar dikasir ketika checkout!
+                    </p>
                 </div>
 
                 {/* Modal QRIS */}
                 <Modal
                     isOpen={isQrisModalOpen}
-                    onRequestClose={() => {}}
+                    onRequestClose={() => { }}
                     contentLabel="Pembayaran QRIS"
                     className="bg-white rounded-xl w-auto mx-auto p-8 outline-none shadow-xl"
                     overlayClassName="fixed inset-0 bg-black/60 flex justify-center items-center z-50"
@@ -262,18 +270,18 @@ const Checkout = () => {
                     isOpen={isCashModalOpen}
                     onRequestClose={() => { }}
                     contentLabel="Pembayaran Tunai"
-                    className="bg-white rounded-lg w-full max-w-md mx-auto p-6 outline-none shadow-xl"
+                    className="bg-white rounded-lg w-full max-w-lg mx-auto p-12 outline-none shadow-xl"
                     overlayClassName="fixed inset-0 bg-black/60 flex justify-center items-center z-50"
                 >
                     <div className="text-center">
                         <h2 className="text-2xl font-bold text-green-600 mb-8">
                             Terima kasih telah memesan!
                         </h2>
-                        <p className="text-sm text-gray-700 mb-4">
-                            Silakan bawa struk ke kasir, lalu bayar pesanan Anda.
+                        <p className="text-base text-gray-700 mb-6">
+                            Silakan bawa struk ke kasir. Lalu bayar pesanan Anda.
                         </p>
-                        <p className="text-sm text-gray-700 mb-4">
-                            Halaman ini akan tertutup otomatis dalam 3 detik.
+                        <p className="text-base text-gray-700">
+                            Halaman ini akan tertutup otomatis dalam 5 detik.
                         </p>
                     </div>
                 </Modal>
