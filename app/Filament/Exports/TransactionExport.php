@@ -29,14 +29,22 @@ class TransactionExport extends ExcelExport
                 $rowCount = $sheet->getHighestRow();
 
                 $colIndex = $this->searchColumnByHeader('amount');
-                $totalColumn = Coordinate::stringFromColumnIndex($colIndex - 1);
-                $amountColumn = Coordinate::stringFromColumnIndex($colIndex);
+                $stringColumn = Coordinate::stringFromColumnIndex($colIndex - 1);
+                $totalColumn = Coordinate::stringFromColumnIndex($colIndex);
+                $subtotalColumn = Coordinate::stringFromColumnIndex($colIndex + 1);
 
                 $query = $this->query();
-                $total = Number::currency($query->selectRaw("SUM(amount) AS total")->first()->total, 'IDR');
+                $query
+                    ->with(['order'])
+                    ->leftJoin('orders', 'transactions.order_id', '=', 'orders.id')
+                    ->selectRaw("SUM(amount) AS order_total, SUM(orders.subtotal) AS order_subtotal");
+                $result = $query->first();
+                $order_total = Number::currency($result->order_total, 'IDR');
+                $admin_fee = Number::currency($result->order_total - $result->order_subtotal, 'IDR');
 
-                $sheet->setCellValue($totalColumn . ($rowCount + 1), 'Total:');
-                $sheet->setCellValue("{$amountColumn}" . ($rowCount + 1), $total);
+                $sheet->setCellValue($stringColumn . ($rowCount + 1), 'Total:');
+                $sheet->setCellValue($totalColumn . ($rowCount + 1), $order_total);
+                $sheet->setCellValue($subtotalColumn . ($rowCount + 1), $admin_fee);
             }
         ];
 
