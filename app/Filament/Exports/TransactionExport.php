@@ -33,7 +33,7 @@ class TransactionExport extends ExcelExport
                 $amountColumn = Coordinate::stringFromColumnIndex($colIndex);
 
                 $query = $this->query();
-                $total = Number::currency($query->selectRaw("SUM(paid_amount) AS total")->first()->total, 'IDR');
+                $total = Number::currency($query->selectRaw("SUM(amount) AS total")->first()->total, 'IDR');
 
                 $sheet->setCellValue($totalColumn . ($rowCount + 1), 'Total:');
                 $sheet->setCellValue("{$amountColumn}" . ($rowCount + 1), $total);
