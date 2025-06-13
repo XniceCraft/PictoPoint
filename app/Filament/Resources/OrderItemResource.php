@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\OrderItemResource\Pages;
 use App\Models\Product;
+use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -12,17 +13,18 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Facades\DB;
+use Malzariey\FilamentDaterangepickerFilter\Filters\DateRangeFilter;
 
 class OrderItemResource extends Resource
 {
     protected static ?string $model = Product::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-chart-bar';
-    
+
     protected static ?string $navigationLabel = 'Penjualan Produk';
-    
+
     protected static ?string $modelLabel = 'Laporan Penjualan';
-    
+
     protected static ?string $pluralModelLabel = 'Laporan Penjualan Produk';
 
     protected static ?string $navigationGroup = 'Produk';
@@ -40,30 +42,30 @@ class OrderItemResource extends Resource
                     ->label('Nama Produk')
                     ->searchable()
                     ->sortable(),
-                    
+
                 Tables\Columns\TextColumn::make('total_sold')
                     ->label('Jumlah Terjual')
                     ->numeric()
                     ->sortable()
                     ->suffix(' unit')
                     ->placeholder('0'),
-                    
+
                 Tables\Columns\TextColumn::make('total_revenue')
                     ->label('Total Penjualan')
                     ->money('IDR')
                     ->sortable()
                     ->placeholder('Rp 0'),
-                    
+
                 Tables\Columns\TextColumn::make('price')
                     ->label('Harga Satuan')
                     ->money('IDR')
                     ->sortable(),
-                    
+
                 Tables\Columns\TextColumn::make('stock')
                     ->label('Stok Tersisa')
                     ->numeric()
                     ->sortable(),
-                    
+
                 Tables\Columns\TextColumn::make('updated_at')
                     ->label('Terakhir Diperbarui')
                     ->dateTime('d/m/Y H:i')
@@ -71,21 +73,38 @@ class OrderItemResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                DateRangeFilter::make('sales_period')
+                    ->label('Period Penjualan')
+                    ->modifyQueryUsing(function (Builder $query, ?Carbon $startDate, ?Carbon $endDate, $dateString) {
+                        if (!empty($dateString) && $startDate && $endDate) {
+                            $query->whereHas('orderItems', function (Builder $subQuery) use ($startDate, $endDate) {
+                                $subQuery->whereHas('order', function (Builder $orderQuery) use ($startDate, $endDate) {
+                                    $orderQuery->where('order_status', 'completed')
+                                        ->whereBetween('completed_at', [
+                                            $startDate->startOfDay(),
+                                            $endDate->endOfDay()
+                                        ]);
+                                });
+                            });
+                        }
+                        return $query;
+                    }),
                 Tables\Filters\Filter::make('has_sales')
                     ->label('Hanya Produk Terjual')
-                    ->query(fn (Builder $query): Builder => 
+                    ->query(
+                        fn(Builder $query): Builder =>
                         $query->where('total_sold', '>', 0)
                     ),
-                    
                 Tables\Filters\Filter::make('no_sales')
                     ->label('Produk Belum Terjual')
-                    ->query(fn (Builder $query): Builder => 
+                    ->query(
+                        fn(Builder $query): Builder =>
                         $query->where(function ($query) {
                             $query->whereNull('total_sold')
-                                  ->orWhere('total_sold', 0);
+                                ->orWhere('total_sold', 0);
                         })
                     ),
-                    
+
                 Tables\Filters\SelectFilter::make('stock_status')
                     ->label('Status Stok')
                     ->options([
@@ -119,7 +138,7 @@ class OrderItemResource extends Resource
             'index' => Pages\ListOrderItems::route('/'),
         ];
     }
-    
+
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
@@ -127,7 +146,7 @@ class OrderItemResource extends Resource
             ->leftJoin('orders', 'order_items.order_id', '=', 'orders.id')
             ->where(function ($query) {
                 $query->where('orders.order_status', 'completed')
-                      ->orWhereNull('orders.id');
+                    ->orWhereNull('orders.id');
             })
             ->select([
                 'products.*',
