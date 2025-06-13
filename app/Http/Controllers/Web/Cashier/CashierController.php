@@ -6,7 +6,6 @@ use App\Exceptions\PrinterServiceException;
 use App\Http\Controllers\Controller;
 use App\Models\CashierPrinter;
 use App\Models\Order;
-use App\Models\Product;
 use App\Models\Transaction;
 use App\Services\CashierPrinterService;
 use Illuminate\Http\Request;
@@ -45,16 +44,10 @@ class CashierController extends Controller
         ]);
     }
 
-    public function product()
-    {
-        $products = Product::with('categories')->get();
-        return Inertia::render('Cashier/Product', compact('products'));
-    }
-
     public function transaction(Request $request)
     {
         $query = Transaction::query();
-        $query->with(['order', 'cashier']);
+        $query->with(['order', 'cashier'])->orderByDesc('paid_at');
         $order_doesnt_payed = Order::whereDoesntHave('transaction');
         $today_transaction_count = Transaction::whereDate('created_at', Carbon::today());
 

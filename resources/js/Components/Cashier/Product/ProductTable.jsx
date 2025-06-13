@@ -15,66 +15,77 @@ import {
     getPaginationRowModel,
     flexRender,
 } from "@tanstack/react-table";
-import ProductStockBadge from "./ProductStockBadge";
 import { LuSearch, LuArrowDown, LuArrowUp } from "react-icons/lu";
+import { Pencil } from "lucide-react";
 import { useState } from "react";
+import ProductStockBadge from "./ProductStockBadge";
 import formatRupiah from "@/Utils/formatRupiah";
 
-const columns = [
-    {
-        accessorKey: "name",
-        header: ({ column }) => {
-            return (
-                <Button
-                    variant="ghost"
-                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                >
-                    Nama
-                    {column.getIsSorted() === "asc" ? <LuArrowUp /> : <LuArrowDown />}
-                </Button>
-            )
-        },
-    },
-    {
-        accessorKey: "price",
-        header: ({ column }) => {
-            return (
-                <Button
-                    variant="ghost"
-                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                >
-                    Harga
-                    {column.getIsSorted() === "asc" ? <LuArrowUp /> : <LuArrowDown />}
-                </Button>
-            )
-        },
-        cell: ({ getValue }) => <div className="font-medium">{formatRupiah(getValue())}</div>
-    },
-    {
-        accessorKey: "stock",
-        header: ({ column }) => {
-            return (
-                <Button
-                    variant="ghost"
-                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                >
-                    Stok
-                    {column.getIsSorted() === "asc" ? <LuArrowUp /> : <LuArrowDown />}
-                </Button>
-            )
-        },
-        cell: ({ getValue }) => <ProductStockBadge stock={getValue()} />
-    },
-    {
-        accessorKey: "image",
-        header: "Gambar",
-        cell: ({ getValue }) => <img src={`/storage/${getValue()}`} className="size-8 rounded-lg"></img>
-    }
-];
-
-export default function ProductTable({ data }) {
+export default function ProductTable({ data, setCurrentProduct, setDialogOpen }) {
     const [sorting, setSorting] = useState([]);
     const [columnFilters, setColumnFilters] = useState([]);
+
+    const showModal = (product) => {
+        setCurrentProduct(product);
+        setDialogOpen(true);
+    }
+
+    const columns = [
+        {
+            accessorKey: "name",
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+                    >
+                        Nama
+                        {column.getIsSorted() === "asc" ? <LuArrowUp /> : <LuArrowDown />}
+                    </Button>
+                )
+            },
+        },
+        {
+            accessorKey: "price",
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+                    >
+                        Harga
+                        {column.getIsSorted() === "asc" ? <LuArrowUp /> : <LuArrowDown />}
+                    </Button>
+                )
+            },
+            cell: ({ getValue }) => <div className="font-medium">{formatRupiah(getValue())}</div>
+        },
+        {
+            accessorKey: "stock",
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+                    >
+                        Stok
+                        {column.getIsSorted() === "asc" ? <LuArrowUp /> : <LuArrowDown />}
+                    </Button>
+                )
+            },
+            cell: ({ getValue }) => <ProductStockBadge stock={getValue()} />
+        },
+        {
+            accessorKey: "image",
+            header: "Gambar",
+            cell: ({ getValue }) => <img src={`/storage/${getValue()}`} className="size-8 rounded-lg"></img>
+        },
+        {
+            accessorKey: "edit",
+            header: "Edit",
+            cell: ({ row }) => <Button variant="outline" onClick={() => showModal(row.original)}><Pencil /></Button>
+        }
+    ];
 
     const table = useReactTable({
         data,
@@ -82,6 +93,9 @@ export default function ProductTable({ data }) {
         state: {
             sorting,
             columnFilters,
+        },
+        initialState: {
+            pagination: { pageSize: 20, pageIndex: 0 }
         },
         onSortingChange: setSorting,
         getCoreRowModel: getCoreRowModel(),

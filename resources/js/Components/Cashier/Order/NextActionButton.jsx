@@ -11,7 +11,6 @@ export default function NextActionButton({ order, className = '' }) {
         router.visit(route('cashier.order.next_step', order_code), {
             method: 'post',
             preserveScroll: true,
-            preserveState: true,
         });
     }
 

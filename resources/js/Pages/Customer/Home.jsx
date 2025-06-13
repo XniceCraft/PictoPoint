@@ -1,5 +1,5 @@
-import { useMemo, memo } from "react";
-import { usePage, Head } from '@inertiajs/react';
+import { useEffect, useMemo, memo } from "react";
+import { usePage, router, Head } from '@inertiajs/react';
 import { useCart } from "@/hooks/useCart";
 import { useSearch } from "@/hooks/useSearch";
 import { useCategoryScroll } from "@/hooks/useCategoryScroll";
@@ -38,6 +38,26 @@ export default function Home() {
         return currentProduct;
     }, [currentProduct, search]);
 
+    const refresh = () => {
+        router.reload({
+            only: ['products'],
+            preserveScroll: true
+        });
+    }
+
+    useEffect(() => {
+        window.Echo.channel("product")
+            .listen('.stock.update', (e) => {
+                const items = Object.values(cartItems);
+                if (items.length == 0)
+                    refresh();
+            });
+
+        return () => {
+            window.Echo.leave("product");
+        };
+    }, []);
+
     return (
         <>
             <Head>
@@ -49,10 +69,10 @@ export default function Home() {
                     selectedCategory={selectedCategory}
                     categories={categories}
                 />
-                
-                <main 
+
+                <main
                     className="ml-20 w-full px-8 overflow-y-auto pb-48"
-                    style={{ 
+                    style={{
                         scrollBehavior: 'smooth',
                         willChange: 'scroll-position',
                         transform: 'translateZ(0)'

@@ -103,6 +103,9 @@ export default function TransactionTable({ data }) {
             sorting,
             columnFilters,
         },
+        initialState: {
+            pagination: { pageSize: 20, pageIndex: 0 }
+        },
         onSortingChange: setSorting,
         getCoreRowModel: getCoreRowModel(),
         getFilteredRowModel: getFilteredRowModel(),

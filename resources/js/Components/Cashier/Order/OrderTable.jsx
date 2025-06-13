@@ -16,7 +16,7 @@ import {
     flexRender,
 } from "@tanstack/react-table";
 import { LuArrowDown, LuArrowUp, LuSearch, LuEye } from "react-icons/lu";
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect } from "react";
 import { router } from "@inertiajs/react";
 import { route } from "ziggy-js";
 import dayjs from 'dayjs';

@@ -15,7 +15,6 @@ Route::prefix('/cashier')->group(function () {
         Route::post('/logout', [Cashier\AuthController::class, 'logout'])->name('cashier.logout');
 
         Route::get('/', [Cashier\CashierController::class, 'index'])->name('cashier.index');
-        Route::get('/product', [Cashier\CashierController::class, 'product'])->name('cashier.product');
         Route::get('/transaction', [Cashier\CashierController::class, 'transaction'])->name('cashier.transaction');
         Route::post('/print_receipt/{order}', [Cashier\CashierController::class, 'print'])->name('cashier.print_receipt');
 
@@ -35,6 +34,11 @@ Route::prefix('/cashier')->group(function () {
             Route::get('/{order}/checkout', [Cashier\OrderController::class, 'checkout'])->name('checkout');
             Route::post('/{order}/pay', [Cashier\OrderController::class, 'pay'])->name('pay');
             Route::post('/{order}/next_step', [Cashier\OrderController::class, 'next_step'])->name('next_step');
+        });
+
+        Route::prefix('/product')->group(function () {
+            Route::get('/', [Cashier\ProductController::class, 'index'])->name('cashier.product');
+            Route::post('/{product}', [Cashier\ProductController::class, 'update'])->name('cashier.product.update');
         });
     });
 });
