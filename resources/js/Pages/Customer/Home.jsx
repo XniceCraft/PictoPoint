@@ -41,13 +41,21 @@ export default function Home() {
     const refresh = () => {
         router.reload({
             only: ['products'],
-            preserveScroll: true
+            preserveScroll: true,
+            preserveState: false,
         });
     }
 
     useEffect(() => {
         window.Echo.channel("product")
-            .listen('.stock.update', (e) => {
+            .listen('.data.update', (e) => {
+                const items = Object.values(cartItems);
+                if (items.length == 0)
+                    refresh();
+            });
+
+        window.Echo.channel("order-event")
+            .listen('.order.created', (e) => {
                 const items = Object.values(cartItems);
                 if (items.length == 0)
                     refresh();
@@ -55,6 +63,7 @@ export default function Home() {
 
         return () => {
             window.Echo.leave("product");
+            window.Echo.leave("order-event");
         };
     }, []);
 

@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Web\Customer;
 
+use App\Enums\OrderSourceEnum;
 use App\Events\CashierOrderCanceledEvent;
-use App\Events\CashierOrderCreatedEvent;
+use App\Events\OrderCreatedEvent;
 use App\Exceptions\AlreadyPaidException;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\OrderExpiredException;
@@ -26,7 +27,7 @@ class OrderController extends Controller
         try {
             $order = OrderService::create($request->validated());
 
-            CashierOrderCreatedEvent::dispatch($order);
+            OrderCreatedEvent::dispatch($order, OrderSourceEnum::KIOSK);
 
             return to_route('customer.order.checkout', $order->order_code);
         } catch (InsufficientStockException | ProductNotFoundException $e) {

@@ -10,6 +10,13 @@ export default function Product() {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [currentProduct, setCurrentProduct] = useState({});
 
+    const refresh = () => {
+        router.reload({
+            only: ['products'],
+            preserveScroll: true
+        });
+    }
+
     useEffect(() => {
         if (success)
             Swal.fire({
@@ -19,6 +26,17 @@ export default function Product() {
                 timer: 3000
             });
     }, [success]);
+
+    useEffect(() => {
+        window.Echo.channel("product")
+            .listen('.data.update', (e) => {
+                refresh();
+            });
+
+        return () => {
+            window.Echo.leave("product");
+        };
+    }, []);
 
     return (
         <Layout currentRoute="cashier.product">

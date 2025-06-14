@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Web\Cashier;
 
-use App\Events\ProductStockUpdated;
+use App\Events\ProductDataUpdated;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -18,13 +18,14 @@ class ProductController extends Controller
 
     public function update(Request $request, Product $product) {
         $fields = $request->validate([
+            'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
             'stock' => 'required|numeric|min:0',
         ]);
 
         $product->update($fields);
 
-        ProductStockUpdated::dispatch();
+        ProductDataUpdated::dispatch();
 
         return back()->with('success', 'Produk berhasil diubah');
     }

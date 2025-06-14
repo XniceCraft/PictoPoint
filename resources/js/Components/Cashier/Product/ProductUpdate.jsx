@@ -15,12 +15,14 @@ export default function ProductUpdate({ product = null, dialogOpen, setDialogOpe
         return null;
 
     const { post, data, setData, errors, setError } = useForm({
+        name: '',
         price: 0,
         stock: 0
     });
 
     const getProductData = () => {
         setData({
+            name: product.name,
             price: product.price,
             stock: product.stock
         });
@@ -74,6 +76,7 @@ export default function ProductUpdate({ product = null, dialogOpen, setDialogOpe
                 <div className="flex gap-3">
                     <img src={`/storage/${product.image}`} className="max-w-48 rounded-lg"/>
                     <form onSubmit={submit}>
+                    <InputFloating name="name" label="Nama" required={true} value={data.name} onChange={handleChange} error={errors.name} />
                     <InputFloating name="price" label="Harga" required={true} value={data.price} type="number" onChange={handleChange} error={errors.price} min={0} />
                     <InputFloating name="stock" label="Stok" required={true} value={data.stock} type="number" onChange={handleChange} error={errors.stock} min={0} />
                 </form>

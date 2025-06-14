@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Web\Cashier;
 
+use App\Enums\OrderSourceEnum;
+use App\Events\OrderCreatedEvent;
 use App\Exceptions\AlreadyPaidException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOrderRequest;
@@ -55,6 +57,8 @@ class OrderController extends Controller
     {
         try {
             $order = OrderService::create($request->validated());
+
+            OrderCreatedEvent::dispatch($order, OrderSourceEnum::CASHIER);
 
             UserActivity::info($request->user(), "Membuat pesanan baru No. #{$order->id}");
 

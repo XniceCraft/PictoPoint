@@ -6,10 +6,12 @@ use App\Exceptions\PrinterServiceException;
 use App\Http\Controllers\Controller;
 use App\Models\CashierPrinter;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\Transaction;
 use App\Services\CashierPrinterService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class CashierController extends Controller
@@ -79,5 +81,25 @@ class CashierController extends Controller
         } catch (PrinterServiceException) {
         }
         return back();
+    }
+
+    public function order_item(Request $request) {
+        $items = Product::query()
+            ->leftJoin('order_items', 'products.id', '=', 'order_items.product_id')
+            ->leftJoin('orders', function ($join) {
+                $join->on('order_items.order_id', '=', 'orders.id')
+                    ->where('orders.order_status', '=', 'completed');
+            })
+            ->select([
+                'products.*',
+                DB::raw('COALESCE(SUM(order_items.quantity), 0) as total_sold'),
+                DB::raw('COALESCE(SUM(order_items.quantity * order_items.price), 0) as total_revenue'),
+            ])
+            ->groupBy([
+                'products.id',
+            ])->orderByDesc('total_sold');
+        return Inertia::render('Cashier/OrderItem', [
+            'items' => fn() => $items->get()
+        ]);
     }
 }

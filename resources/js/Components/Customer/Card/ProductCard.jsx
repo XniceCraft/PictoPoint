@@ -25,7 +25,7 @@ const ProductCard = ({ product, cartItems, addQty, playTouch }) => {
     useEffect(() => {
         setRemainStock(product.stock - cartQuantity - quantity);
         setTotalPrice(product.price * quantity);
-    }, [quantity, cartQuantity]);
+    }, [quantity, cartQuantity, product.stock]);
 
     const handleAddToCart = () => {
         if (quantity === 0 || remainStock < 0) return;
@@ -102,11 +102,11 @@ const ProductCard = ({ product, cartItems, addQty, playTouch }) => {
                     </div>
                 </div>
 
-                    <div className={`absolute bottom-0 right-0 ${product.stock == 0 ? "bg-red-500" : "bg-teal-400"}  p-4 rounded-tl-3xl text-white`}>
-                        {
-                            product.stock ? <FaShoppingCart size={22} /> : <p>Habis</p>
-                        }
-                    </div>
+                <div className={`absolute bottom-0 right-0 ${product.stock == 0 ? "bg-red-500" : "bg-teal-400"}  p-4 rounded-tl-3xl text-white`}>
+                    {
+                        product.stock ? <FaShoppingCart size={22} /> : <p>Habis</p>
+                    }
+                </div>
             </div>
 
             <Modal

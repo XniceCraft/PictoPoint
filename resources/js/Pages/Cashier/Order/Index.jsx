@@ -48,15 +48,18 @@ export default function Index() {
 
     useEffect(() => {
         window.Echo.channel("cashier.order.event")
-            .listen('.cashier.order.created', (e) => {
-                refresh();
-            })
             .listen('.cashier.order.canceled', (e) => {
+                refresh();
+            });
+        
+        window.Echo.channel("order-event")
+            .listen('.order.created', (e) => {
                 refresh();
             });
 
         return () => {
             window.Echo.leave("cashier.order.event");
+            window.Echo.leave("order-event");
         };
     }, []);
 

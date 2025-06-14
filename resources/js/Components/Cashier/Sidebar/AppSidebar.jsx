@@ -1,4 +1,4 @@
-import { Package, Home, Inbox, ReceiptText, ChevronUp, User2 } from "lucide-react";
+import { Package, Home, Inbox, ReceiptText, ChevronUp, User2, Coffee } from "lucide-react";
 import {
     Sidebar,
     SidebarContent,
@@ -39,6 +39,11 @@ const items = [
         title: "Transaksi",
         route: 'cashier.transaction',
         icon: ReceiptText,
+    },
+        {
+        title: "Penjualan Item",
+        route: 'cashier.order_item',
+        icon: Coffee,
     },
 ]
 
