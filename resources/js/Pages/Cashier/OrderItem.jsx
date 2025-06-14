@@ -4,7 +4,7 @@ import ErrorToast from "@/Components/ErrorToast";
 import Layout from "@/Components/Cashier/Layout";
 
 export default function OrderItem() {
-    const { items } = usePage().props;
+    const { items, filter_date } = usePage().props;
 
     return (
     <Layout currentRoute="cashier.order_item">
@@ -12,7 +12,7 @@ export default function OrderItem() {
             <title>Penjualan Item - Kasir</title>
         </Head>
 
-        <OrderItemTable data={items}/>
+        <OrderItemTable data={items} filter_date={filter_date}/>
 
         <ErrorToast />
     </Layout>

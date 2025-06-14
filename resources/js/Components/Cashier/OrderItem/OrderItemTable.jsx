@@ -28,10 +28,10 @@ import { useEffect, useState } from "react";
 import formatRupiah from "@/Utils/formatRupiah";
 import { router } from "@inertiajs/react";
 
-export default function OrerItemTable({ data }) {
+export default function OrerItemTable({ data, filter_date }) {
     const [sorting, setSorting] = useState([]);
     const [columnFilters, setColumnFilters] = useState([]);
-    const [dateFilter, setDateFilter] = useState();
+    const [dateFilter, setDateFilter] = useState(filter_date);
 
     useEffect(() => {
         router.reload({

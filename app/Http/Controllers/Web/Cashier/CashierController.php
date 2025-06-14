@@ -83,31 +83,39 @@ class CashierController extends Controller
         return back();
     }
 
-    public function order_item(Request $request) {
+    public function order_item(Request $request)
+    {
         $fields = $request->validate([
             'date' => 'nullable|date'
         ]);
 
+        $salesStatsQuery = DB::table('order_items')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->where('orders.order_status', 'completed')
+            ->when(isset($fields['date']), function ($query) use ($fields) {
+                return $query->whereDate('orders.completed_at', Carbon::parse($fields['date']));
+            })
+            ->select([
+                'order_items.product_id',
+                DB::raw('SUM(order_items.quantity) as total_sold'),
+                DB::raw('SUM(order_items.quantity * order_items.price) as total_revenue')
+            ])
+            ->groupBy('order_items.product_id');
+
         $query = Product::query()
-            ->leftJoin('order_items', 'products.id', '=', 'order_items.product_id')
-            ->leftJoin('orders', function ($join) use ($fields) {
-                $join->on('order_items.order_id', '=', 'orders.id')
-                    ->where('orders.order_status', '=', 'completed');
-                
-                if (isset($fields['date']))
-                    $join->whereDate('orders.completed_at', $fields['date']);
+            ->leftJoinSub($salesStatsQuery, 'sales_stats', function ($join) {
+                $join->on('products.id', '=', 'sales_stats.product_id');
             })
             ->select([
                 'products.*',
-                DB::raw('COALESCE(SUM(order_items.quantity), 0) as total_sold'),
-                DB::raw('COALESCE(SUM(order_items.quantity * order_items.price), 0) as total_revenue'),
+                DB::raw('COALESCE(sales_stats.total_sold, 0) as total_sold'),
+                DB::raw('COALESCE(sales_stats.total_revenue, 0) as total_revenue')
             ])
-            ->groupBy([
-                'products.id',
-            ])->orderByDesc('total_sold');
-        
+            ->orderByDesc('total_sold');
+
         return Inertia::render('Cashier/OrderItem', [
-            'items' => fn() => $query->get()
+            'items' => fn () => $query->get(),
+            'filter_date' => $fields['date'] ?? null
         ]);
     }
 }
