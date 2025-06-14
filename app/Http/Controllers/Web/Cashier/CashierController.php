@@ -84,11 +84,18 @@ class CashierController extends Controller
     }
 
     public function order_item(Request $request) {
-        $items = Product::query()
+        $fields = $request->validate([
+            'date' => 'nullable|date'
+        ]);
+
+        $query = Product::query()
             ->leftJoin('order_items', 'products.id', '=', 'order_items.product_id')
-            ->leftJoin('orders', function ($join) {
+            ->leftJoin('orders', function ($join) use ($fields) {
                 $join->on('order_items.order_id', '=', 'orders.id')
                     ->where('orders.order_status', '=', 'completed');
+                
+                if (isset($fields['date']))
+                    $join->whereDate('orders.completed_at', $fields['date']);
             })
             ->select([
                 'products.*',
@@ -98,8 +105,9 @@ class CashierController extends Controller
             ->groupBy([
                 'products.id',
             ])->orderByDesc('total_sold');
+        
         return Inertia::render('Cashier/OrderItem', [
-            'items' => fn() => $items->get()
+            'items' => fn() => $query->get()
         ]);
     }
 }

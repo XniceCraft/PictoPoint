@@ -167,7 +167,7 @@ export default function OrderTable({ data, setCurrentProduct, setDialogOpen }) {
 
     return (
         <div className="rounded-lg border p-6 bg-white">
-            <div className="flex flex-col md:flex-row justify-between gap-3 md:gap-0 mb-5">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-3 md:gap-0 mb-5">
                 <SelectFilter value={timeRange} onValueChange={(value) => setTimeRange(value)} placeholder="Rentang Waktu" items={[
                     { value: 1, label: 'Hari Ini' },
                     { value: 7, label: 'Minggu Ini' },

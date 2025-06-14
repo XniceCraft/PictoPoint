@@ -7,6 +7,14 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/Components/ui/button";
+import { Calendar } from "@/components/ui/calendar"
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover"
+import { format } from "date-fns"
+import { Calendar as CalendarIcon } from "lucide-react"
 import {
     useReactTable,
     getCoreRowModel,
@@ -16,12 +24,25 @@ import {
     flexRender,
 } from "@tanstack/react-table";
 import { LuSearch, LuArrowDown, LuArrowUp } from "react-icons/lu";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import formatRupiah from "@/Utils/formatRupiah";
+import { router } from "@inertiajs/react";
 
 export default function OrerItemTable({ data }) {
     const [sorting, setSorting] = useState([]);
     const [columnFilters, setColumnFilters] = useState([]);
+    const [dateFilter, setDateFilter] = useState();
+
+    useEffect(() => {
+        router.reload({
+            only: ['items'],
+            preserveScroll: true,
+            preserveState: false,
+            data: {
+                date: dateFilter
+            }
+        });
+    }, [dateFilter]);
 
     const columns = [
         {
@@ -108,11 +129,11 @@ export default function OrerItemTable({ data }) {
 
     return (
         <div className="rounded-lg border p-6 bg-white">
-            <div className="flex flex-col md:flex-row justify-between gap-3 md:gap-0  mb-5">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-3 md:gap-0">
                 <h1 className="font-medium text-lg">Penjual Peritem</h1>
                 <div>
                     <label htmlFor="order-number-search" className="mb-2 text-sm font-medium text-gray-900 sr-only">Search</label>
-                    <div className="relative mb-5">
+                    <div className="relative">
                         <div className="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
                             <LuSearch className="w-4 h-4 text-gray-500" />
                         </div>
@@ -122,6 +143,24 @@ export default function OrerItemTable({ data }) {
                             } />
                     </div>
                 </div>
+            </div>
+            <div className="flex items-center gap-3 mb-5">
+                <Popover>
+                    <PopoverTrigger asChild>
+                        <Button
+                            variant="outline"
+                            data-empty={!dateFilter}
+                            className="data-[empty=true]:text-muted-foreground w-[280px] justify-start text-left font-normal"
+                        >
+                            <CalendarIcon />
+                            {dateFilter ? format(dateFilter, "PPP") : <span>Filter Tanggal</span>}
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                        <Calendar mode="single" selected={dateFilter} onSelect={setDateFilter} />
+                    </PopoverContent>
+                </Popover>
+                {dateFilter && <Button variant="destructive" onClick={() => setDateFilter(null)}>Hapus</Button>}
             </div>
             <Table>
                 <TableHeader>

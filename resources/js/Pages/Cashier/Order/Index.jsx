@@ -16,6 +16,7 @@ import OrderTable from "@/Components/Cashier/Order/OrderTable";
 import OrderDetail from "@/Components/Cashier/Order/OrderDetail";
 import toast from "react-hot-toast";
 import { router } from "@inertiajs/react";
+import useAudio from "@/Utils/useAudio";
 
 
 export default function Index() {
@@ -29,6 +30,8 @@ export default function Index() {
             preserveScroll: true,
         });
     }
+
+    const { play: playDing } = useAudio('/assets/sfx/Ding.m4a');
 
     useEffect(() => {
         if (success)
@@ -54,6 +57,7 @@ export default function Index() {
         
         window.Echo.channel("order-event")
             .listen('.order.created', (e) => {
+                playDing();
                 refresh();
             });
 

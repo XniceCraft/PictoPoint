@@ -107,11 +107,11 @@ export default function ProductTable({ data, setCurrentProduct, setDialogOpen })
 
     return (
         <div className="rounded-lg border p-6 bg-white">
-            <div className="flex flex-col md:flex-row justify-between gap-3 md:gap-0  mb-5">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-3 md:gap-0  mb-5">
                 <h1 className="font-medium text-lg">Daftar Produk</h1>
                 <div>
                     <label htmlFor="order-number-search" className="mb-2 text-sm font-medium text-gray-900 sr-only">Search</label>
-                    <div className="relative mb-5">
+                    <div className="relative">
                         <div className="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
                             <LuSearch className="w-4 h-4 text-gray-500" />
                         </div>
