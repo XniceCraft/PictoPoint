@@ -1,12 +1,12 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useForm } from '@inertiajs/react'
-import { toast } from 'react-hot-toast';
 import { GiCoffeeCup } from "react-icons/gi";
 import { RiBowlFill } from "react-icons/ri";
+import { Input } from '@/Components/ui/input';
+import { toast } from 'react-hot-toast';
 import { route } from 'ziggy-js';
 import CartDrawer from './CartDrawer';
 import OrderCard from './OrderCard';
-import { Input } from '@/Components/ui/input';
 
 const categories = {
     'makanan': {
@@ -28,7 +28,7 @@ export default function OrderContentWrapper({ products, initialCart, action = "c
     const [currentCategory, setCurrentCategory] = useState('');
     const [search, setSearch] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState(search);
-    const [cart, setCart] = useState(initialCart);
+    const [cart, setCart] = useState(JSON.parse(JSON.stringify(initialCart)));
     const productMap = useMemo(() => {
         const map = {};
         products.forEach(product => {
@@ -39,6 +39,12 @@ export default function OrderContentWrapper({ products, initialCart, action = "c
     const subtotal = useMemo(() => {
         return Object.values(cart).reduce((acc, item) => acc + productMap[item.id].price * item.quantity, 0);
     }, [cart]);
+
+    const getAvailableStock = (productId) => {
+        const product = productMap[productId];
+        const initialQty = initialCart[productId]?.quantity || 0;
+        return product.stock + initialQty;
+    };
 
     useEffect(() => {
         let newProducts = products;
@@ -109,7 +115,7 @@ export default function OrderContentWrapper({ products, initialCart, action = "c
                 };
                 return newCart;
             }
-            if (newCart[id].quantity + 1 > productMap[id].stock) {
+            if (newCart[id].quantity >= getAvailableStock(id)) {
                 toast.error("Pesanan melebihi stock")
                 return newCart;
             }

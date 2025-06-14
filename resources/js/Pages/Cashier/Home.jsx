@@ -3,6 +3,8 @@ import { LuChefHat, LuClock, LuDollarSign, LuCheck, LuUtensils } from "react-ico
 import formatRupiah from "../../Utils/formatRupiah";
 import Layout from "@/Components/Cashier/Layout";
 import OrderCardInfo from "@/Components/Cashier/Order/OrderCardInfo";
+import ErrorToast from "@/Components/ErrorToast";
+
 
 export default function Home() {
     const { today, order_count } = usePage().props;
@@ -54,6 +56,8 @@ export default function Home() {
                     </div>
                 </div>
             </section>
+
+            <ErrorToast />
         </Layout>
     )
 }

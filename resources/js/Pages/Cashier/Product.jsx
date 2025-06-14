@@ -4,6 +4,8 @@ import Swal from "sweetalert2";
 import Layout from "@/Components/Cashier/Layout";
 import ProductUpdate from "@/Components/Cashier/Product/ProductUpdate";
 import ProductTable from "@/Components/Cashier/Product/ProductTable";
+import ErrorToast from "@/Components/ErrorToast";
+
 
 export default function Product() {
     const { products, success } = usePage().props;
@@ -46,6 +48,8 @@ export default function Product() {
 
             <ProductTable data={products} setCurrentProduct={setCurrentProduct} setDialogOpen={setDialogOpen} />
             <ProductUpdate product={currentProduct} dialogOpen={dialogOpen} setDialogOpen={setDialogOpen} />
+
+            <ErrorToast />
         </Layout>
     )
 }

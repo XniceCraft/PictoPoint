@@ -1,5 +1,6 @@
 import { usePage, Head } from "@inertiajs/react";
 import OrderItemTable from '@/Components/Cashier/OrderItem/OrderItemTable';
+import ErrorToast from "@/Components/ErrorToast";
 import Layout from "@/Components/Cashier/Layout";
 
 export default function OrderItem() {
@@ -12,6 +13,8 @@ export default function OrderItem() {
         </Head>
 
         <OrderItemTable data={items}/>
+
+        <ErrorToast />
     </Layout>
     );
 }

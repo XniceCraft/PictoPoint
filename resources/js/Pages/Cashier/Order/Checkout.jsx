@@ -23,7 +23,8 @@ export default function Checkout() {
 
     useEffect(() => {
         const handleKeyDown = (event) => {
-            const handledKeys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'Backspace', 'Delete', 'Escape', 'Enter'];
+            console.log(event.key)
+            const handledKeys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'Backspace', 'Delete', 'Escape', 'Enter', " "];
             if (handledKeys.includes(event.key)) {
                 event.preventDefault();
             }
@@ -42,6 +43,10 @@ export default function Checkout() {
 
             else if (event.key === 'Enter') {
                 handleSubmit(event);
+            }
+
+            else if (event.key === " ") {
+                handleExactAmount();
             }
         };
 
@@ -113,7 +118,7 @@ export default function Checkout() {
             <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                 <p className="text-sm text-blue-700">
                     <strong>Shortcut Keyboard: </strong> 
-                    Tekan 0-9 untuk angka • Backspace untuk hapus • Delete/Esc untuk kosongkan • Enter untuk bayar
+                    Tekan 0-9 untuk angka • Backspace untuk hapus • Delete/Esc untuk kosongkan • Enter untuk bayar • Space untuk uang pas
                 </p>
             </div>
 

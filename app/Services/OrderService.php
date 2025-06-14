@@ -87,7 +87,8 @@ class OrderService
                 'order_status' => 'waiting_payment',
                 'payment_status' => 'pending',
                 'notes' => $fields['notes'] ?? "",
-                'expired_at' => Carbon::now()->addMinutes(OrderService::EXPIRED_IN_MINUTES),
+                // 'expired_at' => Carbon::now()->addMinutes(OrderService::EXPIRED_IN_MINUTES),
+                'expired_at' => null,
                 'completed_at' => null,
             ]);
 
@@ -101,11 +102,11 @@ class OrderService
                 $product->update(['stock' => $product->stock - $item['quantity']]);
             }
 
+            //CancelExpiredOrder::dispatch($order->id)->delay(now()->addMinutes(self::EXPIRED_IN_MINUTES));
+
             $order->load('items.product');
             return $order;
         });
-
-        CancelExpiredOrder::dispatch($order->id)->delay(now()->addMinutes(self::EXPIRED_IN_MINUTES));
     }
 
     /**
@@ -119,13 +120,22 @@ class OrderService
         if ($order->payment_status === 'paid')
             throw new AlreadyPaidException('Pesanan telah dibayar');
 
+        if ($order->order_status === 'canceled')
+            return;
+
+        if ($order->order_status === 'completed')
+            throw new \Exception('Pesanan sudah selesai tidak dapat dibatalkan');
+
         DB::transaction(function () use ($order) {
+            $order->load('items.product');
+
             foreach ($order->items as $item) {
-                $product = $item->product;
-                $product->update(['stock' => $product->stock + $item->quantity]);
+                $item->product->increment('stock', $item->quantity);
             }
+
             $order->update([
-                'order_status' => 'canceled'
+                'order_status' => 'canceled',
+                'expired_at' => null
             ]);
         });
     }
@@ -144,51 +154,72 @@ class OrderService
     {
         OrderService::validate($order);
 
-        $items = collect($fields['items']);
-        $products = Product::whereIn('id', $items->pluck('id'))->get()->keyBy('id');
+        $newItems = collect($fields['items'])->keyBy('id');
+        $productIds = $newItems->pluck('id')->merge($order->items->pluck('product_id'))->unique();
+        $products = Product::whereIn('id', $productIds)->lockForUpdate()->get()->keyBy('id');
 
-        foreach ($items as $item) {
-            $product = $products->get($item['id']);
-            if (!$product) throw new ProductNotFoundException("Produk dengan ID {$item['id']} tidak ditemukan");
+        return DB::transaction(function () use ($order, $fields, $products, $newItems) {
+            foreach ($order->items as $oldItem) {
+                $productId = $oldItem->product_id;
+                $product = $products[$productId];
+                $newItem = $newItems->get($productId);
 
-            if ($product->stock < $item['quantity']) {
-                throw new InsufficientStockException($product, $item['quantity']);
+                if (!$newItem) {
+                    $product->increment('stock', $oldItem->quantity);
+                } elseif ($newItem['quantity'] !== $oldItem->quantity) {
+                    $stockDifference = $oldItem->quantity - $newItem['quantity'];
+
+                    if ($stockDifference < 0 && $product->stock < abs($stockDifference)) {
+                        throw new InsufficientStockException($product, abs($stockDifference));
+                    }
+
+                    $product->increment('stock', $stockDifference);
+                }
             }
-        }
 
-        $total = $items->reduce(fn($carry, $item) =>
-        $carry + ($products[$item['id']]->price * $item['quantity']), 0);
+            $oldProductIds = $order->items->pluck('product_id');
+            $newProductIds = $newItems->keys()->diff($oldProductIds);
 
-        return DB::transaction(function () use ($order, $fields, $products, $total) {
-            foreach ($order->items as $item) {
-                $item->product->update([
-                    'stock' => $item->product->stock + $item->quantity
-                ]);
+            foreach ($newProductIds as $productId) {
+                $product = $products[$productId];
+                $quantity = $newItems[$productId]['quantity'];
+
+                if (!$product) {
+                    throw new ProductNotFoundException("Produk dengan ID {$productId} tidak ditemukan");
+                }
+
+                if ($product->stock < $quantity) {
+                    throw new InsufficientStockException($product, $quantity);
+                }
+
+                $product->decrement('stock', $quantity);
             }
 
             $order->items()->delete();
 
             foreach ($fields['items'] as $item) {
-                $product = $products[$item['id']];
                 $order->items()->create([
                     'product_id' => $item['id'],
                     'quantity' => $item['quantity'],
-                    'price' => $product->price,
+                    'price' => $products[$item['id']]->price,
                 ]);
-                $product->update(['stock' => $product->stock - $item['quantity']]);
             }
 
+            $subtotal = collect($fields['items'])->reduce(fn($carry, $item) =>
+            $carry + ($products[$item['id']]->price * $item['quantity']), 0);
+
             $order->update([
-                'subtotal' => $total,
-                'total' => TaxService::calculateTotal($total),
+                'subtotal' => $subtotal,
+                'total' => TaxService::calculateTotal($subtotal),
                 'notes' => $fields['notes'] ?? "",
-                'expired_at' => null,
+                'expired_at' => null
+                // 'expired_at' => Carbon::now()->addMinutes(OrderService::EXPIRED_IN_MINUTES),
             ]);
+
+            // CancelExpiredOrder::dispatch($order->id)->delay(now()->addMinutes(self::EXPIRED_IN_MINUTES));
 
             return $order->load('items.product');
         });
-
-        CancelExpiredOrder::dispatch($order->id)->delay(now()->addMinutes(self::EXPIRED_IN_MINUTES));
     }
 
     /**
@@ -217,7 +248,7 @@ class OrderService
             ]);
             return $order->transaction()->create([
                 'cashier_id' => $request->user()->id,
-                'payment_method' => 'cash',
+                'payment_method' => PaymentMethod::CASH,
                 'amount' => $order->total,
                 'paid_amount' => $fields['paid_amount'],
                 'change' => $fields['paid_amount'] - $order->total,
