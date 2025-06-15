@@ -1,3 +1,4 @@
+import { DateRangePicker } from "@/Components/DatePicker";
 import { Button } from "@/Components/ui/button";
 import {
     Table,
@@ -17,12 +18,10 @@ import {
 } from "@tanstack/react-table";
 import { LuArrowDown, LuArrowUp, LuSearch } from "react-icons/lu";
 import { router } from '@inertiajs/react';
-import { route } from 'ziggy-js';
 import { useState, useEffect, useRef } from 'react';
+import PaymentMethodBadge from "./PaymentMethodBadge";
 import dayjs from 'dayjs';
 import formatRupiah from '@/Utils/formatRupiah';
-import SelectFilter from '../SelectFilter';
-import PaymentMethodBadge from "./PaymentMethodBadge";
 
 const columns = [
     {
@@ -90,11 +89,21 @@ const columns = [
     },
 ];
 
-export default function TransactionTable({ data }) {
+export default function TransactionTable({ data, startDate, endDate }) {
     const hasMounted = useRef(false);
-    const [timeRange, setTimeRange] = useState(1);
     const [sorting, setSorting] = useState([]);
     const [columnFilters, setColumnFilters] = useState([]);
+    const [filterDate, setFilterDate] = useState({
+        startDate: new Date(startDate),
+        endDate: endDate ? new Date(endDate) : null
+    });
+
+    const onDateChange = (start, end) => {
+        setFilterDate({
+            startDate: start,
+            endDate: end
+        })
+    }
 
     const table = useReactTable({
         data,
@@ -120,25 +129,20 @@ export default function TransactionTable({ data }) {
             return;
         }
 
-        router.visit(route('cashier.transaction'), {
-            method: 'get',
+        router.reload({
             data: {
-                time_range: timeRange
+                start_date: filterDate.startDate,
+                end_date: filterDate.endDate
             },
             preserveScroll: true,
-            preserveState: true,
             only: ['transactions']
         });
-    }, [timeRange]);
+    }, [filterDate]);
 
     return (
         <div className="rounded-lg border p-6 bg-white">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-3 md:gap-0 mb-5">
-                <SelectFilter value={timeRange} onValueChange={(value) => setTimeRange(value)} placeholder="Rentang Waktu" items={[
-                    { value: 1, label: 'Hari Ini' },
-                    { value: 7, label: 'Minggu Ini' },
-                    { value: 30, label: 'Bulan Ini' },
-                ]} />
+            <div className="flex gap-5 flex-col sm:flex-row justify-between items-center mb-5">
+                <DateRangePicker startDate={filterDate.startDate} endDate={filterDate.endDate} onChange={onDateChange} />
                 <div>
                     <label htmlFor="order-number-search" className="mb-2 text-sm font-medium text-gray-900 sr-only">Search</label>
                     <div className="relative">

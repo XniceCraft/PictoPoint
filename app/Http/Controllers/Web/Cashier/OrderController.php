@@ -27,17 +27,17 @@ class OrderController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Order::query();
-        $query->with('items.product');
-        $query->orderBy('created_at', 'DESC');
+        $fields = $request->validate([
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date'
+        ]);
+        $start_date = isset($fields['start_date']) ? Carbon::parse($fields['start_date'])->setTimezone(config('app.timezone'))->startOfDay() : Carbon::now()->startOfDay();
+        $end_date = isset($fields['end_date']) ? Carbon::parse($fields['end_date'])->setTimezone(config('app.timezone'))->endOfDay() : Carbon::now()->endOfDay();
 
-        match ($request->input('time_range')) {
-            '7' => $query->where('created_at', '>=', Carbon::now()->subWeek()),
-            '30' => $query->where('created_at', '>=', Carbon::now()->subMonth()),
-            default => $query->whereToday('created_at')
-        };
-
-        $orders = $query->get();
+        $query = Order::query()
+            ->with('items.product')
+            ->orderBy('created_at', 'DESC')
+            ->whereBetween('created_at', [$start_date, $end_date]);
 
         $order_count = Order::whereToday('created_at')->selectRaw("
                 COUNT(CASE WHEN order_status = 'waiting_payment' THEN 1 END) AS waiting_payment,
@@ -48,8 +48,10 @@ class OrderController extends Controller
             ");
 
         return Inertia::render('Cashier/Order/Index', [
-            'orders' => $orders,
-            'order_count' => fn() => $order_count->first()
+            'orders' => fn() => $query->get(),
+            'order_count' => fn() => $order_count->first(),
+            'startDate' => $start_date,
+            'endDate' => $end_date
         ]);
     }
 

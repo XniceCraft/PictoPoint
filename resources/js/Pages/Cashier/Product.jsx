@@ -25,7 +25,7 @@ export default function Product() {
                 title: "Berhasil",
                 text: success,
                 icon: "success",
-                timer: 3000
+                timer: 1000
             });
     }, [success]);
 

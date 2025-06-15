@@ -6,29 +6,43 @@ import {
     AccordionTrigger,
 } from "@/components/ui/accordion";
 import { LuChefHat, LuClock, LuDollarSign, LuCheck, LuUtensils } from "react-icons/lu";
-import { Head, Link, usePage } from "@inertiajs/react";
+import { Head, Link, usePage, router } from "@inertiajs/react";
 import { route } from "ziggy-js";
 import { useState, useEffect } from "react";
 import OrderCardInfo from "@/Components/Cashier/Order/OrderCardInfo";
+import ErrorToast from "@/Components/ErrorToast";
 import Swal from "sweetalert2";
 import Layout from "@/Components/Cashier/Layout";
 import OrderTable from "@/Components/Cashier/Order/OrderTable";
 import OrderDetail from "@/Components/Cashier/Order/OrderDetail";
-import toast from "react-hot-toast";
-import { router } from "@inertiajs/react";
 import useAudio from "@/Utils/useAudio";
 
 
 export default function Index() {
-    const { orders, order_count, success, errors } = usePage().props;
+    const { orders, order_count, success, startDate, endDate } = usePage().props;
     const [dialogOpen, setDialogOpen] = useState(false);
     const [currentProduct, setCurrentProduct] = useState({});
+    const [filterDate, setFilterDate] = useState({
+        startDate: new Date(startDate),
+        endDate: endDate ? new Date(endDate) : null
+    });
 
     const refresh = () => {
-        router.visit(route('cashier.order.index'), {
-            method: 'get',
+        router.reload({
+            data: {
+                start_date: filterDate.startDate,
+                end_date: filterDate.endDate
+            },
             preserveScroll: true,
+            only: ['orders']
         });
+    }
+
+    const onDateChange = (start, end) => {
+        setFilterDate({
+            startDate: start,
+            endDate: end
+        })
     }
 
     const { play: playDing } = useAudio('/assets/sfx/Ding.m4a');
@@ -39,22 +53,16 @@ export default function Index() {
                 title: "Berhasil",
                 text: success,
                 icon: "success",
-                timer: 3000
+                timer: 1000
             });
     }, [success]);
-
-    useEffect(() => {
-        if (Object.keys(errors).length !== 0) {
-            toast.error(Object.values(errors)[0]);
-        }
-    }, [errors]);
 
     useEffect(() => {
         window.Echo.channel("cashier.order.event")
             .listen('.cashier.order.canceled', (e) => {
                 refresh();
             });
-        
+
         window.Echo.channel("order-event")
             .listen('.order.created', (e) => {
                 playDing();
@@ -106,11 +114,13 @@ export default function Index() {
                 </Accordion>
             </section>
 
-            <OrderTable data={orders} setCurrentProduct={setCurrentProduct} setDialogOpen={setDialogOpen} />
+            <OrderTable data={orders} filterDate={filterDate} refresh={refresh} onDateChange={onDateChange} setCurrentProduct={setCurrentProduct} setDialogOpen={setDialogOpen} />
 
             <Link href={route('cashier.order.create')} className="fixed bottom-5 right-5 block text-white bg-teal-600 hover:bg-teal-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-full text-3xl p-2 focus:outline-none"><HiOutlinePlusSm /></Link>
 
             <OrderDetail order={currentProduct} dialogOpen={dialogOpen} setDialogOpen={setDialogOpen} />
+
+            <ErrorToast />
         </Layout>
     );
 }

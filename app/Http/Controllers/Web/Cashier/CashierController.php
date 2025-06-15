@@ -48,21 +48,25 @@ class CashierController extends Controller
 
     public function transaction(Request $request)
     {
-        $query = Transaction::query();
-        $query->with(['order', 'cashier'])->orderByDesc('paid_at');
+        $fields = $request->validate([
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date'
+        ]);
+        $start_date = isset($fields['start_date']) ? Carbon::parse($fields['start_date'])->setTimezone(config('app.timezone'))->startOfDay() : Carbon::now()->startOfDay();
+        $end_date = isset($fields['end_date']) ? Carbon::parse($fields['end_date'])->setTimezone(config('app.timezone'))->endOfDay() : Carbon::now()->endOfDay();
+
         $order_doesnt_payed = Order::whereDoesntHave('transaction');
-        $today_transaction_count = Transaction::whereDate('created_at', Carbon::today());
+        $today_transaction_count = Transaction::whereDate('paid_at', Carbon::today());
 
-        match ($request->input('time_range')) {
-            '7' => $query->where('paid_at', '>=', Carbon::now()->subWeek()),
-            '30' => $query->where('paid_at', '>=', Carbon::now()->subMonth()),
-            default => $query->whereToday('paid_at')
-        };
-
-        $transactions = $query->get();
+        $query = Transaction::query()
+            ->with(['order', 'cashier'])
+            ->orderByDesc('paid_at')
+            ->whereBetween('paid_at', [$start_date, $end_date]);
 
         return Inertia::render('Cashier/Transaction', [
-            'transactions' => $transactions,
+            'transactions' => fn() => $query->get(),
+            'startDate' => $start_date,
+            'endDate' => $end_date,
             'data' => fn() => [
                 'order_doesnt_payed' => $order_doesnt_payed->count(),
                 'today_transaction_count' => $today_transaction_count->count()
@@ -83,17 +87,20 @@ class CashierController extends Controller
         return back();
     }
 
-    public function order_item(Request $request)
+    public function product_sales(Request $request)
     {
         $fields = $request->validate([
-            'date' => 'nullable|date'
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date'
         ]);
+        $start_date = isset($fields['start_date']) ? Carbon::parse($fields['start_date'])->setTimezone(config('app.timezone'))->startOfDay() : null;
+        $end_date = isset($fields['end_date']) ? Carbon::parse($fields['end_date'])->setTimezone(config('app.timezone'))->endOfDay() : null;
 
         $salesStatsQuery = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->where('orders.order_status', 'completed')
-            ->when(isset($fields['date']), function ($query) use ($fields) {
-                return $query->whereDate('orders.completed_at', Carbon::parse($fields['date']));
+            ->when($start_date, function ($query) use ($start_date, $end_date) {
+                return $query->whereBetween('orders.created_at', [$start_date, $end_date]);
             })
             ->select([
                 'order_items.product_id',
@@ -113,9 +120,10 @@ class CashierController extends Controller
             ])
             ->orderByDesc('total_sold');
 
-        return Inertia::render('Cashier/OrderItem', [
-            'items' => fn () => $query->get(),
-            'filter_date' => $fields['date'] ?? null
+        return Inertia::render('Cashier/ProductSales', [
+            'items' => fn() => $query->get(),
+            'startDate' => $start_date,
+            'endDate' => $end_date
         ]);
     }
 }

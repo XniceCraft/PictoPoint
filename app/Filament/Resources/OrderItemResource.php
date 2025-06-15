@@ -16,8 +16,8 @@ use Malzariey\FilamentDaterangepickerFilter\Filters\DateRangeFilter;
 
 class OrderItemResource extends Resource
 {
-    protected static ?string $model = Product::class;
-
+    protected static ?string $model = Product::class; // Changed to Product model
+    
     protected static ?string $navigationIcon = 'heroicon-o-chart-bar';
     protected static ?string $navigationLabel = 'Penjualan Produk';
     protected static ?string $navigationGroup = 'Produk';
@@ -51,17 +51,7 @@ class OrderItemResource extends Resource
                     ->label('Total Penjualan')
                     ->money('IDR')
                     ->sortable()
-                    ->placeholder('Rp 0'),
-
-                Tables\Columns\TextColumn::make('price')
-                    ->label('Harga Satuan Saat Ini')
-                    ->money('IDR')
-                    ->sortable(),
-
-                Tables\Columns\TextColumn::make('stock')
-                    ->label('Stok Tersisa')
-                    ->numeric()
-                    ->sortable(),
+                    ->placeholder('Rp 0')
             ])
             ->filters([
                 DateRangeFilter::make('sales_period')
@@ -70,11 +60,16 @@ class OrderItemResource extends Resource
                     ->modifyQueryUsing(function (Builder $query, ?Carbon $startDate, ?Carbon $endDate, $dateString) {
                         if (!empty($dateString)) {
                             static::$dateFilters = [
-                                'start' => $startDate?->startOfDay() ?? null,
-                                'end' => $endDate?->endOfDay() ?? null
+                                'start' => $startDate?->startOfDay(),
+                                'end' => $endDate?->endOfDay()
                             ];
+                            
+                            // Apply the sales data join with date filter
+                            static::applySalesDataJoin($query, $startDate?->startOfDay(), $endDate?->endOfDay());
                         } else {
                             static::$dateFilters = [];
+                            // Apply the sales data join without date filter
+                            static::applySalesDataJoin($query);
                         }
                         return $query;
                     }),
@@ -119,39 +114,40 @@ class OrderItemResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery()
-            ->leftJoin('order_items', 'products.id', '=', 'order_items.product_id')
-            ->leftJoin('orders', function ($join) {
-                $join->on('order_items.order_id', '=', 'orders.id')
-                    ->where('orders.order_status', '=', 'completed');
-
-                if (!empty(static::$dateFilters)) {
-                    $join->whereBetween('orders.completed_at', [
-                        static::$dateFilters['start'],
-                        static::$dateFilters['end']
-                    ]);
-                }
-            })
-            ->select([
-                'products.*',
-                DB::raw('COALESCE(SUM(order_items.quantity), 0) as total_sold'),
-                DB::raw('COALESCE(SUM(order_items.quantity * order_items.price), 0) as total_revenue'),
-            ])
-            ->groupBy([
-                'products.id',
-                'products.name',
-                'products.slug',
-                'products.price',
-                'products.description',
-                'products.stock',
-                'products.image',
-                'products.order_count',
-                'products.created_at',
-                'products.updated_at'
-            ])
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);
 
+        // Apply sales data join by default (without date filter)
+        static::applySalesDataJoin($query);
+
         return $query;
+    }
+
+    public static function applySalesDataJoin(Builder $query, ?Carbon $startDate = null, ?Carbon $endDate = null): void
+    {
+        // Build the sales stats subquery
+        $salesStatsQuery = DB::table('order_items')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->where('orders.order_status', 'completed')
+            ->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
+                return $query->whereBetween('orders.created_at', [$startDate, $endDate]);
+            })
+            ->select([
+                'order_items.product_id',
+                DB::raw('SUM(order_items.quantity) as total_sold'),
+                DB::raw('SUM(order_items.quantity * order_items.price) as total_revenue')
+            ])
+            ->groupBy('order_items.product_id');
+
+        // Apply the join to the main query
+        $query->leftJoinSub($salesStatsQuery, 'sales_stats', function ($join) {
+                $join->on('products.id', '=', 'sales_stats.product_id');
+            })
+            ->select([
+                'products.*',
+                DB::raw('COALESCE(sales_stats.total_sold, 0) as total_sold'),
+                DB::raw('COALESCE(sales_stats.total_revenue, 0) as total_revenue')
+            ]);
     }
 }

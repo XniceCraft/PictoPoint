@@ -1,3 +1,4 @@
+import { DateRangePicker } from "@/Components/DatePicker";
 import {
     Table,
     TableBody,
@@ -18,16 +19,14 @@ import {
 import { LuArrowDown, LuArrowUp, LuSearch, LuEye } from "react-icons/lu";
 import { useState, useRef, useEffect } from "react";
 import { router } from "@inertiajs/react";
-import { route } from "ziggy-js";
 import dayjs from 'dayjs';
 import OrderStatusBadge from "@/Components/Cashier/Order/OrderStatusBadge";
 import SelectFilter from '@/Components/Cashier/SelectFilter';
 import NextActionButton from '@/Components/Cashier/Order/NextActionButton';
 import formatRupiah from '@/Utils/formatRupiah';
 
-export default function OrderTable({ data, setCurrentProduct, setDialogOpen }) {
+export default function OrderTable({ data, filterDate, refresh, onDateChange, setCurrentProduct, setDialogOpen }) {
     const hasMounted = useRef(false);
-    const [timeRange, setTimeRange] = useState(1);
     const [sorting, setSorting] = useState([]);
     const [columnFilters, setColumnFilters] = useState([]);
 
@@ -154,25 +153,13 @@ export default function OrderTable({ data, setCurrentProduct, setDialogOpen }) {
             return;
         }
 
-        router.visit(route('cashier.order.index'), {
-            method: 'get',
-            data: {
-                time_range: timeRange
-            },
-            preserveScroll: true,
-            preserveState: true,
-            only: ['orders']
-        });
-    }, [timeRange]);
+        refresh();
+    }, [filterDate]);
 
     return (
         <div className="rounded-lg border p-6 bg-white">
             <div className="flex flex-col md:flex-row items-center justify-between gap-3 md:gap-0 mb-5">
-                <SelectFilter value={timeRange} onValueChange={(value) => setTimeRange(value)} placeholder="Rentang Waktu" items={[
-                    { value: 1, label: 'Hari Ini' },
-                    { value: 7, label: 'Minggu Ini' },
-                    { value: 30, label: 'Bulan Ini' },
-                ]} />
+                <DateRangePicker startDate={filterDate.startDate} endDate={filterDate.endDate} onChange={onDateChange} />
                 <div>
                     <label htmlFor="order-number-search" className="mb-2 text-sm font-medium text-gray-900 sr-only">Search</label>
                     <div className="relative">

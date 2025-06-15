@@ -74,12 +74,13 @@ export default function ProductUpdate({ product = null, dialogOpen, setDialogOpe
                     <DialogTitle>{product.name}</DialogTitle>
                 </DialogHeader>
                 <div className="flex gap-3">
-                    <img src={`/storage/${product.image}`} className="max-w-48 rounded-lg"/>
+                    <img src={`/storage/${product.image}`} className="max-w-48 rounded-lg" />
                     <form onSubmit={submit}>
-                    <InputFloating name="name" label="Nama" required={true} value={data.name} onChange={handleChange} error={errors.name} />
-                    <InputFloating name="price" label="Harga" required={true} value={data.price} type="number" onChange={handleChange} error={errors.price} min={0} />
-                    <InputFloating name="stock" label="Stok" required={true} value={data.stock} type="number" onChange={handleChange} error={errors.stock} min={0} />
-                </form>
+                        <InputFloating name="name" label="Nama" required={true} value={data.name} onChange={handleChange} error={errors.name} />
+                        <InputFloating name="price" label="Harga" required={true} value={data.price} type="number" onChange={handleChange} error={errors.price} min={0} />
+                        <InputFloating name="stock" label="Stok" required={true} value={data.stock} type="number" onChange={handleChange} error={errors.stock} min={0} />
+                        <button type="submit" hidden></button>
+                    </form>
                 </div>
                 <div className="flex justify-end gap-3">
                     <Button variant="outline" onClick={cancel}>Batalkan</Button>

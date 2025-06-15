@@ -10,7 +10,7 @@ import TransactionTable from '@/Components/Cashier/Transaction/TransactionTable'
 import Layout from "@/Components/Cashier/Layout";
 
 export default function Transaction() {
-    const { transactions, data } = usePage().props;
+    const { transactions, data, startDate, endDate } = usePage().props;
 
     return (
         <Layout currentRoute="cashier.transaction">
@@ -53,7 +53,7 @@ export default function Transaction() {
                 </Accordion>
             </section>
 
-            <TransactionTable data={transactions} />
+            <TransactionTable data={transactions} startDate={startDate} endDate={endDate} />
         </Layout>
     );
 }

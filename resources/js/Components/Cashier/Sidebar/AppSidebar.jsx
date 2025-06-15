@@ -41,8 +41,8 @@ const items = [
         icon: ReceiptText,
     },
         {
-        title: "Penjualan Item",
-        route: 'cashier.order_item',
+        title: "Penjualan Produk",
+        route: 'cashier.product_sales',
         icon: Coffee,
     },
 ]
