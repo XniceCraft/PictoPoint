@@ -21,7 +21,7 @@ import { router } from "@inertiajs/react";
 import { useEffect, useState, useRef } from "react";
 import formatRupiah from "@/Utils/formatRupiah";
 
-export default function ProductSalesTable({ data, startDate, endDate }) {
+export default function ProductSalesTable({ data, totalRevenueSum, startDate, endDate }) {
     const hasMounted = useRef(false);
     const [sorting, setSorting] = useState([]);
     const [columnFilters, setColumnFilters] = useState([]);
@@ -44,7 +44,7 @@ export default function ProductSalesTable({ data, startDate, endDate }) {
         }
 
         router.reload({
-            only: ['items'],
+            only: ['items', 'totalRevenueSum'],
             preserveScroll: true,
             preserveState: false,
             data: {
@@ -143,7 +143,7 @@ export default function ProductSalesTable({ data, startDate, endDate }) {
                     </div>
                 </div>
             </div>
-
+            <p className="text-sm mb-5">Total Semua Penjualan : {formatRupiah(totalRevenueSum)}</p>
             <Table>
                 <TableHeader>
                     {table.getHeaderGroups().map(headerGroup => (

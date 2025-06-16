@@ -120,10 +120,13 @@ class CashierController extends Controller
             ])
             ->orderByDesc('total_sold');
 
+        $items = $query->get();
+
         return Inertia::render('Cashier/ProductSales', [
-            'items' => fn() => $query->get(),
-            'startDate' => $start_date,
-            'endDate' => $end_date
+            'items' => $items,
+            'totalRevenueSum' => fn() => $items->sum('total_revenue'),
+            'startDate' =>  fn() => $start_date,
+            'endDate' => fn() => $end_date
         ]);
     }
 }

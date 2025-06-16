@@ -13,7 +13,7 @@ class KioskPrinterService
 {
     public static function number(Order $order)
     {
-        $host = env('KIOSK_PRINTER_HOST', "http://127.0.0.1:9000");
+        $host = env('KIOSK_PRINTER_HOST');
         try {
             $response = Http::asJson()->post("{$host}/print_number?printer_id=1", [
                 'order_id' => $order->id,

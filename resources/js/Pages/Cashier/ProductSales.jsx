@@ -4,7 +4,7 @@ import ErrorToast from "@/Components/ErrorToast";
 import Layout from "@/Components/Cashier/Layout";
 
 export default function ProductSales() {
-    const { items, startDate, endDate } = usePage().props;
+    const { items, totalRevenueSum, startDate, endDate } = usePage().props;
 
     return (
     <Layout currentRoute="cashier.product_sales">
@@ -12,7 +12,7 @@ export default function ProductSales() {
             <title>Penjualan Item - Kasir</title>
         </Head>
 
-        <ProductSalesTable data={items} startDate={startDate} endDate={endDate}/>
+        <ProductSalesTable data={items} totalRevenueSum={totalRevenueSum} startDate={startDate} endDate={endDate}/>
 
         <ErrorToast />
     </Layout>

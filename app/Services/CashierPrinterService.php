@@ -15,7 +15,7 @@ class CashierPrinterService
     {
         $order->load(['items.product', 'transaction.cashier']);
 
-        $host = env('CASHIER_PRINTER_HOST', "http://192.168.1.2:9000");
+        $host = env('CASHIER_PRINTER_HOST');
         $items = $order->items->map(function ($item) {
             return [
                 'name' => $item->product->name,

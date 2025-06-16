@@ -74,17 +74,24 @@ class TransactionResource extends Resource
                             ->label('Semua')
                             ->money("IDR"),
                     ]),
+                Tables\Columns\TextColumn::make('order.subtotal')
+                    ->label('Subtotal')
+                    ->money('IDR')
+                    ->sortable()
+                    ->summarize(Summarizers\Sum::make()
+                        ->label('Semua')
+                        ->money("IDR")),
                 Tables\Columns\TextColumn::make('tax')
                     ->label("Biaya Penanganan")
                     ->money('IDR')
-                    ->getStateUsing(function($record) {
+                    ->getStateUsing(function ($record) {
                         return $record->order->total -  $record->order->subtotal;
                     })
                     ->sortable(),
                 Tables\Columns\TextColumn::make('midtrans_fee')
                     ->label("Biaya Midtrans")
                     ->money('IDR')
-                    ->getStateUsing(function($record) {
+                    ->getStateUsing(function ($record) {
                         if ($record->payment_method !== 'e-wallet')
                             return 0;
                         $subtotalWithTax = $record->order->subtotal + TaxService::calculateStandardTax($record->order->subtotal);
